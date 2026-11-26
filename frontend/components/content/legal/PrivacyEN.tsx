@@ -57,7 +57,7 @@ export function PrivacyEN({ locale }: { locale: string }) {
         Our website contains links to third-party sites. If you click on an offer and are redirected, the destination site may collect its own data under its own privacy policies. <strong>RefurbTrack is not responsible for the privacy practices of those sites.</strong>
       </p>
       <p className="mt-4">
-        We take part in affiliate marketing programmes. These programmes use tracking codes and cookies to attribute sales generated from our site, which allows us to receive a commission at no additional cost to you.
+        We take part in affiliate marketing programmes through the <strong>Awin</strong> network. Links to stores pass through Awin’s tracking domain, which uses tracking codes and cookies to attribute sales generated from our site, which allows us to receive a commission at no additional cost to you. Along with the click, we send an internal reference number, which contains no personal data, to match our statistics with the commissions. More details in our Cookie Policy.
       </p>
 
       <h3 className="text-xl font-bold mt-8">6. Sharing Information with Third Parties</h3>

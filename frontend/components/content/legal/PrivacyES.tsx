@@ -57,7 +57,7 @@ export function PrivacyES({ locale }: { locale: string }) {
         Nuestro sitio web contiene enlaces a sitios de terceros. Si haces clic en una oferta y eres redirigido, el sitio de destino puede recopilar sus propios datos bajo sus propias políticas de privacidad. <strong>RefurbTrack no es responsable de las prácticas de privacidad de dichos sitios.</strong>
       </p>
       <p className="mt-4">
-        Participamos en programas de marketing de afiliados. Estos programas utilizan códigos de seguimiento y cookies para atribuir las ventas generadas desde nuestro sitio, lo que nos permite recibir una comisión sin coste adicional para ti.
+        Participamos en programas de marketing de afiliados a través de la red <strong>Awin</strong>. Los enlaces hacia tiendas pasan por el dominio de seguimiento de Awin, que utiliza códigos de seguimiento y cookies para atribuir las ventas generadas desde nuestro sitio, lo que nos permite recibir una comisión sin coste adicional para ti. Junto al clic enviamos un número de referencia interno, que no contiene datos personales, para cuadrar nuestras estadísticas con las comisiones. Más detalles en nuestra Política de Cookies.
       </p>
 
       <h3 className="text-xl font-bold mt-8">6. Compartir Información con Terceros</h3>

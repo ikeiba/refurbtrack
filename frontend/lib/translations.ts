@@ -326,7 +326,7 @@ const ES: Record<string, string> = {
 
   // --- COOKIES ---
   cookie_banner_text:
-    "Utilizamos cookies propias y de terceros para analizar nuestro tráfico y mejorar tu experiencia. Puedes aceptar todas las cookies, rechazarlas o configurar tus preferencias. Lee nuestra ",
+    "Utilizamos cookies propias y de terceros para analizar nuestro tráfico y mejorar tu experiencia. Los enlaces a tiendas son enlaces de afiliado (Awin). Puedes aceptar todas las cookies, rechazarlas o configurar tus preferencias. Lee nuestra ",
   cookie_policy_link: "Política de Cookies",
   configure: "Configurar",
   reject: "Rechazar",
@@ -341,7 +341,7 @@ const ES: Record<string, string> = {
     "Nos permiten entender cómo interactúas con la web (Google Analytics, Clarity).",
   marketing_cookies: "Cookies de Marketing / Afiliación",
   marketing_cookies_desc:
-    "Necesarias para el seguimiento de compras y enlaces de afiliados (Awin).",
+    "Activan el script de nuestra red de afiliación (Awin) en esta web. Los enlaces a tiendas son siempre de afiliado.",
   save_preferences: "Guardar preferencias",
 
   // --- METADATA SEO CORTA ---
@@ -776,7 +776,7 @@ const EN: Record<string, string> = {
 
   // --- COOKIES ---
   cookie_banner_text:
-    "We use first and third-party cookies to analyse our traffic and improve your experience. You can accept all cookies, reject them or configure your preferences. Read our ",
+    "We use first and third-party cookies to analyse our traffic and improve your experience. Links to stores are affiliate links (Awin). You can accept all cookies, reject them or configure your preferences. Read our ",
   cookie_policy_link: "Cookie Policy",
   configure: "Configure",
   reject: "Reject",
@@ -790,7 +790,7 @@ const EN: Record<string, string> = {
     "Help us understand how you interact with the website (Google Analytics, Clarity).",
   marketing_cookies: "Marketing / Affiliate Cookies",
   marketing_cookies_desc:
-    "Required for purchase tracking and affiliate links (Awin).",
+    "Enable our affiliate network’s script (Awin) on this site. Links to stores are always affiliate links.",
   save_preferences: "Save preferences",
 
   // --- METADATA SEO CORTA ---

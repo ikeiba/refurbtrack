@@ -43,13 +43,19 @@ export function CookiesEN({ locale }: { locale: string }) {
         </div>
 
         <div className="border-l-4 border-emerald-500 pl-4 bg-emerald-50 dark:bg-emerald-900/10 p-4">
-          <h4 className="font-bold text-lg mb-2">💰 Marketing / Affiliate Cookies</h4>
-          <p className="mb-2"><strong>These cookies are crucial to our business model.</strong> When you click on an offer to a partner store, a cookie is stored to track the referral.</p>
+          <h4 className="font-bold text-lg mb-2">💰 Marketing / Affiliate Links and Cookies</h4>
+          <p className="mb-2"><strong>Affiliate links are crucial to our business model.</strong> Buttons that take you to a partner store (for example, “Go to Back Market”) are always affiliate links: when you click them, you pass briefly through the tracking domain of our affiliate network, <strong>Awin</strong> (awin1.com), before reaching the store.</p>
+          <p className="mt-2 text-sm">
+            <strong>Who sets the cookies?</strong> RefurbTrack does not set affiliate cookies on its own domain. When you click the link, Awin may set a cookie on its domain and adds a click identifier to the store’s address. The store then decides whether to keep that identifier based on the consent you give in its own cookie notice.
+          </p>
           <p className="mt-2 text-sm">
             <strong>What information do they contain?</strong> Only a unique identifier indicating that the visitor came from RefurbTrack. <strong>They do NOT contain personal data</strong> such as name, email or address.
           </p>
           <p className="mt-2 text-sm">
             <strong>How do they work?</strong> If you complete a purchase within the validity period (usually 30 days), the seller pays us a small commission at no additional cost to you.
+          </p>
+          <p className="mt-2 text-sm">
+            <strong>What does your choice in our cookie notice control?</strong> The “Marketing / Affiliate” option enables or disables Awin’s script on RefurbTrack’s pages. <strong>It does not change the links to stores</strong>, which remain affiliate links. If you would rather your purchase is not attributed to RefurbTrack, you can reject cookies in the destination store’s cookie notice or visit the store directly without using our links.
           </p>
           <p className="text-xs mt-2 text-muted-foreground"><strong>Duration:</strong> 1-90 days depending on the affiliate network | <strong>Legal basis:</strong> Consent + Legitimate interest</p>
         </div>
@@ -72,6 +78,7 @@ export function CookiesEN({ locale }: { locale: string }) {
       </p>
       <ul className="list-disc pl-5 space-y-2 my-4">
         <li><strong>Google Fonts:</strong> Optimised typography (may store cache)</li>
+        <li><strong>Awin (awin1.com):</strong> Our affiliate network. When you click a link to a store, Awin may set tracking cookies under its own privacy policy</li>
         <li><strong>Seller sites:</strong> When you are redirected to Back Market, Amazon, etc., those sites set their own cookies under their own policies</li>
       </ul>
 
