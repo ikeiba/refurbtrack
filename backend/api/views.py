@@ -7,7 +7,6 @@ from datetime import timedelta
 from django.db.models import F 
 
 import hashlib
-from urllib.parse import urlencode
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET
 
@@ -29,7 +28,7 @@ from .serializers import (
     UserRegistrationSerializer,
     ContactMessageSerializer
 )
-from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template
+from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url
 from .bot_detection import should_track_click
 
 from django.contrib.auth.tokens import default_token_generator
@@ -505,23 +504,6 @@ def hash_ip(ip_address):
         return ""
     return hashlib.sha256(ip_address.encode('utf-8')).hexdigest()
 
-def build_awin_url(destination_url):
-    """Construye el enlace de afiliado."""
-    # Tu Publisher ID de Awin
-    AWIN_PUBLISHER_ID = "2838864" 
-    
-    # IMPORTANTE: Sustituye esto por el ID del programa de Back Market
-    # Lo verás en el panel de Awin cuando te acepten.
-    AWIN_ADVERTISER_ID = "TU_ID_DE_BACKMARKET_AQUI" 
-
-    base_url = "https://www.awin1.com/cread.php"
-    params = {
-        'awinmid': AWIN_ADVERTISER_ID,
-        'awinaffid': AWIN_PUBLISHER_ID,
-        'ued': destination_url
-    }
-    return f"{base_url}?{urlencode(params)}"
-
 @require_GET
 def redirect_to_store(request, offer_uuid):
     # 1. Buscamos la oferta usando el UUID seguro, no el ID autoincremental
@@ -536,9 +518,10 @@ def redirect_to_store(request, offer_uuid):
 
     # 3. Guardamos la telemetría síncronamente (rápido en PostgreSQL)
     #    Solo si es un clic humano: descartamos bots/crawlers y golpes directos.
+    click = None
     if should_track_click(request):
         try:
-            ClickEvent.objects.create(
+            click = ClickEvent.objects.create(
                 offer=offer,
                 referer=request.META.get('HTTP_REFERER', '')[:500],
                 user_agent=request.META.get('HTTP_USER_AGENT', '')[:500],
@@ -547,20 +530,12 @@ def redirect_to_store(request, offer_uuid):
         except Exception as e:
             # Si falla la BD por algo raro, imprimimos pero NO cortamos la redirección
             print(f"Error registrando clic: {e}")
-    
-    # ---------------------------------------------------------
-    # 2. INTERRUPTOR DE MONETIZACIÓN (Bypass temporal)
-    # ---------------------------------------------------------
-    # Cambia esto a True el día que Back Market te apruebe en Awin
-    AWIN_APPROVED = False 
-    
-    if AWIN_APPROVED:
-        # Modo Monetización: Redirige a través de Awin
-        final_url = build_awin_url(offer.url)
-    else:
-        # Modo Espera: Enlace directo y limpio a Back Market
-        final_url = offer.url 
-        
+
+    # 4. Monetización: siempre pasamos por Awin (si el mercado tiene programa),
+    #    independientemente del consentimiento de cookies en nuestra web.
+    source = 'email' if request.GET.get('src') == 'email' else 'web'
+    final_url = build_outbound_url(offer, click=click, source=source)
+
     response = redirect(final_url)
     response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response

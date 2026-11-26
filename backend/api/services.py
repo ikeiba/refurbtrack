@@ -4,6 +4,7 @@ from django.utils.html import strip_tags
 from django.conf import settings
 from django.utils import timezone
 from datetime import timedelta
+from urllib.parse import urlencode
 from django.db.models import Avg, Min, Max, Count, Q, Prefetch
 from django.core.signing import TimestampSigner
 from .models import (
@@ -78,6 +79,44 @@ def _market_code(obj):
     if obj.market_id:
         return obj.market.code
     return obj.country
+
+
+# --- AFILIACIÓN (Awin) ---
+AWIN_CLICK_URL = "https://www.awin1.com/cread.php"
+
+
+def build_awin_url(destination_url, advertiser_id, clickref=None, clickref2=None):
+    """Construye un deep link de Awin hacia `destination_url`.
+
+    Awin pide que los clickref vayan antes de `ued` y que `ued` sea la URL
+    destino codificada una sola vez.
+    """
+    params = {'awinmid': advertiser_id, 'awinaffid': settings.AWIN_PUBLISHER_ID}
+    if clickref:
+        params['clickref'] = clickref
+    if clickref2:
+        params['clickref2'] = clickref2
+    params['ued'] = destination_url
+    return f"{AWIN_CLICK_URL}?{urlencode(params)}"
+
+
+def build_outbound_url(offer, click=None, source=None):
+    """URL final a la que mandamos al usuario al pulsar "Ir a Back Market".
+
+    Si el mercado de la oferta tiene programa en Awin, envolvemos la URL en un
+    deep link de afiliado. Si el clic se ha registrado, su id viaja como
+    `clickref` (y el origen web/email como `clickref2`) para poder cruzar
+    las comisiones de Awin con nuestros ClickEvent.
+    """
+    advertiser_id = settings.AWIN_ADVERTISER_IDS.get(_market_code(offer))
+    if not advertiser_id or not settings.AWIN_PUBLISHER_ID:
+        return offer.url
+    return build_awin_url(
+        offer.url,
+        advertiser_id,
+        clickref=str(click.pk) if click else None,
+        clickref2=source if click else None,
+    )
 
 
 def _find_market_stat(obj, market):

@@ -224,3 +224,14 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Si existe la variable en el servidor la usa, si no, usa localhost (para tu PC)
 FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
 BACKEND_URL = os.getenv('BACKEND_URL', 'http://localhost:8000')
+
+# --- AFILIACIÓN (Awin) ---
+# IDs públicos (aparecen en cualquier enlace de afiliado), no son secretos.
+# Cada mercado tiene su propio programa de Back Market en Awin (awinmid).
+# Dejar un mercado vacío (p. ej. AWIN_MID_UK='') desactiva Awin para ese
+# mercado y sus clics van directos a Back Market.
+AWIN_PUBLISHER_ID = os.getenv('AWIN_PUBLISHER_ID', '2838864')
+AWIN_ADVERTISER_IDS = {
+    'ES': os.getenv('AWIN_MID_ES', '25199'),  # Back Market ES
+    'UK': os.getenv('AWIN_MID_UK', '25205'),  # Back Market UK
+}

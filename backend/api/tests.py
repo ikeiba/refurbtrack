@@ -1,13 +1,15 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from urllib.parse import parse_qs, urlparse
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from datetime import timedelta
 
 from .models import (
     Category, Brand, Product, Spec, Offer, PriceHistory,
-    Market, SpecMarketStats, ProductMarketStats,
+    Market, SpecMarketStats, ProductMarketStats, ClickEvent,
 )
 from . import insights
 from .services import build_model_hub, get_featured_history, recompute_market_stats
@@ -245,3 +247,85 @@ class MarketAwareServicesTests(TestCase):
         data = response.json()
         self.assertEqual(data["currency"], "GBP")
         self.assertEqual(data["current_spec_id"], self.spec.id)
+
+
+class OutboundAwinRedirectTests(TestCase):
+    """/api/out/<uuid>/ envuelve la URL de Back Market en un deep link de Awin."""
+
+    BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36"
+
+    def setUp(self):
+        markets = Market.seed()
+        category = Category.objects.create(name="Smartphone", slug="smartphone")
+        brand = Brand.objects.create(name="Apple", slug="apple")
+        product = Product.objects.create(
+            category=category, brand=brand, name="iPhone 13", slug="iphone-13",
+        )
+        spec = Spec.objects.create(
+            product=product, slug="reacondicionado-128gb-negro",
+            back_market_uuid="uuid-128", storage="128", color="Black",
+        )
+        self.es_url = "https://www.backmarket.es/es-es/p/-/ef5660d2?l=12&offerType=7"
+        self.uk_url = "https://www.backmarket.co.uk/en-gb/p/-/ef5660d2?l=12"
+        self.offer_es = Offer.objects.create(
+            spec=spec, condition="Good", battery_new=True,
+            country="ES", market=markets['ES'], url=self.es_url,
+        )
+        self.offer_uk = Offer.objects.create(
+            spec=spec, condition="Good", battery_new=False,
+            country="UK", market=markets['UK'], url=self.uk_url,
+        )
+
+    def _out(self, offer, query="", **headers):
+        url = reverse('redirect_to_store', args=[offer.uuid]) + query
+        return self.client.get(url, **headers)
+
+    def _params(self, response):
+        location = urlparse(response["Location"])
+        self.assertEqual(f"{location.scheme}://{location.netloc}{location.path}",
+                         "https://www.awin1.com/cread.php")
+        return {k: v[0] for k, v in parse_qs(location.query).items()}
+
+    def test_web_click_uses_market_program_and_clickref(self):
+        response = self._out(
+            self.offer_es,
+            HTTP_USER_AGENT=self.BROWSER_UA,
+            HTTP_REFERER="https://refurbtrack.com/es-es/smartphone/apple/iphone-13",
+        )
+        self.assertEqual(response.status_code, 302)
+        params = self._params(response)
+        click = ClickEvent.objects.get()
+        self.assertEqual(params["awinmid"], "25199")
+        self.assertEqual(params["awinaffid"], "2838864")
+        self.assertEqual(params["clickref"], str(click.pk))
+        self.assertEqual(params["clickref2"], "web")
+        self.assertEqual(params["ued"], self.es_url)
+
+    def test_uk_offer_uses_uk_program(self):
+        response = self._out(
+            self.offer_uk, "?src=email", HTTP_USER_AGENT=self.BROWSER_UA,
+        )
+        params = self._params(response)
+        self.assertEqual(params["awinmid"], "25205")
+        self.assertEqual(params["clickref2"], "email")
+        self.assertEqual(params["ued"], self.uk_url)
+
+    def test_ued_is_encoded_once_and_clickrefs_precede_it(self):
+        response = self._out(
+            self.offer_es, "?src=email", HTTP_USER_AGENT=self.BROWSER_UA,
+        )
+        query = urlparse(response["Location"]).query
+        self.assertIn("ued=https%3A%2F%2Fwww.backmarket.es%2Fes-es%2Fp%2F-%2Fef5660d2%3Fl%3D12%26offerType%3D7", query)
+        self.assertLess(query.index("clickref="), query.index("ued="))
+
+    def test_untracked_hit_still_goes_through_awin_without_clickref(self):
+        response = self._out(self.offer_es, HTTP_USER_AGENT="curl/8.0")
+        params = self._params(response)
+        self.assertEqual(params["awinmid"], "25199")
+        self.assertNotIn("clickref", params)
+        self.assertFalse(ClickEvent.objects.exists())
+
+    @override_settings(AWIN_ADVERTISER_IDS={'ES': '', 'UK': '25205'})
+    def test_market_without_program_goes_direct(self):
+        response = self._out(self.offer_es, HTTP_USER_AGENT=self.BROWSER_UA)
+        self.assertEqual(response["Location"], self.es_url)
