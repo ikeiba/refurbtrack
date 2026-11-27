@@ -364,7 +364,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           {/* GALERÍA */}
           <div className="h-fit w-full max-w-[550px] mx-auto lg:ml-auto">
             {activeOffer?.url ? (
-              <a href={activeOffer.url} target="_blank" rel="sponsored noopener"
+              <a href={activeOffer.url} target="_blank" rel="sponsored nofollow noopener"
                  onClick={() => track('outbound_click', { store: 'Back Market', model: initialProduct.name, url: activeOffer.url })}
                  className="block transition-opacity hover:opacity-95">
                 <ProductGallery images={[finalImage]} />
@@ -512,7 +512,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                     <a
                       href={activeOffer.url}
                       target="_blank"
-                      rel="sponsored noopener"
+                      rel="sponsored nofollow noopener"
                       onClick={() => track('outbound_click', { store: 'Back Market', model: initialProduct.name, url: activeOffer.url })}
                       className="w-full h-11 inline-flex items-center justify-center rounded-md text-base font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-all"
                     >

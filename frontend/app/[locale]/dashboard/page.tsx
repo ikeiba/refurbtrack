@@ -226,7 +226,7 @@ export default function DashboardPage() {
                                 // vaya directo al contenedor de Django y registre la telemetría
                                 href={`${API_URL.replace('/api', '')}${alert.target_affiliate_url}`} 
                                 target="_blank" 
-                                rel="sponsored noopener"
+                                rel="sponsored nofollow noopener"
                                 className="w-full sm:w-auto"
                             >
                                 <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 gap-2 text-xs h-10 md:h-9">

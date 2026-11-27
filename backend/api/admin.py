@@ -206,10 +206,15 @@ class ClickEventAdmin(admin.ModelAdmin):
         'get_offer_details',
         'timestamp',
         'referer_short',
-        'ip_hash_short'
+        'ip_hash_short',
+        'source',
+        'country',
+        'is_suspect',
+        'suspect_reasons',
     )
     
-    list_filter = ('timestamp', 'offer__spec__product')
+    # Para ver solo clics fiables: filtra por "is suspect: No"
+    list_filter = ('is_suspect', 'source', 'country', 'timestamp', 'offer__spec__product')
     search_fields = ('ip_hash', 'referer', 'offer__spec__product__name')
     date_hierarchy = 'timestamp'
     

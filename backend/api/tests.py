@@ -1,3 +1,5 @@
+import hashlib
+from datetime import date
 from decimal import Decimal
 
 from urllib.parse import parse_qs, urlparse
@@ -12,6 +14,7 @@ from .models import (
     Market, SpecMarketStats, ProductMarketStats, ClickEvent,
 )
 from . import insights
+from .bot_detection import expected_major_version, is_bot_user_agent, user_agent_reasons
 from .services import build_model_hub, get_featured_history, recompute_market_stats
 
 
@@ -249,10 +252,17 @@ class MarketAwareServicesTests(TestCase):
         self.assertEqual(data["current_spec_id"], self.spec.id)
 
 
+def modern_chrome_ua():
+    """User-Agent de un Chrome actual (versión reducida, como el real)."""
+    major = expected_major_version("chrome")
+    return (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        f"(KHTML, like Gecko) Chrome/{major}.0.0.0 Safari/537.36"
+    )
+
+
 class OutboundAwinRedirectTests(TestCase):
     """/api/out/<uuid>/ envuelve la URL de Back Market en un deep link de Awin."""
-
-    BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/130.0 Safari/537.36"
 
     def setUp(self):
         markets = Market.seed()
@@ -276,6 +286,21 @@ class OutboundAwinRedirectTests(TestCase):
             country="UK", market=markets['UK'], url=self.uk_url,
         )
 
+    @staticmethod
+    def browser_headers(**overrides):
+        """Cabeceras de un clic real desde la web en un navegador moderno."""
+        headers = {
+            "HTTP_USER_AGENT": modern_chrome_ua(),
+            "HTTP_REFERER": "https://refurbtrack.com/es-es/smartphone/apple/iphone-13",
+            "HTTP_ACCEPT_LANGUAGE": "es-ES,es;q=0.9",
+            "HTTP_SEC_FETCH_MODE": "navigate",
+            "HTTP_SEC_FETCH_SITE": "same-origin",
+            "HTTP_CF_IPCOUNTRY": "ES",
+            "HTTP_X_REAL_IP": "203.0.113.7",
+        }
+        headers.update(overrides)
+        return {k: v for k, v in headers.items() if v is not None}
+
     def _out(self, offer, query="", **headers):
         url = reverse('redirect_to_store', args=[offer.uuid]) + query
         return self.client.get(url, **headers)
@@ -287,12 +312,9 @@ class OutboundAwinRedirectTests(TestCase):
         return {k: v[0] for k, v in parse_qs(location.query).items()}
 
     def test_web_click_uses_market_program_and_clickref(self):
-        response = self._out(
-            self.offer_es,
-            HTTP_USER_AGENT=self.BROWSER_UA,
-            HTTP_REFERER="https://refurbtrack.com/es-es/smartphone/apple/iphone-13",
-        )
+        response = self._out(self.offer_es, **self.browser_headers())
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
         params = self._params(response)
         click = ClickEvent.objects.get()
         self.assertEqual(params["awinmid"], "25199")
@@ -300,32 +322,112 @@ class OutboundAwinRedirectTests(TestCase):
         self.assertEqual(params["clickref"], str(click.pk))
         self.assertEqual(params["clickref2"], "web")
         self.assertEqual(params["ued"], self.es_url)
+        self.assertFalse(click.is_suspect, click.suspect_reasons)
+        self.assertEqual(click.country, "ES")
+        self.assertEqual(click.source, "web")
 
     def test_uk_offer_uses_uk_program(self):
         response = self._out(
-            self.offer_uk, "?src=email", HTTP_USER_AGENT=self.BROWSER_UA,
+            self.offer_uk, "?src=email",
+            **self.browser_headers(HTTP_REFERER=None, HTTP_CF_IPCOUNTRY="GB"),
         )
         params = self._params(response)
         self.assertEqual(params["awinmid"], "25205")
         self.assertEqual(params["clickref2"], "email")
         self.assertEqual(params["ued"], self.uk_url)
+        self.assertFalse(ClickEvent.objects.get().is_suspect)
 
     def test_ued_is_encoded_once_and_clickrefs_precede_it(self):
-        response = self._out(
-            self.offer_es, "?src=email", HTTP_USER_AGENT=self.BROWSER_UA,
-        )
+        response = self._out(self.offer_es, **self.browser_headers())
         query = urlparse(response["Location"]).query
         self.assertIn("ued=https%3A%2F%2Fwww.backmarket.es%2Fes-es%2Fp%2F-%2Fef5660d2%3Fl%3D12%26offerType%3D7", query)
         self.assertLess(query.index("clickref="), query.index("ued="))
 
-    def test_untracked_hit_still_goes_through_awin_without_clickref(self):
-        response = self._out(self.offer_es, HTTP_USER_AGENT="curl/8.0")
-        params = self._params(response)
-        self.assertEqual(params["awinmid"], "25199")
-        self.assertNotIn("clickref", params)
+    def test_declared_bot_goes_direct_without_awin_or_click(self):
+        for ua in ("curl/8.0", "Mozilla/5.0 (compatible; Googlebot/2.1)", ""):
+            response = self._out(self.offer_es, HTTP_USER_AGENT=ua)
+            self.assertEqual(response["Location"], self.es_url)
+            self.assertEqual(response["X-Robots-Tag"], "noindex, nofollow")
         self.assertFalse(ClickEvent.objects.exists())
+
+    def test_suspect_browser_still_goes_through_awin_but_is_flagged(self):
+        """Sin Referer, UA con versión completa y desde otro país: sospechoso,
+        pero pasa por Awin para no perder la comisión si fuera un humano."""
+        response = self._out(self.offer_es, **self.browser_headers(
+            HTTP_REFERER=None,
+            HTTP_USER_AGENT=("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                             "(KHTML, like Gecko) Chrome/124.0.6367.207 Safari/537.36"),
+            HTTP_CF_IPCOUNTRY="BR",
+            HTTP_SEC_FETCH_MODE=None,
+        ))
+        params = self._params(response)
+        click = ClickEvent.objects.get()
+        self.assertEqual(params["clickref"], str(click.pk))
+        self.assertTrue(click.is_suspect)
+        for reason in ("no_referer", "ua_full_version", "ua_outdated",
+                       "foreign_country", "no_sec_fetch"):
+            self.assertIn(reason, click.suspect_reasons)
+
+    def test_repeated_click_from_same_visitor_is_flagged(self):
+        self._out(self.offer_es, **self.browser_headers())
+        self._out(self.offer_es, **self.browser_headers())
+        first, second = ClickEvent.objects.order_by('id')
+        self.assertFalse(first.is_suspect)
+        self.assertEqual(second.suspect_reasons, "repeat")
+        self.assertEqual(first.ip_hash, second.ip_hash)
+
+    def test_ip_hash_uses_real_ip_and_is_keyed(self):
+        self._out(self.offer_es, **self.browser_headers(HTTP_X_REAL_IP="203.0.113.7"))
+        self._out(self.offer_uk, **self.browser_headers(HTTP_X_REAL_IP="198.51.100.9",
+                                                       HTTP_CF_IPCOUNTRY="GB"))
+        a, b = ClickEvent.objects.order_by('id')
+        self.assertNotEqual(a.ip_hash, b.ip_hash)
+        self.assertNotEqual(a.ip_hash, hashlib.sha256(b"203.0.113.7").hexdigest())
 
     @override_settings(AWIN_ADVERTISER_IDS={'ES': '', 'UK': '25205'})
     def test_market_without_program_goes_direct(self):
-        response = self._out(self.offer_es, HTTP_USER_AGENT=self.BROWSER_UA)
+        response = self._out(self.offer_es, **self.browser_headers())
         self.assertEqual(response["Location"], self.es_url)
+
+
+class UserAgentReasonsTests(TestCase):
+    TODAY = date(2026, 11, 27)
+
+    def reasons(self, ua):
+        return user_agent_reasons(ua, today=self.TODAY)
+
+    def test_current_browsers_are_clean(self):
+        clean = [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36 Edg/153.0.0.0",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:157.0) Gecko/20100101 Firefox/157.0",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0",  # ESR
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.3.1 Mobile/15E148 Safari/604.1",
+            # WebView de Android (navegador integrado de apps): versión completa legítima
+            "Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/153.0.6943.49 Mobile Safari/537.36",
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/153.0.6943.33 Mobile/15E148 Safari/604.1",
+        ]
+        for ua in clean:
+            self.assertEqual(self.reasons(ua), [], ua)
+
+    def test_fake_or_outdated_browsers_are_flagged(self):
+        cases = {
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.6367.207 Safari/537.36":
+                ["ua_full_version", "ua_outdated"],
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36":
+                ["ua_outdated"],
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1":
+                ["ua_outdated"],
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Safari/605.1.15":
+                ["ua_outdated"],
+            "Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0":
+                ["ua_outdated"],
+        }
+        for ua, expected in cases.items():
+            self.assertEqual(self.reasons(ua), expected, ua)
+
+    def test_pinterest_in_app_browser_is_not_a_bot(self):
+        ua = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_3 like Mac OS X) AppleWebKit/605.1.15 "
+              "(KHTML, like Gecko) Mobile/15E148 [Pinterest/iOS]")
+        self.assertFalse(is_bot_user_agent(ua))
+        self.assertTrue(is_bot_user_agent("Mozilla/5.0 (compatible; Pinterestbot/1.0)"))

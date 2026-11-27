@@ -5,13 +5,16 @@ from django.conf import settings
 from django.utils import timezone
 from datetime import timedelta
 from urllib.parse import urlencode
+import hashlib
+import hmac
 from django.db.models import Avg, Min, Max, Count, Q, Prefetch
 from django.core.signing import TimestampSigner
 from .models import (
     Alert, Offer, Product, PriceHistory, Spec, Market,
-    ProductMarketStats, SpecMarketStats,
+    ProductMarketStats, SpecMarketStats, ClickEvent,
 )
 from . import insights
+from .bot_detection import client_ip, suspicion_reasons
 
 # Símbolo de moneda por código ISO (para formatear emails y salidas).
 CURRENCY_SYMBOL = {'EUR': '€', 'GBP': '£'}
@@ -98,6 +101,57 @@ def build_awin_url(destination_url, advertiser_id, clickref=None, clickref2=None
         params['clickref2'] = clickref2
     params['ued'] = destination_url
     return f"{AWIN_CLICK_URL}?{urlencode(params)}"
+
+
+# --- TELEMETRÍA DE CLICS ---
+REPEAT_WINDOW = timedelta(minutes=10)   # mismo visitante + misma oferta
+BURST_WINDOW = timedelta(hours=1)       # mismo visitante, cualquier oferta
+BURST_THRESHOLD = 10
+
+
+def hash_ip(ip_address):
+    """Pseudonimiza la IP (RGPD) con un HMAC: sin la SECRET_KEY no se puede
+    revertir probando todas las IPs posibles."""
+    if not ip_address:
+        return ""
+    key = settings.SECRET_KEY.encode('utf-8')
+    return hmac.new(key, ip_address.encode('utf-8'), hashlib.sha256).hexdigest()
+
+
+def _repeat_reasons(offer, ip_hash):
+    """Motivos de sospecha por repetición desde el mismo visitante."""
+    if not ip_hash:
+        return []
+    now = timezone.now()
+    reasons = []
+    recent = ClickEvent.objects.filter(ip_hash=ip_hash)
+    if recent.filter(offer=offer, timestamp__gte=now - REPEAT_WINDOW).exists():
+        reasons.append('repeat')
+    if recent.filter(timestamp__gte=now - BURST_WINDOW).count() >= BURST_THRESHOLD:
+        reasons.append('burst')
+    return reasons
+
+
+def record_click(request, offer, source):
+    """Registra un clic hacia la tienda con sus señales de sospecha.
+
+    Se llama solo para tráfico que no es un bot inequívoco; los sospechosos
+    se guardan marcados (is_suspect) en lugar de descartarse.
+    """
+    meta = request.META
+    ip_hash = hash_ip(client_ip(request))
+    reasons = suspicion_reasons(request, market_code=_market_code(offer))
+    reasons += _repeat_reasons(offer, ip_hash)
+    return ClickEvent.objects.create(
+        offer=offer,
+        referer=(meta.get('HTTP_REFERER', '') or '')[:500],
+        user_agent=(meta.get('HTTP_USER_AGENT', '') or '')[:500],
+        ip_hash=ip_hash,
+        source=source,
+        country=(meta.get('HTTP_CF_IPCOUNTRY', '') or '')[:2].upper(),
+        is_suspect=bool(reasons),
+        suspect_reasons=','.join(reasons)[:200],
+    )
 
 
 def build_outbound_url(offer, click=None, source=None):

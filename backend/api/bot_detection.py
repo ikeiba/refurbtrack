@@ -1,9 +1,16 @@
 """Detección de tráfico no humano para la telemetría de clics.
 
-Evita que bots, crawlers y scripts contaminen los ClickEvent. La URL
-/api/out/<uuid>/ es un GET público que cualquier agente puede pedir; aquí
-decidimos si un request merece contarse como clic real.
+La URL /api/out/<uuid>/ es un GET público que cualquier agente puede pedir.
+Distinguimos dos niveles, porque equivocarse no cuesta lo mismo en cada uno:
+
+  * Bot inequívoco (`is_bot_user_agent`): se declara como bot o no envía
+    User-Agent. No se registra y se redirige directo a la tienda, sin Awin.
+    Debe tener ~cero falsos positivos: un humano aquí es una comisión perdida.
+  * Sospechoso (`suspicion_reasons`): parece un navegador pero algo no cuadra.
+    Se registra marcado y SÍ pasa por Awin. Solo afecta a nuestras estadísticas.
 """
+import re
+from datetime import date
 from urllib.parse import urlparse
 
 # Dominios que consideramos "nuestro sitio": un clic con referer desde aquí
@@ -24,7 +31,7 @@ BOT_SIGNALS = (
     "yandex", "sogou", "exabot", "facebot", "facebookexternalhit",
     "facebookcatalog", "meta-externalagent", "meta-webindexer",
     "twitterbot", "whatsapp", "telegrambot", "slackbot", "discordbot",
-    "linkedinbot", "pinterest", "applebot", "ia_archiver", "ahrefs",
+    "linkedinbot", "applebot", "ia_archiver", "ahrefs",
     "semrush", "serpstat", "majestic", "mj12bot", "dotbot", "petalbot",
     "gptbot", "claudebot", "anthropic", "chatgpt", "ccbot", "bytespider",
     "imagesiftbot", "google-inspection", "googlefavicon", "jscrawler",
@@ -58,23 +65,105 @@ def is_own_referer(referer):
     return host.endswith(".refurbtrack.com")
 
 
-def should_track_click(request):
-    """Decide si un request a /api/out/<uuid>/ cuenta como clic real.
+# --- IP del visitante ---
 
-    Reglas:
-      1. User-Agent de bot/script  -> NO.
-      2. `?src=email` presente      -> SÍ (clic desde email).
-      3. Referer de nuestro dominio -> SÍ (clic desde la web).
-      4. Sin referer y sin src      -> NO (golpe directo de bot/script).
+def client_ip(request):
+    """IP real del visitante.
+
+    nginx sobrescribe siempre X-Real-IP con la IP real (tras resolver
+    CF-Connecting-IP de Cloudflare), así que un cliente no puede falsearla.
+    REMOTE_ADDR es la IP del contenedor de nginx y solo sirve de fallback.
     """
-    user_agent = request.META.get("HTTP_USER_AGENT", "") or ""
-    referer = request.META.get("HTTP_REFERER", "") or ""
-    src = request.GET.get("src", "")
+    return (request.META.get("HTTP_X_REAL_IP") or request.META.get("REMOTE_ADDR") or "").strip()
 
-    if is_bot_user_agent(user_agent):
-        return False
-    if src == "email":
-        return True
-    if is_own_referer(referer):
-        return True
-    return False
+
+# --- Señales de sospecha (navegadores que no cuadran) ---
+
+# Navegadores con ciclo de versiones regular: (versión, fecha de salida, días
+# por versión). Sirve para estimar la versión actual sin mantener una tabla.
+_RELEASE_CADENCE = {
+    "chrome": (120, date(2023, 12, 5), 32),   # cada ~4,5 semanas
+    "firefox": (120, date(2023, 11, 21), 28),  # cada 4 semanas
+}
+# Versiones por detrás de la estimada a partir de las cuales es raro ver a
+# un humano (los navegadores se actualizan solos). Firefox tiene margen
+# extra por las versiones ESR.
+_STALE_MARGIN = {"chrome": 8, "firefox": 20}
+# Safari no sigue un ciclo regular (16, 17, 18 y luego 26...). Por debajo de
+# esto es un dispositivo de hace años o un User-Agent inventado.
+SAFARI_MIN_PLAUSIBLE = 17
+
+_CHROME_RE = re.compile(r"(?:Chrome|CriOS)/(\d+)\.(\d+)\.(\d+)\.(\d+)")
+_FIREFOX_RE = re.compile(r"(?:Firefox|FxiOS)/(\d+)")
+_SAFARI_RE = re.compile(r"Version/(\d+)[.\d]* (?:Mobile/\S+ )?Safari/")
+
+# Mercado (código interno) -> país de Cloudflare (CF-IPCountry, ISO 3166).
+MARKET_COUNTRY = {"ES": "ES", "UK": "GB"}
+
+
+def expected_major_version(browser, today=None):
+    base_version, base_date, days_per_version = _RELEASE_CADENCE[browser]
+    today = today or date.today()
+    return base_version + (today - base_date).days // days_per_version
+
+
+def user_agent_reasons(user_agent, today=None):
+    """Motivos de sospecha que se deducen solo del User-Agent."""
+    reasons = []
+    ua = user_agent or ""
+
+    chrome = _CHROME_RE.search(ua)
+    if chrome:
+        major, minor, build, patch = (int(x) for x in chrome.groups())
+        # Desde Chrome 110 el User-Agent va "reducido": 124.0.0.0. Una versión
+        # completa (124.0.6367.207) no la envía un Chrome real. Excepciones:
+        # Chrome en iOS (CriOS) y los WebView de Android ("; wv)"), que usan
+        # los navegadores integrados de apps como Instagram o Gmail.
+        is_exempt = "CriOS/" in ua or "; wv)" in ua
+        if not is_exempt and (minor, build, patch) != (0, 0, 0):
+            reasons.append("ua_full_version")
+        if major < expected_major_version("chrome", today) - _STALE_MARGIN["chrome"]:
+            reasons.append("ua_outdated")
+        return reasons
+
+    firefox = _FIREFOX_RE.search(ua)
+    if firefox:
+        if int(firefox.group(1)) < expected_major_version("firefox", today) - _STALE_MARGIN["firefox"]:
+            reasons.append("ua_outdated")
+        return reasons
+
+    safari = _SAFARI_RE.search(ua)
+    if safari and int(safari.group(1)) < SAFARI_MIN_PLAUSIBLE:
+        reasons.append("ua_outdated")
+    return reasons
+
+
+def suspicion_reasons(request, market_code=None, today=None):
+    """Motivos por los que un clic con pinta de navegador parece automático.
+
+    Devuelve una lista vacía si todo cuadra. No decide nada sobre la
+    redirección: solo sirve para separar clics fiables en las estadísticas.
+    """
+    meta = request.META
+    reasons = []
+
+    is_email = request.GET.get("src", "") == "email"
+    if not is_email and not is_own_referer(meta.get("HTTP_REFERER", "") or ""):
+        reasons.append("no_referer")
+
+    reasons.extend(user_agent_reasons(meta.get("HTTP_USER_AGENT", ""), today))
+
+    # Chrome, Edge, Firefox y Safari (16.4+) envían Sec-Fetch-* al navegar.
+    if not meta.get("HTTP_SEC_FETCH_MODE"):
+        reasons.append("no_sec_fetch")
+    if not meta.get("HTTP_ACCEPT_LANGUAGE"):
+        reasons.append("no_accept_language")
+
+    # Back Market ES/UK solo vende en su país: un clic desde otro país es
+    # raro (aunque puede ser alguien con VPN o de viaje).
+    country = (meta.get("HTTP_CF_IPCOUNTRY") or "").upper()
+    expected = MARKET_COUNTRY.get(market_code)
+    if country and expected and country != expected:
+        reasons.append("foreign_country")
+
+    return reasons

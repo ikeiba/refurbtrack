@@ -6,7 +6,6 @@ from datetime import timedelta
 # Añade F para comparar columnas
 from django.db.models import F 
 
-import hashlib
 from django.shortcuts import get_object_or_404, redirect
 from django.views.decorators.http import require_GET
 
@@ -28,8 +27,8 @@ from .serializers import (
     UserRegistrationSerializer,
     ContactMessageSerializer
 )
-from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url
-from .bot_detection import should_track_click
+from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url, record_click
+from .bot_detection import is_bot_user_agent
 
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
@@ -498,11 +497,12 @@ def health_check(request):
             'error': str(e)
         }, status=503)  # 503 = Service Unavailable
     
-def hash_ip(ip_address):
-    """Hashea la IP para RGPD. Usar salt en producción es ideal."""
-    if not ip_address:
-        return ""
-    return hashlib.sha256(ip_address.encode('utf-8')).hexdigest()
+def _outbound_redirect(url):
+    """Redirección a la tienda que ni se cachea ni indexan los buscadores."""
+    response = redirect(url)
+    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    response['X-Robots-Tag'] = 'noindex, nofollow'
+    return response
 
 @require_GET
 def redirect_to_store(request, offer_uuid):
@@ -516,29 +516,23 @@ def redirect_to_store(request, offer_uuid):
             market = Market.objects.filter(code='ES').first() or Market.seed().get('ES')
         return redirect(f"https://www.{market.domain}")
 
-    # 3. Guardamos la telemetría síncronamente (rápido en PostgreSQL)
-    #    Solo si es un clic humano: descartamos bots/crawlers y golpes directos.
-    click = None
-    if should_track_click(request):
-        try:
-            click = ClickEvent.objects.create(
-                offer=offer,
-                referer=request.META.get('HTTP_REFERER', '')[:500],
-                user_agent=request.META.get('HTTP_USER_AGENT', '')[:500],
-                ip_hash=hash_ip(request.META.get('REMOTE_ADDR', ''))
-            )
-        except Exception as e:
-            # Si falla la BD por algo raro, imprimimos pero NO cortamos la redirección
-            print(f"Error registrando clic: {e}")
+    # 3. Bots inequívocos (se declaran como bot o no envían User-Agent): ni se
+    #    registran ni pasan por Awin, para no inflar sus clics. El criterio es
+    #    estricto a propósito: mandar a un humano por aquí perdería la comisión.
+    if is_bot_user_agent(request.META.get('HTTP_USER_AGENT', '')):
+        return _outbound_redirect(offer.url)
 
-    # 4. Monetización: siempre pasamos por Awin (si el mercado tiene programa),
+    # 4. Resto: se registra (marcando los sospechosos) y pasa por Awin,
     #    independientemente del consentimiento de cookies en nuestra web.
     source = 'email' if request.GET.get('src') == 'email' else 'web'
-    final_url = build_outbound_url(offer, click=click, source=source)
+    click = None
+    try:
+        click = record_click(request, offer, source)
+    except Exception as e:
+        # Si falla la BD por algo raro, imprimimos pero NO cortamos la redirección
+        print(f"Error registrando clic: {e}")
 
-    response = redirect(final_url)
-    response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-    return response
+    return _outbound_redirect(build_outbound_url(offer, click=click, source=source))
 
 class ProductResolveBySlugView(APIView):
     """

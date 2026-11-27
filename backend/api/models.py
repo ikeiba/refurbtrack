@@ -321,8 +321,24 @@ class ClickEvent(models.Model):
     referer = models.CharField(max_length=500, blank=True, null=True)
     user_agent = models.CharField(max_length=500, blank=True, null=True)
     
-    # RGPD: No guardamos IPs, guardamos un hash
+    # RGPD: No guardamos IPs, guardamos un hash (HMAC con SECRET_KEY)
     ip_hash = models.CharField(max_length=64, blank=True, null=True)
+
+    class Source(models.TextChoices):
+        WEB = 'web', 'Web'
+        EMAIL = 'email', 'Email'
+
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.WEB)
+    # País según Cloudflare (CF-IPCountry), p. ej. 'ES', 'GB'
+    country = models.CharField(max_length=2, blank=True, default='')
+
+    # Clic con pinta de navegador pero con señales de automatización.
+    # Pasa igualmente por Awin; solo sirve para filtrar estadísticas.
+    is_suspect = models.BooleanField(default=False, db_index=True)
+    suspect_reasons = models.CharField(max_length=200, blank=True, default='')
 
     class Meta:
         ordering = ['-timestamp']
+        indexes = [
+            models.Index(fields=['ip_hash', 'timestamp']),
+        ]

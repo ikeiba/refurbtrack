@@ -95,6 +95,17 @@ class Command(BaseCommand):
         self.stdout.write(f'Posibles bots / escáneres: {bots}  ({100 * bots / max(total, 1):.1f}%)')
         self.stdout.write(f'Posibles humanos:          {humans}  ({100 * humans / max(total, 1):.1f}%)')
 
+        # 5b. Clics marcados como sospechosos al registrarse
+        self.stdout.write('\n--- SOSPECHOSOS (is_suspect) ---')
+        suspects = ClickEvent.objects.filter(is_suspect=True)
+        n_suspects = suspects.count()
+        self.stdout.write(f'Sospechosos: {n_suspects}  ({100 * n_suspects / max(total, 1):.1f}%)')
+        reasons = Counter()
+        for value in suspects.values_list('suspect_reasons', flat=True):
+            reasons.update(r for r in value.split(',') if r)
+        for reason, n in reasons.most_common():
+            self.stdout.write(f'{n:>7}  {reason}')
+
         # 6. Distribución de tipos de UA más frecuentes (extrayendo "token" del UA)
         self.stdout.write('\n--- FAMILIAS DE CLIENTE (aproximado) ---')
         family = Counter()
