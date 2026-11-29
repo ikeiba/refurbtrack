@@ -7,7 +7,7 @@ import { API_URL } from "@/services/api"
 import { absoluteUrl, hubPath, specPath, brandPath, categoryPath } from "@/lib/urls";
 import { t } from "@/lib/translations";
 import { formatCurrency } from "@/lib/format";
-import { parseLocale, getCurrency, getLanguage, locales, getMarket } from "@/lib/i18n";
+import { parseLocale, getCurrency, getLanguage, locales, getMarket, getSpecSlug } from "@/lib/i18n";
 import { hreflangLanguages } from "@/lib/i18n-seo";
 
 // --- IMPORTANTE: Aquí extraemos los componentes interactivos a "Islas" ---
@@ -109,8 +109,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const minPart = min30 !== "—" ? t("hub_min_suffix", language, { price: min30 }) : "";
   const priceSuffix = pricePart ? ` — ${pricePart}${minPart}` : "";
 
-  // Construimos la URL canónica que nos dio el Backend
-  const canonicalPath = specPath(locale, data.category_slug, data.brand_slug, data.slug, specSlug);
+  // URL canónica con los slugs del backend (incluido el slug de la spec en el
+  // idioma del locale), nunca con los params crudos de la URL.
+  const canonicalPath = specPath(locale, data.category_slug, data.brand_slug, data.slug, getSpecSlug(spec, locale) || specSlug);
   const canonicalUrl = absoluteUrl(canonicalPath);
   // Hreflang bidireccional: disecciona el specSlug (reacondicionado-64gb-oro)
   // y lo reconstruye en el idioma alternativo (refurbished-64gb-gold).
@@ -168,7 +169,7 @@ const validPrices = validOffers.map((o: any) => parseFloat(o.current_price));
 // 3. CONSTRUCCIÓN DEL JSON-LD REFORZADO
 // URL canónica de esta variante (la misma que en generateMetadata)
 const canonicalUrl = absoluteUrl(
-  specPath(locale, productData.category_slug, productData.brand_slug, productData.slug, specSlug)
+  specPath(locale, productData.category_slug, productData.brand_slug, productData.slug, getSpecSlug(specDetails, locale) || specSlug)
 );
 
 // Las imágenes llegan como rutas relativas ("products/xxx.avif") desde el backend.

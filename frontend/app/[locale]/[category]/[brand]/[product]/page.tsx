@@ -42,7 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!hub) return { title: t("model_not_found", language) };
 
-  const canonicalPath = hubPath(locale, category, brand, product);
+  // Canonical desde los slugs que devuelve el backend, nunca desde la URL.
+  const canonicalPath = hubPath(locale, hub.category_slug, hub.brand_slug, hub.slug);
   const canonical = absoluteUrl(canonicalPath);
   const languages = hreflangLanguages(canonicalPath, absoluteUrl(""));
 
