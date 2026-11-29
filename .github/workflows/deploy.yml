@@ -22,5 +22,7 @@ jobs:
           git pull origin main
           docker compose build
           docker compose up -d --no-deps
-          docker image prune -f
+          # Recargar nginx justo después de recrear contenedores (y antes del
+          # prune, que puede tardar) para aplicar cambios de su config cuanto antes.
           docker compose exec -T nginx nginx -s reload
+          docker image prune -f
