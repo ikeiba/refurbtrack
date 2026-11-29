@@ -7,8 +7,13 @@ const nextConfig = {
   },
 
   images: {
-  unoptimized: false, // Deja que Next.js optimice
- },
+    // Las imágenes de /public/products ya son AVIF optimizados (~10-25 KB).
+    // Pasarlas por /_next/image no aporta nada y hace que Cloudflare NO las
+    // cachee (la URL lleva query string → cf-cache-status: DYNAMIC), así que
+    // cada foto de cada visita iba hasta el VPS y fallaba si el origen tenía
+    // un bajón. Sirviéndolas tal cual, Cloudflare las cachea en el edge.
+    unoptimized: true,
+  },
   async redirects() {
     return [
       // --- Legacy /product/{id} -> /es-es/... (rutas semánticas) ---
