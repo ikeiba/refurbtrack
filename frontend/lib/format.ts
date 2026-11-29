@@ -54,6 +54,16 @@ export function formatDate(iso: string | null | undefined, language: Language | 
   }
 }
 
+/** Fecha corta sin año: formatShortDate('2026-11-08', 'es') -> "8 nov". */
+export function formatShortDate(iso: string | null | undefined, language: Language | string = "es"): string {
+  if (!iso) return "";
+  try {
+    return new Intl.DateTimeFormat(getIntlLocale(language), { day: "numeric", month: "short" }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
 export function formatSignedPercent(value: number | null | undefined): string {
   if (value === null || value === undefined) return "";
   const n = Number(value);

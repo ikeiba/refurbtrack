@@ -12,6 +12,7 @@ import { hreflangLanguages } from "@/lib/i18n-seo";
 
 // --- IMPORTANTE: Aquí extraemos los componentes interactivos a "Islas" ---
 import ProductViewClient from "@/components/product/ProductViewClient"; 
+import { ConditionPriceTable } from "@/components/product/condition-price-table";
 
 // 1. REVALIDACIÓN ISR: Guarda las páginas generadas en caché durante 10 minutos
 // export const revalidate = 600;
@@ -285,6 +286,13 @@ const breadcrumbLd = {
         initialProduct={productData} 
         initialHotOffers={hotOffers}
         locale={locale}
+        priceTable={
+          <ConditionPriceTable
+            offers={activeOffers}
+            productLabel={`${productData.name} ${specDetails.storage}GB ${t(specDetails.color, language)}`}
+            locale={locale}
+          />
+        }
       />
     </main>
   );

@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useEffect, Suspense, useCallback  } from "react"
+import { useMemo, useState, useEffect, Suspense, useCallback, type ReactNode } from "react"
 import dynamic from "next/dynamic"
 import { useRouter, useParams, useSearchParams, usePathname } from "next/navigation"
 import { getOfferHistory } from "@/services/api"
@@ -67,6 +67,8 @@ interface ProductViewClientProps {
   initialProduct: any;
   initialHotOffers: any[];
   locale: string;
+  /** Tabla de precios por estado/batería, renderizada en el servidor (SEO). */
+  priceTable?: ReactNode;
 }
 
 // NOTE (FIX 1): This component calls useSearchParams(), so the parent server
@@ -91,7 +93,7 @@ function ProductParamsSync({ onSync }: { onSync: (c: string, b: boolean) => void
   return null
 }
 
-export default function ProductViewClient({ initialProduct, initialHotOffers, locale }: ProductViewClientProps) {
+export default function ProductViewClient({ initialProduct, initialHotOffers, locale, priceTable }: ProductViewClientProps) {
   const router = useRouter()
   const params = useParams()
   const pathname = usePathname() // <--- NUEVO: Nos da la ruta base actual
@@ -659,6 +661,8 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               </div>
             )}
           </Card>
+
+          {priceTable}
 
           {/* CARRUSEL */}
           {initialHotOffers.length > 0 && (

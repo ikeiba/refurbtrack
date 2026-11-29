@@ -10,7 +10,8 @@
 //  - Los textos se devuelven ya formateados con la moneda del mercado.
 //  - El idioma se recibe como `Language` ('es' | 'en').
 
-import { formatCurrency, formatSignedPercent } from "./format";
+import { formatCurrency, formatShortDate, formatSignedPercent } from "./format";
+import { t } from "./translations";
 import type { Currency, Language } from "./i18n";
 
 // ===================== HUB / MODELO =====================
@@ -295,6 +296,126 @@ export function getProductSeoParagraphs(
             { text: ", sigue siendo una excelente oportunidad frente al precio de un dispositivo nuevo." },
           ]
     )
+  }
+
+  return paragraphs
+}
+
+// ===================== VARIANTE: TABLA POR ESTADO Y BATERÍA =====================
+
+/** Orden canónico de los estados de Back Market (de más barato a mejor). */
+export const CONDITION_ORDER = ["Fair", "Good", "Excellent", "Premium"] as const
+
+export interface ConditionPriceRow {
+  condition: string
+  batteryNew: boolean
+  current: number | null
+  min30: number | null
+  min30Date: string | null
+  max30: number | null
+}
+
+function conditionLabel(condition: string, isEn: boolean): string {
+  return t(condition, isEn ? "en" : "es")
+}
+
+function batteryLabel(batteryNew: boolean, isEn: boolean): string {
+  if (isEn) return batteryNew ? "a new battery" : "a standard battery"
+  return batteryNew ? "batería nueva" : "batería estándar"
+}
+
+/**
+ * Párrafos de resumen bajo la tabla de precios por estado y batería.
+ * Todo se calcula con los datos de la propia variante (sin cifras inventadas),
+ * así que cada página tiene un texto distinto.
+ */
+export function getConditionTableParagraphs(
+  language: Language | string,
+  currency: Currency,
+  productLabel: string,
+  rows: ConditionPriceRow[]
+): string[] {
+  const isEn = language === "en"
+  const money = (v: number) => formatCurrency(v, currency, language)
+  const inStock = rows.filter((r) => r.current !== null)
+
+  if (inStock.length === 0) {
+    return [
+      isEn
+        ? `There is currently no stock of the refurbished ${productLabel} in any condition. Create an alert and we will let you know when it is back and at what price.`
+        : `Ahora mismo no hay stock del ${productLabel} reacondicionado en ningún estado. Crea una alerta y te avisaremos cuando vuelva y a qué precio.`,
+    ]
+  }
+
+  const paragraphs: string[] = []
+  const cheapest = inStock.reduce((a, b) => ((b.current as number) < (a.current as number) ? b : a))
+  const cheapestPrice = cheapest.current as number
+
+  // 1. Opción más barata y su posición frente al mínimo de 30 días.
+  let first = isEn
+    ? `Right now the cheapest way to get a refurbished ${productLabel} is the ${conditionLabel(cheapest.condition, true)} condition with ${batteryLabel(cheapest.batteryNew, true)}, for ${money(cheapestPrice)}.`
+    : `Ahora mismo, la opción más barata del ${productLabel} reacondicionado es el estado ${conditionLabel(cheapest.condition, false)} con ${batteryLabel(cheapest.batteryNew, false)}, por ${money(cheapestPrice)}.`
+
+  if (cheapest.min30 !== null && cheapest.min30 > 0) {
+    const pct = Math.round(((cheapestPrice - cheapest.min30) / cheapest.min30) * 100)
+    const date = formatShortDate(cheapest.min30Date, language)
+    if (pct >= 1) {
+      first += isEn
+        ? ` That is ${pct}% above its lowest price of the last 30 days (${money(cheapest.min30)}${date ? `, on ${date}` : ""}).`
+        : ` Está un ${pct} % por encima de su mínimo de los últimos 30 días (${money(cheapest.min30)}${date ? `, el ${date}` : ""}).`
+    } else {
+      first += isEn
+        ? " It is the lowest price for this option in the last 30 days."
+        : " Es el precio más bajo de esta opción en los últimos 30 días."
+    }
+  }
+  paragraphs.push(first)
+
+  // 2. Sobreprecio medio de la batería nueva (solo estados con ambas en stock).
+  const diffs: { abs: number; pct: number }[] = []
+  for (const condition of CONDITION_ORDER) {
+    const std = inStock.find((r) => r.condition === condition && !r.batteryNew)
+    const nw = inStock.find((r) => r.condition === condition && r.batteryNew)
+    if (std && nw && (std.current as number) > 0) {
+      const abs = (nw.current as number) - (std.current as number)
+      diffs.push({ abs, pct: (abs / (std.current as number)) * 100 })
+    }
+  }
+  if (diffs.length > 0) {
+    const avgAbs = diffs.reduce((a, d) => a + d.abs, 0) / diffs.length
+    const avgPct = Math.round(diffs.reduce((a, d) => a + d.pct, 0) / diffs.length)
+    if (Math.round(avgAbs) > 0) {
+      paragraphs.push(
+        isEn
+          ? `Choosing a new battery adds ${money(avgAbs)} on average (${avgPct}%) compared with the same condition with a standard battery.`
+          : `Elegir batería nueva cuesta de media ${money(avgAbs)} más (un ${avgPct} %) que el mismo estado con batería estándar.`
+      )
+    } else {
+      paragraphs.push(
+        isEn
+          ? "Right now a new battery does not cost more than a standard one in the same condition, so it is worth choosing it."
+          : "Ahora mismo la batería nueva no cuesta más que la estándar en el mismo estado, así que merece la pena elegirla."
+      )
+    }
+  }
+
+  // 3. Diferencia entre el estado más básico y el mejor disponibles.
+  const cheapestByCondition = CONDITION_ORDER.map((condition) => {
+    const prices = inStock.filter((r) => r.condition === condition).map((r) => r.current as number)
+    return prices.length > 0 ? { condition, price: Math.min(...prices) } : null
+  }).filter((x): x is { condition: (typeof CONDITION_ORDER)[number]; price: number } => x !== null)
+
+  if (cheapestByCondition.length >= 2) {
+    const low = cheapestByCondition[0]
+    const high = cheapestByCondition[cheapestByCondition.length - 1]
+    const gap = high.price - low.price
+    if (Math.round(gap) > 0) {
+      paragraphs.push(
+        isEn
+          ? `Going from ${conditionLabel(low.condition, true)} to ${conditionLabel(high.condition, true)} condition costs ${money(gap)} more (from ${money(low.price)} to ${money(high.price)}).`
+          : `Pasar del estado ${conditionLabel(low.condition, false)} al ${conditionLabel(high.condition, false)} cuesta ${money(gap)} más (de ${money(low.price)} a ${money(high.price)}).`
+      )
+    }
   }
 
   return paragraphs
