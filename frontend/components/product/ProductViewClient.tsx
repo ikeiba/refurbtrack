@@ -27,6 +27,7 @@ import Link from "next/link"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { hubPath } from "@/lib/urls"
 import { track } from "@/lib/analytics"
+import { startNavigationProgress } from "@/components/navigation-progress"
 
 // ─── CODE-SPLITTING (carga diferida de módulos pesados / solo-interacción) ──
 // 1. Recharts (~100KB gzip) sale del bundle inicial: se carga tras el primer paint.
@@ -671,6 +672,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 onOfferClick={(o) => {
                   const batteryParam = o.battery_new ? "new" : "standard"
                   const specSlug = getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale)
+                  startNavigationProgress()
                   router.push(
                     `/${locale}/${o.category_slug}/${o.brand_slug}/${o.product_slug}/${specSlug}` +
                     `?condition=${o.condition}&battery=${batteryParam}`

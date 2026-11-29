@@ -11,6 +11,7 @@ import { AuthProvider } from "@/context/auth-context"
 import { ConsentProvider } from "@/context/ConsentContext"
 import { CookieBanner } from "@/components/CookieBanner"
 import { AnalyticsScripts } from "@/components/AnalyticsScripts"
+import { NavigationProgress } from "@/components/navigation-progress"
 import { locales, getLanguage, parseLocale } from "@/lib/i18n"
 import { t } from "@/lib/translations"
 
@@ -76,6 +77,7 @@ export default async function RootLayout({
   return (
     <html lang={language} suppressHydrationWarning>
       <body className={`${_inter.className} font-sans antialiased`}>
+        <NavigationProgress language={language} />
         <ConsentProvider>
           <AuthProvider>
             {children}
