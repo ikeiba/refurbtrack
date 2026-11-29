@@ -14,6 +14,15 @@ const nextConfig = {
     // un bajón. Sirviéndolas tal cual, Cloudflare las cachea en el edge.
     unoptimized: true,
   },
+
+  // Next 16 envía title/canonical/hreflang en streaming (al final del <body>)
+  // salvo a los bots de esta lista, que los reciben en el <head>. La lista por
+  // defecto NO incluye Googlebot (asume que renderiza JS), pero Google exige el
+  // canonical y el hreflang en el <head>. Es la lista por defecto de Next
+  // + Googlebot.
+  htmlLimitedBots:
+    /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
+
   async redirects() {
     return [
       // --- Legacy /product/{id} -> /es-es/... (rutas semánticas) ---
