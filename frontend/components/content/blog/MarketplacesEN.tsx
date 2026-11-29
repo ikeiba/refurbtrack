@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
+import { RelatedPosts } from "./BlogPostShell"
 
 export function MarketplacesEN({ locale }: { locale: string }) {
   const language = getLanguage(locale)
@@ -230,6 +231,16 @@ export function MarketplacesEN({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> does exactly this: it compares prices across all the main marketplaces so you can see at a glance where the best deal is. Because in many cases, the same model is available at different prices on Back Market, Amazon and eBay. We do the work of verifying where it is cheapest and in which conditions.
         </p>
       </article>
+
+      <RelatedPosts
+        locale={locale}
+        posts={[
+          { slugES: "es-fiable-back-market", title: "Is Back Market legit? Reviews, warranty and how to claim" },
+          { slugES: "estados-back-market", title: "Back Market grades explained: Fair vs Good vs Excellent vs Premium" },
+          { slugES: "que-iphone-reacondicionado-comprar", title: "Which refurbished iPhone to buy in 2026" },
+          { slugES: "checklist-movil-reacondicionado", title: "Refurbished phone checklist: what to check when it arrives" },
+        ]}
+      />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

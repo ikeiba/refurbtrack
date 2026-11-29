@@ -85,6 +85,10 @@ export const BLOG_POST_SLUGS: BlogPostSlugs[] = [
   { slugES: "estrategia-ahorro-temporal", slugEN: "savings-strategy-timing" },
   { slugES: "falsos-mitos-reacondicionados", slugEN: "refurbished-myths-debunked" },
   { slugES: "tendencias-mercado-refurbished-2026", slugEN: "refurbished-market-trends-2026" },
+  { slugES: "es-fiable-back-market", slugEN: "is-back-market-legit" },
+  { slugES: "estados-back-market", slugEN: "back-market-grades-explained" },
+  { slugES: "que-iphone-reacondicionado-comprar", slugEN: "best-refurbished-iphone-to-buy" },
+  { slugES: "checklist-movil-reacondicionado", slugEN: "refurbished-phone-checklist" },
 ];
 
 const POST_SLUG_MAP: Record<string, BlogPostSlugs> = {};

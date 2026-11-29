@@ -4,6 +4,7 @@ import Link from "next/link"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
+import { RelatedPosts } from "./BlogPostShell"
 
 export function MarketplacesES({ locale }: { locale: string }) {
   const language = getLanguage(locale)
@@ -49,7 +50,7 @@ export function MarketplacesES({ locale }: { locale: string }) {
           <ul className="space-y-2 text-sm list-disc pl-5">
             <li>Marketplace dedicado 100% a reacondicionados</li>
             <li>Vendedores profesionales verificados (no P2P)</li>
-            <li>Garantía estándar: 12 meses</li>
+            <li>Garantía comercial: 24 meses en España</li>
             <li>Retorno: 30 días sin preguntas</li>
             <li>Comunidad: Reseñas verificadas de compradores reales</li>
             <li>Presencia: Europa, USA y Japón</li>
@@ -62,7 +63,7 @@ export function MarketplacesES({ locale }: { locale: string }) {
           <li><strong>Transparencia:</strong> Fotos claras de daños, estado de batería exacto</li>
           <li><strong>Reseñas verificadas:</strong> Solo compradores reales pueden calificar</li>
           <li><strong>Precios competitivos:</strong> Muchos vendedores crean presión a la baja</li>
-          <li><strong>Garantía generosa:</strong> 12 meses es estándar, muchas veces llegando hasta los 24</li>
+          <li><strong>Garantía generosa:</strong> 24 meses de garantía comercial en España, además de la legal</li>
         </ul>
 
         <h3 className="text-xl font-bold mt-6">Desventajas</h3>
@@ -200,7 +201,7 @@ export function MarketplacesES({ locale }: { locale: string }) {
               <li>Es tu primera compra reacondicionada (máxima tranquilidad)</li>
               <li>Valoras especialización y transparencia</li>
               <li>Quieres reseñas verificadas de otros compradores</li>
-              <li>Prefieres garantía de 12 meses estándar</li>
+              <li>Quieres la garantía más larga (24 meses en España)</li>
             </ul>
           </div>
 
@@ -230,6 +231,16 @@ export function MarketplacesES({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> hace exactamente esto: compara precios en todos los marketplaces principales para que veas en un vistazo dónde está la mejor oferta. Porque en muchos casos, el mismo modelo está disponible a precios distintos en Back Market, Amazon y eBay. Nosotros hacemos el trabajo de verificar dónde está más barato y en qué estados.
         </p>
       </article>
+
+      <RelatedPosts
+        locale={locale}
+        posts={[
+          { slugES: "es-fiable-back-market", title: "¿Es fiable Back Market? Opiniones, garantía y cómo reclamar" },
+          { slugES: "estados-back-market", title: "Estados de Back Market: Correcto vs Muy bueno vs Excelente vs Premium" },
+          { slugES: "que-iphone-reacondicionado-comprar", title: "Qué iPhone reacondicionado comprar en 2026" },
+          { slugES: "checklist-movil-reacondicionado", title: "Checklist: qué revisar al recibir un móvil reacondicionado" },
+        ]}
+      />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

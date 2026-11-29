@@ -20,6 +20,42 @@ interface BlogPostData {
 
 const blogPosts: BlogPostData[] = [
   {
+    slug: "es-fiable-back-market",
+    title: "🔍 ¿Es fiable Back Market? Opiniones, garantía y cómo reclamar (2026)",
+    excerpt: "Cómo funciona Back Market por dentro, qué cubre realmente la garantía de 24 meses, los 5 riesgos reales y cómo reclamar paso a paso si te toca un mal vendedor.",
+    category: "Comparativa",
+    date: "2026-11-29",
+    readTime: "9 min",
+    author: "Equipo RefurbTrack"
+  },
+  {
+    slug: "estados-back-market",
+    title: "🏷️ Estados de Back Market: Correcto vs Muy bueno vs Excelente vs Premium",
+    excerpt: "Qué significa cada estado y cuál conviene comprar. Con datos reales de RefurbTrack: en la mitad de los iPhone, Premium salía más barato que Excelente.",
+    category: "Educación",
+    date: "2026-11-29",
+    readTime: "7 min",
+    author: "Equipo RefurbTrack"
+  },
+  {
+    slug: "que-iphone-reacondicionado-comprar",
+    title: "📱 Qué iPhone reacondicionado comprar en 2026: guía por presupuesto",
+    excerpt: "Del iPhone 12 al 16 Pro: precios reales en Back Market, años de actualizaciones, Apple Intelligence y nuestra recomendación para cada presupuesto.",
+    category: "Consejos",
+    date: "2026-11-29",
+    readTime: "10 min",
+    author: "Equipo RefurbTrack"
+  },
+  {
+    slug: "checklist-movil-reacondicionado",
+    title: "✅ Qué revisar al recibir un móvil reacondicionado: checklist completo",
+    excerpt: "20 minutos que te ahorran disgustos: salud de batería, piezas desconocidas, bloqueo de activación, IMEI y prueba de hardware, en iPhone y Android.",
+    category: "Consejos",
+    date: "2026-11-29",
+    readTime: "8 min",
+    author: "Equipo RefurbTrack"
+  },
+  {
     slug: "guia-compradores-refurbished",
     title: "📖 Guía Completa para Compradores de Dispositivos Reacondicionados",
     excerpt: "Todo lo que necesitas saber antes de comprar un móvil, tablet o portátil reacondicionado. Desde qué significa cada categoría de estado hasta cómo evaluar si realmente vale la pena.",

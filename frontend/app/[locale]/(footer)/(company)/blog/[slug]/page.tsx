@@ -22,6 +22,14 @@ import { MitosES } from "@/components/content/blog/MitosES"
 import { MitosEN } from "@/components/content/blog/MitosEN"
 import { TendenciasES } from "@/components/content/blog/TendenciasES"
 import { TendenciasEN } from "@/components/content/blog/TendenciasEN"
+import { BackMarketFiableES } from "@/components/content/blog/BackMarketFiableES"
+import { BackMarketFiableEN } from "@/components/content/blog/BackMarketFiableEN"
+import { EstadosBackMarketES } from "@/components/content/blog/EstadosBackMarketES"
+import { EstadosBackMarketEN } from "@/components/content/blog/EstadosBackMarketEN"
+import { QueIphoneComprarES } from "@/components/content/blog/QueIphoneComprarES"
+import { QueIphoneComprarEN } from "@/components/content/blog/QueIphoneComprarEN"
+import { ChecklistReacondicionadoES } from "@/components/content/blog/ChecklistReacondicionadoES"
+import { ChecklistReacondicionadoEN } from "@/components/content/blog/ChecklistReacondicionadoEN"
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>
@@ -66,6 +74,30 @@ const CONTENT: Record<
     en: (p) => <TendenciasEN {...p} />,
     title: "meta_blog_tendencias_title",
     description: "meta_blog_tendencias_description",
+  },
+  "es-fiable-back-market": {
+    es: (p) => <BackMarketFiableES {...p} />,
+    en: (p) => <BackMarketFiableEN {...p} />,
+    title: "meta_blog_fiable_title",
+    description: "meta_blog_fiable_description",
+  },
+  "estados-back-market": {
+    es: (p) => <EstadosBackMarketES {...p} />,
+    en: (p) => <EstadosBackMarketEN {...p} />,
+    title: "meta_blog_estados_title",
+    description: "meta_blog_estados_description",
+  },
+  "que-iphone-reacondicionado-comprar": {
+    es: (p) => <QueIphoneComprarES {...p} />,
+    en: (p) => <QueIphoneComprarEN {...p} />,
+    title: "meta_blog_iphone_title",
+    description: "meta_blog_iphone_description",
+  },
+  "checklist-movil-reacondicionado": {
+    es: (p) => <ChecklistReacondicionadoES {...p} />,
+    en: (p) => <ChecklistReacondicionadoEN {...p} />,
+    title: "meta_blog_checklist_title",
+    description: "meta_blog_checklist_description",
   },
 }
 

@@ -20,6 +20,42 @@ interface BlogPostData {
 
 const blogPosts: BlogPostData[] = [
   {
+    slug: "es-fiable-back-market",
+    title: "🔍 Is Back Market Legit? Reviews, Warranty and How to Claim (2026)",
+    excerpt: "How Back Market works behind the scenes, what the 12-month warranty really covers, the 5 real risks and how to claim step by step if you get a bad seller.",
+    category: "Comparativa",
+    date: "2026-11-29",
+    readTime: "9 min",
+    author: "RefurbTrack Team"
+  },
+  {
+    slug: "estados-back-market",
+    title: "🏷️ Back Market Grades Explained: Fair vs Good vs Excellent vs Premium",
+    excerpt: "What each grade means and which one to buy. With real RefurbTrack data: on over half of iPhones, Premium was cheaper than Excellent.",
+    category: "Educación",
+    date: "2026-11-29",
+    readTime: "7 min",
+    author: "RefurbTrack Team"
+  },
+  {
+    slug: "que-iphone-reacondicionado-comprar",
+    title: "📱 Which Refurbished iPhone Should You Buy in 2026? A Budget Guide",
+    excerpt: "iPhone 12 to 16 Pro: real Back Market UK prices, years of updates left, Apple Intelligence and our pick for every budget.",
+    category: "Consejos",
+    date: "2026-11-29",
+    readTime: "10 min",
+    author: "RefurbTrack Team"
+  },
+  {
+    slug: "checklist-movil-reacondicionado",
+    title: "✅ Refurbished Phone Checklist: What to Check When It Arrives",
+    excerpt: "20 minutes that save you headaches: battery health, unknown parts, Activation Lock, IMEI and hardware tests, for iPhone and Android.",
+    category: "Consejos",
+    date: "2026-11-29",
+    readTime: "8 min",
+    author: "RefurbTrack Team"
+  },
+  {
     slug: "guia-compradores-refurbished",
     title: "📖 The Complete Guide to Buying Refurbished Devices",
     excerpt: "Everything you need to know before buying a refurbished phone, tablet or laptop. From what each condition grade means to how to tell whether it is really worth it.",

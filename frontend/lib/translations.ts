@@ -434,6 +434,19 @@ const ES: Record<string, string> = {
   meta_blog_tendencias_description:
     "Análisis del crecimiento del mercado de reacondicionados, modelos más demandados y predicciones para 2026 basadas en datos de RefurbTrack.",
 
+  meta_blog_fiable_title: "¿Es fiable Back Market? Opiniones, garantía y cómo reclamar (2026) | RefurbTrack",
+  meta_blog_fiable_description:
+    "¿Es seguro comprar en Back Market? Cómo funciona, qué cubre la garantía de 24 meses, riesgos reales y cómo reclamar paso a paso si algo sale mal.",
+  meta_blog_estados_title: "Estados de Back Market: Correcto vs Muy bueno vs Excelente vs Premium | RefurbTrack",
+  meta_blog_estados_description:
+    "Qué significa cada estado de Back Market y cuál comprar. Con datos reales: en la mitad de los iPhone, Premium sale más barato que Excelente.",
+  meta_blog_iphone_title: "Qué iPhone reacondicionado comprar en 2026: guía por presupuesto | RefurbTrack",
+  meta_blog_iphone_description:
+    "Del iPhone 12 al 16 Pro reacondicionado: precios reales en Back Market, años de actualizaciones y cuál comprar según tu presupuesto.",
+  meta_blog_checklist_title: "Qué revisar al recibir un móvil reacondicionado: checklist | RefurbTrack",
+  meta_blog_checklist_description:
+    "Checklist paso a paso para revisar tu iPhone o Android reacondicionado: salud de batería, pieza desconocida, bloqueo de activación, IMEI y más.",
+
   // --- UI BLOG (corta) ---
   back_to_blog: "Volver al blog",
   read_more: "Leer más",
@@ -882,6 +895,19 @@ const EN: Record<string, string> = {
   meta_blog_tendencias_title: "2026 Refurbished Market Trends: Growth and Opportunities | RefurbTrack",
   meta_blog_tendencias_description:
     "Analysis of refurbished market growth, the most in-demand models and predictions for 2026 based on RefurbTrack data.",
+
+  meta_blog_fiable_title: "Is Back Market Legit? Reviews, Warranty and How to Claim (2026) | RefurbTrack",
+  meta_blog_fiable_description:
+    "Is it safe to buy from Back Market UK? How it works, what the 12-month warranty covers, the real risks and how to make a claim step by step.",
+  meta_blog_estados_title: "Back Market Grades Explained: Fair vs Good vs Excellent vs Premium | RefurbTrack",
+  meta_blog_estados_description:
+    "What each Back Market grade means and which to buy. With real data: on over half of iPhones, Premium was cheaper than Excellent.",
+  meta_blog_iphone_title: "Which Refurbished iPhone to Buy in 2026: A Budget Guide | RefurbTrack",
+  meta_blog_iphone_description:
+    "iPhone 12 to 16 Pro refurbished: real Back Market UK prices, years of updates left and which one to buy for your budget.",
+  meta_blog_checklist_title: "Refurbished Phone Checklist: What to Check When It Arrives | RefurbTrack",
+  meta_blog_checklist_description:
+    "A step-by-step checklist for your refurbished iPhone or Android: battery health, unknown parts, Activation Lock, IMEI and more.",
 
   // --- BLOG UI (short) ---
   back_to_blog: "Back to blog",
