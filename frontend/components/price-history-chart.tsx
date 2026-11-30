@@ -1,7 +1,7 @@
 //? GRÁFICO DE HISTÓRICO DE PRECIOS CON (EN LA PÁGINA DE PRODUCTO)
 "use client"
 
-import { useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import {
   LineChart,
   Line,
@@ -13,7 +13,7 @@ import {
 } from "recharts"
 import { format } from "date-fns"
 import { es, enGB } from "date-fns/locale"
-import { X } from "lucide-react" // Necesitamos este icono
+import { X, MousePointerClick } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { parseLocale, getLanguage, getCurrency } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/format"
@@ -35,10 +35,22 @@ interface PriceHistoryChartProps {
   series: Series[]
   onRemoveSeries?: (seriesName: string) => void // Nueva prop para borrar
   locale?: string
+  /** Clic en el área del gráfico (p. ej. abrir la oferta). Solo con ratón: en
+   *  táctil el toque sirve para leer el tooltip y no debe sacar al usuario. */
+  onPlotClick?: () => void
 }
 
-export default function PriceHistoryChart({ series, onRemoveSeries, locale }: PriceHistoryChartProps) {
+export default function PriceHistoryChart({ series, onRemoveSeries, locale, onPlotClick }: PriceHistoryChartProps) {
   const isMobile = useIsMobile()
+  const [hasMouse, setHasMouse] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)")
+    const update = () => setHasMouse(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+  const plotClick = hasMouse ? onPlotClick : undefined
   const language = getLanguage(locale)
   const currency = getCurrency(locale)
   const dateLocale = language === "en" ? enGB : es
@@ -149,7 +161,16 @@ export default function PriceHistoryChart({ series, onRemoveSeries, locale }: Pr
       </div>
 
       {/* 3. GRÁFICO */}
-      <div className="flex-1 min-h-0"> {/* min-h-0 es clave para flexbox anidados */}
+      <div
+        className={cn("flex-1 min-h-0 relative", plotClick && "cursor-pointer group/plot")} // min-h-0 es clave para flexbox anidados
+        onClick={plotClick}
+      >
+        {plotClick && (
+          <span className="pointer-events-none absolute right-2 top-0 z-10 hidden md:inline-flex items-center gap-1 rounded-md bg-background/80 px-2 py-1 text-[11px] text-muted-foreground opacity-0 group-hover/plot:opacity-100 transition-opacity">
+            <MousePointerClick className="h-3 w-3" />
+            {t("chart_click_hint", language)}
+          </span>
+        )}
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={processedData} margin={{ top: 10, right: 10, bottom: 0, left: isMobile ? 0 : -20 }}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" vertical={false} />

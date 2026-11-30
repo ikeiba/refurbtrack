@@ -19,7 +19,7 @@ import { Separator } from "@/components/ui/separator"
 import { Card } from "@/components/ui/card"
 import {
   Bell, TrendingDown, Calendar, ArrowUp, ArrowDown,
-  Activity, ExternalLink, Sparkles, Info, Table, Plus
+  Activity, ExternalLink, Sparkles, Info, Table, Plus, BadgeCheck, Clock
 } from "lucide-react"
 import { HistoricalLowsCarousel } from "@/components/historical-lows-carousel"
 import type { Offer } from "@/lib/types"
@@ -69,6 +69,8 @@ interface ProductViewClientProps {
   /** Tabla de precios por estado/batería, renderizada en el servidor (SEO). */
   priceTable?: ReactNode;
 }
+
+const CONDITIONS = ["Fair", "Good", "Excellent", "Premium"]
 
 export default function ProductViewClient({ initialProduct, initialHotOffers, locale, priceTable }: ProductViewClientProps) {
   const router = useRouter()
@@ -172,6 +174,86 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   }, [activeSpec, selectedCondition, selectedBattery])
 
   const [timeRange, setTimeRange] = useState<string>('30') // Por defecto 30 días
+
+  // ─── CLIC SALIENTE A BACK MARKET ──────────────────────────────────────────
+  // `placement` dice qué elemento llevó al clic (imagen, título, botón, gráfico…)
+  // para poder comparar en analítica cuál convierte mejor.
+  const trackOutbound = (placement: string, url: string | undefined = activeOffer?.url) =>
+    track('outbound_click', { store: 'Back Market', model: initialProduct.name, url, placement })
+
+  // ─── ALTERNATIVA SIN STOCK ────────────────────────────────────────────────
+  // Si la combinación elegida no tiene oferta, proponemos la más parecida que
+  // sí tenga precio: primero en la misma capacidad y color (estado más cercano,
+  // y a igualdad la batería elegida y el precio más bajo); si esa variante no
+  // tiene ninguna, la más barata de la misma capacidad y, si no, del modelo.
+  const hasActivePrice = Number(activeOffer?.current_price) > 0
+  const alternative = useMemo(() => {
+    if (hasActivePrice || !activeSpec) return null
+    const rank = (c: string) => CONDITIONS.indexOf(c)
+    const buyable = (o: any) => !!o.url && Number(o.current_price) > 0
+
+    const sameSpec = activeSpec.offers.filter(buyable)
+    if (sameSpec.length > 0) {
+      const target = rank(selectedCondition)
+      const best = [...sameSpec].sort((a: any, b: any) =>
+        Math.abs(rank(a.condition) - target) - Math.abs(rank(b.condition) - target) ||
+        Number(a.battery_new !== selectedBattery) - Number(b.battery_new !== selectedBattery) ||
+        Number(a.current_price) - Number(b.current_price)
+      )[0]
+      return { offer: best, spec: activeSpec, sameSpec: true }
+    }
+
+    const cheapestIn = (specs: any[]) => {
+      let found: { offer: any; spec: any } | null = null
+      for (const spec of specs) {
+        for (const o of spec.offers.filter(buyable)) {
+          if (!found || Number(o.current_price) < Number(found.offer.current_price)) found = { offer: o, spec }
+        }
+      }
+      return found
+    }
+    const others = initialProduct.specs.filter((sp: any) => sp !== activeSpec)
+    const found =
+      cheapestIn(others.filter((sp: any) => sp.storage === activeSpec.storage)) ??
+      cheapestIn(others)
+    return found ? { ...found, sameSpec: false } : null
+  }, [hasActivePrice, activeSpec, selectedCondition, selectedBattery, initialProduct.specs])
+
+  // La barra fija del móvil enseña la oferta elegida o, sin stock, la alternativa.
+  const stickyOffer = hasActivePrice ? activeOffer : alternative?.offer
+
+  const alternativeLabel = alternative
+    ? [
+        ...(alternative.sameSpec ? [] : [`${alternative.spec.storage}GB`, t(alternative.spec.color, language)]),
+        t(alternative.offer.condition, language),
+        alternative.offer.battery_new ? t("new_battery", language) : t("standard_battery", language),
+      ].join(" · ")
+    : ""
+
+  // Selecciona la alternativa en la propia página (sin salir a Back Market).
+  const selectAlternative = () => {
+    if (!alternative) return
+    if (alternative.sameSpec) {
+      setSelectedCondition(alternative.offer.condition)
+      setSelectedBattery(alternative.offer.battery_new)
+      writeVariantState(alternative.offer.condition, alternative.offer.battery_new)
+    } else {
+      router.push(
+        specPath(locale, initialProduct.category_slug, initialProduct.brand_slug, initialProduct.slug, getSpecSlug(alternative.spec, locale)) +
+        variantHash(alternative.offer.condition, alternative.offer.battery_new),
+        { scroll: false }
+      )
+    }
+    track('filter_used', { filter: 'out_of_stock_alternative', value: alternativeLabel })
+  }
+
+  // El gráfico es interactivo (tooltip, leyenda), así que no puede ser un <a>:
+  // abrimos la oferta por JS. Solo se activa con ratón (ver PriceHistoryChart).
+  const openActiveOffer = () => {
+    if (!activeOffer?.url) return
+    trackOutbound('chart')
+    window.open(activeOffer.url, '_blank', 'noopener')
+  }
 
   // ─── ANALÍTICA: product_view ──────────────────────────────────────────────
   useEffect(() => {
@@ -297,6 +379,32 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
     }
   }, [activeOffer, chartData, language])
 
+  // ─── VEREDICTO DE PRECIO ──────────────────────────────────────────────────
+  // Sitúa el precio actual entre el mínimo y el máximo de 30 días (los mismos
+  // que las tarjetas de estadísticas). Es lo que Back Market no te dice.
+  const priceVerdict = useMemo(() => {
+    // Sin mín./máx. de 30 días (oferta nueva) no hay base para opinar.
+    if (!priceStats || !hasActivePrice) return null
+    if (!(Number(activeOffer?.min_price_30d) > 0) || !(Number(activeOffer?.max_price_30d) > 0)) return null
+    const { current, min, max } = priceStats
+    const range = max - min
+    if (!(current > 0) || !(max > 0) || range <= current * 0.01) {
+      return { tone: "neutral" as const, text: t("verdict_stable", language) }
+    }
+    const pctBelowMax = Math.round(((max - current) / max) * 100)
+    if (current <= min) {
+      return { tone: "good" as const, text: t("verdict_lowest", language) }
+    }
+    const position = (current - min) / range // 0 = mínimo, 1 = máximo
+    if (position <= 0.33) {
+      return { tone: "good" as const, text: t("verdict_good", language, { pct: String(pctBelowMax) }) }
+    }
+    if (position >= 0.67) {
+      return { tone: "high" as const, text: t("verdict_high", language, { price: formatCurrency(min, currency, language) }) }
+    }
+    return { tone: "neutral" as const, text: t("verdict_normal", language, { pct: String(pctBelowMax) }) }
+  }, [priceStats, hasActivePrice, activeOffer, language, currency])
+
   // ─── IMAGEN ACTIVA ────────────────────────────────────────────────────────
   const finalImage = useMemo(() => {
     const img = activeSpec?.image || initialProduct.image || "/placeholder.jpg"
@@ -325,6 +433,8 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
 
   // Justo antes del return, define los nodos del breadcrumb:
   const modelHubHref = hubPath(locale, initialProduct.category_slug, initialProduct.brand_slug, initialProduct.slug);
+  const specTitle = t("spec_h1", language, { name: `${initialProduct.name} ${activeSpec.storage}GB ${t(activeSpec.color, language)}` })
+
   const breadcrumbNodes = [
     { label: t("home", language), href: `/${locale}` },
     { label: initialProduct.category_slug, href: `/${locale}/${initialProduct.category_slug}` },
@@ -355,7 +465,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           <div className="h-fit w-full max-w-[550px] mx-auto lg:ml-auto">
             {activeOffer?.url ? (
               <a href={activeOffer.url} target="_blank" rel="sponsored nofollow noopener"
-                 onClick={() => track('outbound_click', { store: 'Back Market', model: initialProduct.name, url: activeOffer.url })}
+                 onClick={() => trackOutbound('image')}
                  className="block transition-opacity hover:opacity-95">
                 <ProductGallery images={[finalImage]} />
               </a>
@@ -370,7 +480,20 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               {/* H1 = producto + "reacondicionado"; el precio va fuera del H1 */}
               <div>
                 <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
-                  {t("spec_h1", language, { name: `${initialProduct.name} ${activeSpec.storage}GB ${t(activeSpec.color, language)}` })}
+                  {activeOffer?.url ? (
+                    <a
+                      href={activeOffer.url}
+                      target="_blank"
+                      rel="sponsored nofollow noopener"
+                      onClick={() => trackOutbound('title')}
+                      className="group hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
+                    >
+                      {specTitle}
+                      <ExternalLink className="ml-2 inline-block h-5 w-5 align-middle opacity-40 group-hover:opacity-80 transition-opacity" />
+                    </a>
+                  ) : (
+                    specTitle
+                  )}
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">{t("spec_h1_subtitle", language)}</p>
                 {Number(activeSpec.min_price_cached) > 0 && (
@@ -450,7 +573,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               <div>
                 <h3 className="mb-3 text-sm font-medium text-muted-foreground">{t("condition", language)}</h3>
                 <div className="grid grid-cols-2 gap-2">
-                  {["Fair", "Good", "Excellent", "Premium"].map((cond) => (
+                  {CONDITIONS.map((cond) => (
                     <Button
                       key={cond}
                       variant={selectedCondition === cond ? "default" : "outline"}
@@ -493,7 +616,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 </p>
               </div>
               <div className="mt-3">
-                {activeOffer ? (
+                {activeOffer && hasActivePrice ? (
                   <div className="space-y-3">
                     <div className="flex items-baseline gap-3">
                       <p className="text-3xl font-bold text-emerald-600">{formatCurrency(activeOffer.current_price, currency, language)}</p>
@@ -503,11 +626,36 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                         </span>
                       )}
                     </div>
+                    {priceVerdict && (
+                      <div
+                        className={cn(
+                          "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
+                          priceVerdict.tone === "good" && "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
+                          priceVerdict.tone === "neutral" && "bg-muted text-muted-foreground",
+                          priceVerdict.tone === "high" && "bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+                        )}
+                      >
+                        {priceVerdict.tone === "good" ? <BadgeCheck className="h-4 w-4 shrink-0" /> : priceVerdict.tone === "high" ? <Clock className="h-4 w-4 shrink-0" /> : <Activity className="h-4 w-4 shrink-0" />}
+                        <span className="flex-1">{priceVerdict.text}</span>
+                        {priceVerdict.tone === "high" && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              track('alert_started', { model: initialProduct.name, storage: activeSpec.storage, color: activeSpec.color, source: 'price_verdict' })
+                              setIsAlertOpen(true)
+                            }}
+                            className="shrink-0 underline underline-offset-2 hover:no-underline"
+                          >
+                            {t("verdict_set_alert", language)}
+                          </button>
+                        )}
+                      </div>
+                    )}
                     <a
                       href={activeOffer.url}
                       target="_blank"
                       rel="sponsored nofollow noopener"
-                      onClick={() => track('outbound_click', { store: 'Back Market', model: initialProduct.name, url: activeOffer.url })}
+                      onClick={() => trackOutbound('button')}
                       className="w-full h-11 inline-flex items-center justify-center rounded-md text-base font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-all"
                     >
                       {t("view_offer_on", language)}
@@ -515,24 +663,71 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                     </a>
                   </div>
                 ) : (
-                  <p className="text-xl text-muted-foreground py-2">{t("out_of_stock_combination", language)}</p>
+                  <div className="space-y-3">
+                    <p className={cn("text-muted-foreground", alternative ? "text-sm" : "text-xl py-2")}>{t("out_of_stock_combination", language)}</p>
+                    {alternative && (
+                      <>
+                        <div>
+                          <p className="text-sm text-muted-foreground">{t("available_in", language)}</p>
+                          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                            <p className="text-3xl font-bold text-emerald-600">{formatCurrency(alternative.offer.current_price, currency, language)}</p>
+                            <p className="font-medium">{alternativeLabel}</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <a
+                            href={alternative.offer.url}
+                            target="_blank"
+                            rel="sponsored nofollow noopener"
+                            onClick={() => trackOutbound('out_of_stock_alt', alternative.offer.url)}
+                            className="flex-1 h-11 inline-flex items-center justify-center rounded-md text-base font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-all"
+                          >
+                            {t("view_offer_on", language)}
+                            <ExternalLink className="ml-4 w-5 h-5 opacity-80" />
+                          </a>
+                          <Button variant="outline" className="h-11" onClick={selectAlternative}>
+                            {t("select_alternative", language)}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* ALERTA */}
+            {/* BARRA FIJA (móvil) / ALERTA (escritorio)
+                En móvil el botón principal es la oferta y la alerta va al lado, más pequeña.
+                En escritorio la oferta ya está en la caja de precio, así que solo queda la alerta. */}
             <div className="sticky bottom-0 z-40 -mx-4 mt-4 border-t border-border bg-background/95 p-4 backdrop-blur md:static md:mx-0 md:mt-0 md:border-t-0 md:bg-transparent md:p-0">
-              <Button
-                className="w-full h-12 text-lg gap-2 bg-emerald-600 hover:bg-emerald-700"
-                size="lg"
-                disabled={!activeSpec}
-                onClick={() => {
-                  track('alert_started', { model: initialProduct.name, storage: activeSpec.storage, color: activeSpec.color })
-                  setIsAlertOpen(true)
-                }}
-              >
-                <Bell className="w-5 h-5" /> {t("alert", language)}
-              </Button>
+              <div className="flex gap-2">
+                {stickyOffer?.url && (
+                  <a
+                    href={stickyOffer.url}
+                    target="_blank"
+                    rel="sponsored nofollow noopener"
+                    onClick={() => trackOutbound(hasActivePrice ? 'sticky_mobile' : 'sticky_mobile_alt', stickyOffer.url)}
+                    className="md:hidden flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-md text-base font-semibold shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors"
+                  >
+                    {t("view_offer_short", language)} · {formatCurrency(stickyOffer.current_price, currency, language)}
+                    <ExternalLink className="w-4 h-4 opacity-80" />
+                  </a>
+                )}
+                <Button
+                  className={cn(
+                    "h-12 gap-2 bg-emerald-600 hover:bg-emerald-700",
+                    stickyOffer?.url ? "shrink-0 px-4 text-sm md:flex-1 md:text-lg" : "w-full text-lg"
+                  )}
+                  size="lg"
+                  disabled={!activeSpec}
+                  onClick={() => {
+                    track('alert_started', { model: initialProduct.name, storage: activeSpec.storage, color: activeSpec.color })
+                    setIsAlertOpen(true)
+                  }}
+                >
+                  <Bell className="w-5 h-5" /> {t("alert", language)}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -549,17 +744,38 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           {/* STATS CARDS */}
           {priceStats && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-              <Card className="p-4 border shadow-sm bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900">
-                <div className="flex flex-col">
-                  <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider flex items-center gap-1">
-                    <Calendar className="w-3 h-3" /> {t("last_record", language)}
-                  </span>
-                  <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">{formatCurrency(priceStats.current, currency, language)}</span>
-                  <span className="text-[10px] text-muted-foreground mt-1" suppressHydrationWarning>
-                    {priceStats.date}
-                  </span>
-                </div>
-              </Card>
+              {(() => {
+                const lastRecordCard = (
+                  <Card className={cn(
+                    "h-full p-4 border shadow-sm bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-100 dark:border-emerald-900",
+                    activeOffer?.url && "transition-colors group-hover:border-emerald-400 dark:group-hover:border-emerald-600"
+                  )}>
+                    <div className="flex flex-col">
+                      <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider flex items-center gap-1">
+                        <Calendar className="w-3 h-3" /> {t("last_record", language)}
+                      </span>
+                      <span className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-1 inline-flex items-center gap-1.5">
+                        {formatCurrency(priceStats.current, currency, language)}
+                        {activeOffer?.url && <ExternalLink className="w-4 h-4 opacity-50 group-hover:opacity-90 transition-opacity" />}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground mt-1" suppressHydrationWarning>
+                        {priceStats.date}
+                      </span>
+                    </div>
+                  </Card>
+                )
+                return activeOffer?.url ? (
+                  <a
+                    href={activeOffer.url}
+                    target="_blank"
+                    rel="sponsored nofollow noopener"
+                    onClick={() => trackOutbound('last_record_card')}
+                    className="group block"
+                  >
+                    {lastRecordCard}
+                  </a>
+                ) : lastRecordCard
+              })()}
               <Card className="p-4 border shadow-sm">
                 <div className="flex flex-col">
                   <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider flex items-center gap-1">
@@ -644,7 +860,12 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           <Card className="p-3 sm:p-6 bg-card border shadow-sm h-[320px] sm:h-[450px]">
             {chartData.length > 0 ? (
               // FIX 4: onRemoveSeries restored
-              <PriceHistoryChart series={chartData} onRemoveSeries={handleRemoveSeries} locale={locale} />
+              <PriceHistoryChart
+                series={chartData}
+                onRemoveSeries={handleRemoveSeries}
+                locale={locale}
+                onPlotClick={activeOffer?.url ? openActiveOffer : undefined}
+              />
             ) : (
               <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
                 <TrendingDown className="w-10 h-10 mb-2 opacity-20" />
@@ -652,6 +873,25 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               </div>
             )}
           </Card>
+
+          {activeOffer?.url && (
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3">
+              <p className="text-sm">
+                <span className="text-muted-foreground">{t("chart_cta_today", language)}</span>{" "}
+                <span className="font-bold text-emerald-600">{formatCurrency(activeOffer.current_price, currency, language)}</span>
+              </p>
+              <a
+                href={activeOffer.url}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                onClick={() => trackOutbound('chart_cta')}
+                className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md text-sm font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors"
+              >
+                {t("view_offer_on", language)}
+                <ExternalLink className="w-4 h-4 opacity-80" />
+              </a>
+            </div>
+          )}
 
           {priceTable}
 
