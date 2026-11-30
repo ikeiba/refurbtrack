@@ -19,7 +19,7 @@ import { Separator } from "@/components/ui/separator"
 import { Card } from "@/components/ui/card"
 import {
   Bell, TrendingDown, Calendar, ArrowUp, ArrowDown,
-  Activity, ExternalLink, Sparkles, Info, Table, Plus, BadgeCheck, Clock
+  Activity, ExternalLink, Sparkles, Info, Table, Plus, BadgeCheck
 } from "lucide-react"
 import { HistoricalLowsCarousel } from "@/components/historical-lows-carousel"
 import type { Offer } from "@/lib/types"
@@ -71,6 +71,31 @@ interface ProductViewClientProps {
 }
 
 const CONDITIONS = ["Fair", "Good", "Excellent", "Premium"]
+
+/**
+ * Media de precio ponderada por el tiempo que estuvo vigente cada precio.
+ * El historial no es regular (a veces hay registros con minutos de diferencia
+ * y luego días sin ninguno), así que la media simple de registros se sesga
+ * hacia los periodos con más lecturas. El último precio cuenta hasta ahora.
+ */
+function timeWeightedAverage(points: { timestamp: string; price: number | string }[]): number {
+  const sorted = [...points]
+    .map((p) => ({ t: new Date(p.timestamp).getTime(), price: Number(p.price) }))
+    .filter((p) => !isNaN(p.t) && p.price > 0)
+    .sort((a, b) => a.t - b.t)
+  if (sorted.length === 0) return 0
+  const now = Date.now()
+  let weighted = 0
+  let total = 0
+  sorted.forEach((p, i) => {
+    const end = i + 1 < sorted.length ? sorted[i + 1].t : Math.max(now, p.t)
+    const span = end - p.t
+    weighted += p.price * span
+    total += span
+  })
+  // Todos los registros en el mismo instante: media simple.
+  return total > 0 ? weighted / total : sorted.reduce((a, p) => a + p.price, 0) / sorted.length
+}
 
 export default function ProductViewClient({ initialProduct, initialHotOffers, locale, priceTable }: ProductViewClientProps) {
   const router = useRouter()
@@ -174,6 +199,8 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   }, [activeSpec, selectedCondition, selectedBattery])
 
   const [timeRange, setTimeRange] = useState<string>('30') // Por defecto 30 días
+  // Historial de 30 días de la oferta activa, independiente del rango del gráfico.
+  const [history30, setHistory30] = useState<{ offerId: number; points: any[] } | null>(null)
 
   // ─── CLIC SALIENTE A BACK MARKET ──────────────────────────────────────────
   // `placement` dice qué elemento llevó al clic (imagen, título, botón, gráfico…)
@@ -272,16 +299,29 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   useEffect(() => {
     if (activeOffer) {
       // Le pasamos el timeRange a la función getOfferHistory
-      getOfferHistory(activeOffer.id, timeRange).then((history) => {
+      const offerId = activeOffer.id
+      getOfferHistory(offerId, timeRange).then((history) => {
         setChartData([{
           name:  `${initialProduct.name} ${t(activeSpec.color, language)} ${activeSpec.storage}GB - ${t(selectedCondition, language)}`,
           data:  history,
           color: CHART_COLORS[0]
         }])
+        // Con el rango por defecto (30d) reutilizamos la respuesta para las estadísticas.
+        if (timeRange === '30') setHistory30({ offerId, points: history })
       })
     }
   // ¡IMPORTANTE! Añade timeRange al array de dependencias para que se vuelva a ejecutar al hacer clic
   }, [activeOffer, activeSpec, selectedCondition, initialProduct.name, timeRange])
+
+  // ─── HISTORIAL DE 30 DÍAS (estadísticas y veredicto) ──────────────────────
+  // Las tarjetas "(30D)" y el mensaje de buen precio usan siempre 30 días,
+  // aunque el gráfico esté en 7d o 90d. Si el gráfico ya está en 30d, el efecto
+  // de arriba lo rellena y aquí no se pide nada.
+  useEffect(() => {
+    if (!activeOffer || timeRange === '30' || history30?.offerId === activeOffer.id) return
+    const offerId = activeOffer.id
+    getOfferHistory(offerId, '30').then((points) => setHistory30({ offerId, points }))
+  }, [activeOffer, timeRange, history30])
 
   // ─── FIX 4: COMPARACIÓN ───────────────────────────────────────────────────
   // Restored ComparisonPopover + handleAddComparison + handleRemoveSeries,
@@ -311,8 +351,8 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   }
 
   // ─── FIX 3: ESTADÍSTICAS ──────────────────────────────────────────────────
-  // Restored the original logic: avg is computed from real chart points,
-  // and min/max are corrected against the history if the API cache is stale.
+  // Media ponderada por tiempo sobre el historial de 30 días, y min/max
+  // corregidos con ese historial si la caché de la API está desfasada.
   const priceStats = useMemo(() => {
     if (!activeOffer) return null
 
@@ -327,12 +367,11 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
     if (!max30d || isNaN(max30d)) max30d = currentPrice
 
     let avg30d = 0
-    const historyPoints = chartData.find((s) => s.color === CHART_COLORS[0])?.data || []
+    const historyPoints = history30 && history30.offerId === activeOffer.id ? history30.points : []
+    const hasHistory = historyPoints.length > 0
 
-    if (historyPoints.length > 0) {
-      // Real average from history points
-      const sum = historyPoints.reduce((acc: number, curr: any) => acc + Number(curr.price), 0)
-      avg30d = Math.round(sum / historyPoints.length)
+    if (hasHistory) {
+      avg30d = Math.round(timeWeightedAverage(historyPoints))
 
       // Correct min/max if API cache is stale
       const historyMax = Math.max(...historyPoints.map((p: any) => Number(p.price)))
@@ -374,36 +413,26 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
       max:      max30d,
       maxDate:  formatDate(maxDate),
       avg:      avg30d,
+      hasHistory,
       date:     lastUpdateDate,
       battery:  activeOffer.battery_new ? t("new_battery", language) : t("standard_battery", language)
     }
-  }, [activeOffer, chartData, language])
+  }, [activeOffer, history30, language])
 
   // ─── VEREDICTO DE PRECIO ──────────────────────────────────────────────────
-  // Sitúa el precio actual entre el mínimo y el máximo de 30 días (los mismos
-  // que las tarjetas de estadísticas). Es lo que Back Market no te dice.
+  // Solo se muestra cuando es buen precio: por debajo de la media ponderada de
+  // 30 días (la misma de la tarjeta "Media (30D)"). Indica cuánto está por
+  // debajo del máximo de 30 días. Hasta que carga el historial no se muestra,
+  // para no enseñar un mensaje que luego desaparezca.
   const priceVerdict = useMemo(() => {
-    // Sin mín./máx. de 30 días (oferta nueva) no hay base para opinar.
-    if (!priceStats || !hasActivePrice) return null
-    if (!(Number(activeOffer?.min_price_30d) > 0) || !(Number(activeOffer?.max_price_30d) > 0)) return null
-    const { current, min, max } = priceStats
-    const range = max - min
-    if (!(current > 0) || !(max > 0) || range <= current * 0.01) {
-      return { tone: "neutral" as const, text: t("verdict_stable", language) }
-    }
+    if (!priceStats?.hasHistory || !hasActivePrice) return null
+    const { current, min, max, avg } = priceStats
+    if (!(current > 0) || !(avg > 0) || current >= avg) return null
     const pctBelowMax = Math.round(((max - current) / max) * 100)
-    if (current <= min) {
-      return { tone: "good" as const, text: t("verdict_lowest", language) }
-    }
-    const position = (current - min) / range // 0 = mínimo, 1 = máximo
-    if (position <= 0.33) {
-      return { tone: "good" as const, text: t("verdict_good", language, { pct: String(pctBelowMax) }) }
-    }
-    if (position >= 0.67) {
-      return { tone: "high" as const, text: t("verdict_high", language, { price: formatCurrency(min, currency, language) }) }
-    }
-    return { tone: "neutral" as const, text: t("verdict_normal", language, { pct: String(pctBelowMax) }) }
-  }, [priceStats, hasActivePrice, activeOffer, language, currency])
+    if (pctBelowMax < 1) return null
+    const key = current <= min ? "verdict_lowest" : "verdict_good"
+    return t(key, language, { pct: String(pctBelowMax) })
+  }, [priceStats, hasActivePrice, language])
 
   // ─── IMAGEN ACTIVA ────────────────────────────────────────────────────────
   const finalImage = useMemo(() => {
@@ -627,28 +656,9 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                       )}
                     </div>
                     {priceVerdict && (
-                      <div
-                        className={cn(
-                          "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
-                          priceVerdict.tone === "good" && "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300",
-                          priceVerdict.tone === "neutral" && "bg-muted text-muted-foreground",
-                          priceVerdict.tone === "high" && "bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
-                        )}
-                      >
-                        {priceVerdict.tone === "good" ? <BadgeCheck className="h-4 w-4 shrink-0" /> : priceVerdict.tone === "high" ? <Clock className="h-4 w-4 shrink-0" /> : <Activity className="h-4 w-4 shrink-0" />}
-                        <span className="flex-1">{priceVerdict.text}</span>
-                        {priceVerdict.tone === "high" && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              track('alert_started', { model: initialProduct.name, storage: activeSpec.storage, color: activeSpec.color, source: 'price_verdict' })
-                              setIsAlertOpen(true)
-                            }}
-                            className="shrink-0 underline underline-offset-2 hover:no-underline"
-                          >
-                            {t("verdict_set_alert", language)}
-                          </button>
-                        )}
+                      <div className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                        <BadgeCheck className="h-4 w-4 shrink-0" />
+                        <span>{priceVerdict}</span>
                       </div>
                     )}
                     <a
