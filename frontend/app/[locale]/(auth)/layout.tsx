@@ -1,7 +1,15 @@
 // app/[locale]/(auth)/layout.tsx
 
+import type { Metadata } from "next"
 import { Header } from "@/components/header"
 import { getMarket } from "@/lib/i18n"
+
+// Páginas privadas: fuera del índice. `alternates: {}` anula el canonical y el
+// hreflang heredados del layout del locale (apuntaban a la home).
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  alternates: {},
+}
 
 // 1. Añadimos async a la función
 export default async function AuthLayout({

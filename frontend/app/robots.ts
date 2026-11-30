@@ -19,12 +19,12 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/api/',              // Bloqueo genérico de rutas de API
-        '/*/login',           // Bloquea /es-es/login, /en-gb/login, etc.
-        '/*/register',
-        '/*/forgot-password',
+        // login, register, forgot-password y dashboard NO se bloquean: llevan
+        // <meta robots noindex> y Google tiene que poder rastrearlas para verlo
+        // (una URL bloqueada pero enlazada puede indexarse sin contenido).
+        // Estas sí: llevan tokens en la URL y nunca se enlazan públicamente.
         '/*/reset-password',
-        '/*/dashboard',       // Bloquea /es-es/dashboard
-        '/*/unsubscribe',     // Bloquea páginas de gestión de alertas
+        '/*/unsubscribe',     // Gestión de alertas (enlaces de email con token)
         '/*/unsubscribe-all',
         
         // --- GESTIÓN DE NAVEGACIÓN FACETADA ---
