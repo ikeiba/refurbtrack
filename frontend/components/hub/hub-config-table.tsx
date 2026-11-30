@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { AlertModal } from "@/components/alert-modal"
 import { t } from "@/lib/translations"
 import { formatCurrency } from "@/lib/format"
-import { specPath } from "@/lib/urls"
+import { specPath, variantHash } from "@/lib/urls"
 import type { ModelHub, HubSpec } from "@/lib/types"
 import { parseLocale, getCurrency, getLanguage, getSpecSlug } from "@/lib/i18n"
 
@@ -33,8 +33,8 @@ function historyHref(
 ): string {
   const base = specPath(resolvedLocale, hub.category_slug, hub.brand_slug, hub.slug, getSpecSlug(spec, resolvedLocale))
   if (!cheapest) return base
-  const battery = cheapest.battery_new ? "new" : "standard"
-  return `${base}?condition=${cheapest.condition}&battery=${battery}`
+  // La selección va en el #: el href que ve Google es la URL limpia de la variante
+  return base + variantHash(cheapest.condition, cheapest.battery_new)
 }
 
 export function HubConfigTable({ hub, locale }: HubConfigTableProps) {

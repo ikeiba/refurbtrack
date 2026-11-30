@@ -1,7 +1,8 @@
 "use client"
 
-import { useRef } from "react"
+import { useRef, type ReactNode } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { ChevronLeft, ChevronRight, Flame, TrendingDown, BatteryFull, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -28,7 +29,7 @@ export const getConditionStyles = (condition: string) => {
   }
 }
 
-export function HistoricalLowsCarousel({ offers, onOfferClick }: HistoricalLowsCarouselProps) {
+export function HistoricalLowsCarousel({ offers, getOfferHref, onOfferClick }: HistoricalLowsCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const params = useParams()
   const locale = parseLocale(params?.locale as string | undefined)
@@ -81,8 +82,9 @@ export function HistoricalLowsCarousel({ offers, onOfferClick }: HistoricalLowsC
             // CAMBIA AQUÍ ENTRE 'CompactOfferCardOption1' Y 'CompactOfferCardOption2' PARA PROBAR
             <CompactOfferCardOption2 
                 key={offer.id} 
-                offer={offer} 
-                onClick={() => onOfferClick(offer)} 
+                offer={offer}
+                href={getOfferHref(offer)}
+                onClick={onOfferClick ? () => onOfferClick(offer) : undefined}
                 language={language}
                 currency={currency}
             />
@@ -94,33 +96,51 @@ export function HistoricalLowsCarousel({ offers, onOfferClick }: HistoricalLowsC
 }
 
 // =====================================================================
+// Enlace de la tarjeta: es el título (texto de anclaje real para Google) y su
+// ::after lo estira a toda la tarjeta, así toda ella es clicable sin anidar
+// <a> dentro de <a> (el botón de Back Market va por encima con z-20).
+// =====================================================================
+
+function CardLink({ href, onClick, children }: { href: string; onClick?: () => void; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className="after:absolute after:inset-0 after:z-[1] after:rounded-xl after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-emerald-500"
+    >
+      {children}
+    </Link>
+  )
+}
+
+// =====================================================================
 // OPCIÓN 1: Botón pequeño a la derecha alineado con el precio
 // =====================================================================
 
 interface CompactOfferCardProps {
   offer: OfferSummary
-  onClick: () => void
+  href: string
+  onClick?: () => void
   language?: Language
   currency?: Currency
 }
 
-function CompactOfferCardOption1({ offer, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
+function CompactOfferCardOption1({ offer, href, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
   const current = Number(offer.current_price)
   const previous = Number(offer.old_price) 
   const savings = Math.round(((previous - current) / previous) * 100)
 
   return (
-    <div 
-      onClick={onClick}
+    <div
       className={cn(
-        "group relative flex-shrink-0 cursor-pointer snap-start",
+        "group relative flex-shrink-0 snap-start",
         "w-[270px] rounded-xl border bg-card transition-all duration-300",
         "hover:shadow-lg hover:border-emerald-500/30"
       )}
     >
         {/* Badge Flotante: CONDICIÓN */}
         <Badge className={cn(
-            "absolute left-2 top-2 z-10 px-2 py-0.5 text-[10px] border-transparent font-medium shadow-sm",
+            "pointer-events-none absolute left-2 top-2 z-10 px-2 py-0.5 text-[10px] border-transparent font-medium shadow-sm",
             getConditionStyles(offer.condition)
         )}>
             {t(offer.condition, language)}
@@ -128,7 +148,7 @@ function CompactOfferCardOption1({ offer, onClick, language = "es", currency = "
 
         {/* Badge Batería */}
         {offer.battery_new && (
-             <Badge className="absolute right-2 top-2 z-10 bg-emerald-600 px-1.5 py-0.5 text-[10px] border-0 gap-1">
+             <Badge className="pointer-events-none absolute right-2 top-2 z-10 bg-emerald-600 px-1.5 py-0.5 text-[10px] border-0 gap-1">
                 <BatteryFull className="w-3 h-3" /> {t("new", language)}
              </Badge>
         )}
@@ -166,7 +186,7 @@ function CompactOfferCardOption1({ offer, onClick, language = "es", currency = "
                 <div className="flex flex-col gap-1 min-w-0">
                     {/* Nombre */}
                     <h3 className="truncate text-sm font-bold text-foreground" title={offer.name}>
-                        {offer.name}
+                        <CardLink href={href} onClick={onClick}>{offer.name}</CardLink>
                     </h3>
                     
                     {/* Specs */}
@@ -195,16 +215,14 @@ function CompactOfferCardOption1({ offer, onClick, language = "es", currency = "
                     href={offer.url}
                     target="_blank"
                     rel="sponsored nofollow noopener"
-                    onClick={(e) => e.stopPropagation()} // Evita que se dispare el onClick de la tarjeta
-                    className="h-9 px-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm shrink-0 group transition-colors"
+                    className="relative z-20 h-9 px-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm shrink-0 group transition-colors"
                   >
                     {t("view_on_backmarket", language)} <ExternalLink className="ml-2 w-3 h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
                   </a>
                 ) : (
                   <button 
                     disabled
-                    onClick={(e) => e.stopPropagation()}
-                    className="h-9 px-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-gray-200 text-gray-500 shadow-sm shrink-0 cursor-not-allowed"
+                    className="relative z-20 h-9 px-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-gray-200 text-gray-500 shadow-sm shrink-0 cursor-not-allowed"
                   >
                     {t("not_available", language)}
                   </button>
@@ -219,30 +237,29 @@ function CompactOfferCardOption1({ offer, onClick, language = "es", currency = "
 // OPCIÓN 2: Precios arriba derecha y Botón ancho abajo
 // =====================================================================
 
-function CompactOfferCardOption2({ offer, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
+function CompactOfferCardOption2({ offer, href, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
     const current = Number(offer.current_price)
     const previous = Number(offer.old_price)
     const savings = Math.round(((previous - current) / previous) * 100)
   
     return (
-      <div 
-        onClick={onClick}
+      <div
         className={cn(
-          "group relative flex-shrink-0 cursor-pointer snap-start",
+          "group relative flex-shrink-0 snap-start",
           "w-[270px] rounded-xl border bg-card transition-all duration-300",
           "hover:shadow-lg hover:border-emerald-500/30"
         )}
       >
           {/* Badges Superiores (Igual) */}
           <Badge className={cn(
-              "absolute left-2 top-2 z-10 px-2 py-0.5 text-[10px] border-transparent font-medium shadow-sm",
+              "pointer-events-none absolute left-2 top-2 z-10 px-2 py-0.5 text-[10px] border-transparent font-medium shadow-sm",
               getConditionStyles(offer.condition)
           )}>
               {t(offer.condition, language)}
           </Badge>
   
           {offer.battery_new && (
-               <Badge className="absolute right-2 top-2 z-10 bg-emerald-600 px-1.5 py-0.5 text-[10px] border-0 gap-1">
+               <Badge className="pointer-events-none absolute right-2 top-2 z-10 bg-emerald-600 px-1.5 py-0.5 text-[10px] border-0 gap-1">
                   <BatteryFull className="w-3 h-3" /> {t("new", language)}
                </Badge>
           )}
@@ -279,7 +296,7 @@ function CompactOfferCardOption2({ offer, onClick, language = "es", currency = "
                   {/* Izquierda: Datos */}
                   <div className="flex flex-col min-w-0 pr-2">
                       <h3 className="truncate text-sm font-bold text-foreground" title={offer.name}>
-                          {offer.name}
+                          <CardLink href={href} onClick={onClick}>{offer.name}</CardLink>
                       </h3>
                       <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                           <span>{offer.storage}</span>
@@ -307,14 +324,13 @@ function CompactOfferCardOption2({ offer, onClick, language = "es", currency = "
                   href={offer.url} // Ahora contiene /api/out/tu-uuid/
                   target="_blank"
                   rel="sponsored nofollow noopener" // 'sponsored' es obligatorio para SEO de afiliación
-                  onClick={(e) => e.stopPropagation()} // Evita que se disparen eventos del contenedor padre
-                  className="w-full flex justify-center items-center px-4 py-2 text-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm transition-colors rounded-md group/btn font-medium"                >
+                  className="relative z-20 w-full flex justify-center items-center px-4 py-2 text-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm transition-colors rounded-md group/btn font-medium"                >
                   {t("view_on_backmarket", language)} <ExternalLink className="ml-4 w-4 h-4 opacity-70 group-hover/btn:opacity-100" />
                 </a>
               ) : (
                 <button 
                   disabled
-                  className="w-full px-4 py-2 bg-gray-200 text-gray-500 cursor-not-allowed rounded-md"
+                  className="relative z-20 w-full px-4 py-2 bg-gray-200 text-gray-500 cursor-not-allowed rounded-md"
                 >
                   {t("no_link_available", language)}
                 </button>

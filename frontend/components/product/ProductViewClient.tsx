@@ -1,8 +1,8 @@
 "use client"
 
-import { useMemo, useState, useEffect, Suspense, useCallback, type ReactNode } from "react"
+import { useMemo, useState, useEffect, useCallback, type ReactNode } from "react"
 import dynamic from "next/dynamic"
-import { useRouter, useParams, useSearchParams, usePathname } from "next/navigation"
+import { useRouter, useParams, usePathname } from "next/navigation"
 import { getOfferHistory } from "@/services/api"
 import { cn, getColorHex, CHART_COLORS } from "@/lib/utils"
 import { t } from "@/lib/translations"
@@ -25,9 +25,8 @@ import { HistoricalLowsCarousel } from "@/components/historical-lows-carousel"
 import type { Offer } from "@/lib/types"
 import Link from "next/link"
 import { Breadcrumbs } from "@/components/breadcrumbs"
-import { hubPath } from "@/lib/urls"
+import { hubPath, specPath, variantHash, parseVariantState } from "@/lib/urls"
 import { track } from "@/lib/analytics"
-import { startNavigationProgress } from "@/components/navigation-progress"
 
 // ─── CODE-SPLITTING (carga diferida de módulos pesados / solo-interacción) ──
 // 1. Recharts (~100KB gzip) sale del bundle inicial: se carga tras el primer paint.
@@ -71,28 +70,6 @@ interface ProductViewClientProps {
   priceTable?: ReactNode;
 }
 
-// NOTE (FIX 1): This component calls useSearchParams(), so the parent server
-// page.tsx must wrap it in <Suspense> to avoid a build error:
-//
-//   import { Suspense } from "react"
-//   <Suspense fallback={<div>Cargando...</div>}>
-//     <ProductViewClient ... />
-//   </Suspense>
-
-// 1. EL MICRO-COMPONENTE INVISIBLE
-// 1. Micro-componente con las dependencias arregladas para evitar bucles
-function ProductParamsSync({ onSync }: { onSync: (c: string, b: boolean) => void }) {
-  const searchParams = useSearchParams()
-  useEffect(() => {
-    const cond = searchParams.get("condition") || "Fair"
-    const batt = searchParams.get("battery") === "new"
-    onSync(cond, batt)
-    // Ignoramos la regla exhaustiva para onSync, evitando el rebote en cada render
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]) 
-  return null
-}
-
 export default function ProductViewClient({ initialProduct, initialHotOffers, locale, priceTable }: ProductViewClientProps) {
   const router = useRouter()
   const params = useParams()
@@ -117,13 +94,13 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
     
     if (!targetSpec) return "#"; // Fallback de seguridad
     
-    const path = `/${locale}/${initialProduct.category_slug}/${initialProduct.brand_slug}/${initialProduct.slug}/${getSpecSlug(targetSpec, locale)}`;
-    const query = `?condition=${selectedCondition}${selectedBattery ? "&battery=new" : ""}`;
-    
-    return path + query;
+    const path = specPath(locale, initialProduct.category_slug, initialProduct.brand_slug, initialProduct.slug, getSpecSlug(targetSpec, locale));
+
+    // Sin query: la condición/batería van en el # (Google lo ignora y enlaza a la URL limpia)
+    return path + variantHash(selectedCondition, selectedBattery);
   };
 
-  // ─── ESTADOS INTERNOS (no indexables → query params) ─────────────────────
+  // ─── ESTADOS INTERNOS (no indexables → fragmento #) ─────────────────────
   // 2. Estados inicializados con valores por defecto seguros
   const [selectedCondition, setSelectedCondition] = useState("Fair")
   const [selectedBattery, setSelectedBattery]     = useState(false)
@@ -137,6 +114,23 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
     setSelectedCondition(prev => prev !== c ? c : prev)
     setSelectedBattery(prev => prev !== b ? b : prev)
   }, [])
+
+  // Lee la condición/batería del # (o de los ?condition= antiguos) al cargar,
+  // al cambiar de variante y al ir atrás/adelante. El servidor no ve el #, así
+  // que la primera pintura es siempre "Fair" (igual que antes con la query).
+  useEffect(() => {
+    const sync = () => {
+      const { condition, batteryNew } = parseVariantState(window.location.hash, window.location.search)
+      handleUrlSync(condition, batteryNew)
+    }
+    sync()
+    window.addEventListener("hashchange", sync)
+    window.addEventListener("popstate", sync)
+    return () => {
+      window.removeEventListener("hashchange", sync)
+      window.removeEventListener("popstate", sync)
+    }
+  }, [pathname, handleUrlSync])
   
   const handleHeaderSearch = (query: string) => {
     const trimmed = query.trim()
@@ -144,31 +138,29 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
     router.push(trimmed ? `/${locale}?q=${encodeURIComponent(trimmed)}` : `/${locale}`)
   }
 
-  // Actualiza la URL sin recargar la página (usando JS nativo)
-  const updateUrlParams = (key: string, value: string) => {
-    // Usamos window.location.search en lugar de searchParams de Next.js
-    const current = new URLSearchParams(window.location.search)
-    
-    if (value) current.set(key, value)
-    else current.delete(key)
-    
-    const search = current.toString()
-    const query = search ? `?${search}` : ""
-    
-    // Usamos replace para no ensuciar el historial del botón "Atrás" del navegador
-    router.replace(`${pathname}${query}`, { scroll: false })
+  // Refleja la selección en el # sin navegar ni crear entradas de historial.
+  // Quita los ?condition=&battery= antiguos si la URL venía con ellos.
+  const writeVariantState = (cond: string, isNew: boolean) => {
+    const search = new URLSearchParams(window.location.search)
+    search.delete("condition")
+    search.delete("battery")
+    const query = search.toString()
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${pathname}${query ? `?${query}` : ""}${variantHash(cond, isNew)}`
+    )
   }
 
-  // Modificamos los manejadores para que actualicen el estado Y la URL
   const handleConditionChange = (cond: string) => {
     setSelectedCondition(cond)
-    updateUrlParams("condition", cond)
+    writeVariantState(cond, selectedBattery)
     track('filter_used', { filter: 'condition', value: cond })
   }
 
   const handleBatteryChange = (isNew: boolean) => {
     setSelectedBattery(isNew)
-    updateUrlParams("battery", isNew ? "new" : "standard")
+    writeVariantState(selectedCondition, isNew)
     track('filter_used', { filter: 'battery', value: isNew ? 'new' : 'standard' })
   }
 
@@ -344,11 +336,6 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   // ─── RENDER ───────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-background pb-24 md:pb-20">
-      {/* 3. INYECTAMOS LA SINCRONIZACIÓN SILENCIOSA */}
-      <Suspense fallback={null}>
-        <ProductParamsSync onSync={handleUrlSync} />
-      </Suspense>
-
       <Header
         selectedCountry={country}
         onCountryChange={setCountry}
@@ -670,17 +657,19 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               <h2 className="text-2xl font-bold flex items-center gap-2 mb-6">
                 <Sparkles className="w-6 h-6 text-primary" /> {t("also_interesting", language)}
               </h2>
-              {/* FIX 2: Internal navigation restored */}
               <HistoricalLowsCarousel
                 offers={initialHotOffers}
+                getOfferHref={(o) =>
+                  specPath(locale, o.category_slug, o.brand_slug, o.product_slug,
+                    getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale)) +
+                  variantHash(o.condition, o.battery_new)
+                }
                 onOfferClick={(o) => {
-                  const batteryParam = o.battery_new ? "new" : "standard"
-                  const specSlug = getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale)
-                  startNavigationProgress()
-                  router.push(
-                    `/${locale}/${o.category_slug}/${o.brand_slug}/${o.product_slug}/${specSlug}` +
-                    `?condition=${o.condition}&battery=${batteryParam}`
-                  )
+                  // Oferta de esta misma variante: Next solo cambia el # (pushState,
+                  // sin evento hashchange), así que aplicamos la selección a mano.
+                  const target = specPath(locale, o.category_slug, o.brand_slug, o.product_slug,
+                    getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale))
+                  if (target === pathname) handleUrlSync(o.condition, o.battery_new)
                 }}
               />
             </div>

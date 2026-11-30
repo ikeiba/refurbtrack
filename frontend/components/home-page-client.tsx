@@ -9,7 +9,7 @@ import { HistoricalLowsCarousel } from "@/components/historical-lows-carousel"
 import { Toaster } from "@/components/ui/toaster"
 import { WhyRefurbished } from "@/components/why-refurbished"
 import { useRouter, useSearchParams, useParams } from "next/navigation"
-import { startNavigationProgress } from "@/components/navigation-progress"
+import { specPath, variantHash } from "@/lib/urls"
 import type { ProductSummary, OfferSummary } from "@/lib/types"
 import { parseLocale, getLanguage } from "@/lib/i18n"
 import { getSpecSlug } from "@/lib/i18n"
@@ -84,12 +84,11 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
       {!searchQuery && initialHotOffers.length > 0 && (
           <HistoricalLowsCarousel 
             offers={initialHotOffers} 
-            onOfferClick={(o) => {
-              const batteryParam = o.battery_new ? 'new' : 'standard'
-              const specSlug = getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, resolvedLocale)
-              startNavigationProgress()
-              router.push(`/${resolvedLocale}/${o.category_slug}/${o.brand_slug}/${o.product_slug}/${specSlug}?condition=${o.condition}&battery=${batteryParam}`)
-            }}
+            getOfferHref={(o) =>
+              specPath(resolvedLocale, o.category_slug, o.brand_slug, o.product_slug,
+                getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, resolvedLocale)) +
+              variantHash(o.condition, o.battery_new)
+            }
           />
        )}
 

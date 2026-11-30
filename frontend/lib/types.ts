@@ -114,7 +114,10 @@ export interface OfferSummary {
 //? ESTO ES LO QUE RECIBIMOS EN LA PÁGINA PRINCIPAL PARA VER EL CARRUSEL
 export interface HistoricalLowsCarouselProps {
   offers: OfferSummary[] // <--- Recibimos Ofertas, no Productos
-  onOfferClick: (offer: OfferSummary) => void
+  /** URL interna de la variante de cada oferta (se renderiza como <Link>, rastreable). */
+  getOfferHref: (offer: OfferSummary) => string
+  /** Opcional: se llama además de navegar (p. ej. para aplicar el # en la misma página). */
+  onOfferClick?: (offer: OfferSummary) => void
 }
 
 // Interfaz para mostrar la alerta en el Dashboard
