@@ -3,6 +3,7 @@
 // estado correcto", "muy bueno vs excelente back market", "back market premium".
 // Los porcentajes salen de una foto de las ofertas de RefurbTrack del 29/11/2026.
 import Link from "next/link"
+import { BackMarketLink } from "./BackMarketLink"
 import { BlogPostShell, postHref } from "./BlogPostShell"
 import { historyLandingPath } from "@/lib/urls"
 
@@ -11,6 +12,10 @@ export function EstadosBackMarketES({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="estados-back-market"
+      cta={{
+        title: "Compara los cuatro estados en Back Market",
+        text: "Abre cualquier modelo y cambia de estado: muchas veces un Excelente o un Premium cuesta lo mismo que un Muy bueno.",
+      }}
       category="Educación"
       readTime="7 min"
       title="🏷️ Estados de Back Market: Correcto vs Muy bueno vs Excelente vs Premium"
@@ -69,7 +74,7 @@ export function EstadosBackMarketES({ locale }: { locale: string }) {
         </table>
       </div>
       <p className="text-sm text-muted-foreground">
-        Resumen orientativo de los criterios publicados por Back Market. Los detalles exactos pueden cambiar, así que revisa la ficha del producto antes de comprar.
+        Resumen orientativo de los <BackMarketLink locale={locale} post="estados-back-market" path="/quality">criterios publicados por Back Market</BackMarketLink>. Los detalles exactos pueden cambiar, así que revisa la ficha del producto antes de comprar.
       </p>
 
       <h2 className="text-2xl font-bold mt-8">Lo que dicen los precios reales</h2>
@@ -103,7 +108,7 @@ export function EstadosBackMarketES({ locale }: { locale: string }) {
 
       <h2 className="text-2xl font-bold mt-8">¿Y la opción "batería nueva"?</h2>
       <p>
-        En muchos móviles Back Market ofrece pagar un extra por una batería nueva. En nuestros datos ese suplemento ronda un <strong>6 % del precio</strong> en España. Dos cosas a tener en cuenta:
+        En muchos móviles <BackMarketLink locale={locale} post="estados-back-market">Back Market</BackMarketLink> ofrece pagar un extra por una batería nueva. En nuestros datos ese suplemento ronda un <strong>6 % del precio</strong> en España. Dos cosas a tener en cuenta:
       </p>
       <ul className="list-disc pl-5 space-y-2">
         <li>En iPhone, la batería nueva normalmente <strong>no es original de Apple</strong>, así que iOS puede mostrar el aviso de "pieza desconocida" en Ajustes. No afecta al funcionamiento, pero sí a la reventa.</li>

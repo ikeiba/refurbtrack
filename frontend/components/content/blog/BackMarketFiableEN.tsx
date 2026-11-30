@@ -2,6 +2,7 @@
 // Article: Is Back Market legit? (EN, UK market). Intent: "is back market legit",
 // "back market reviews", "back market warranty".
 import Link from "next/link"
+import { BackMarketLink } from "./BackMarketLink"
 import { BlogPostShell, postHref } from "./BlogPostShell"
 import { historyLandingPath } from "@/lib/urls"
 
@@ -10,6 +11,11 @@ export function BackMarketFiableEN({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="es-fiable-back-market"
+      cta={{
+        title: "Pick your seller carefully on Back Market",
+        text: "Before paying, check the seller's rating and compare all four grades: a better one sometimes costs the same.",
+        button: "See phones on Back Market",
+      }}
       category="Comparison"
       readTime="9 min"
       title="🔍 Is Back Market Legit? Reviews, Warranty and How to Claim (2026)"
@@ -26,7 +32,7 @@ export function BackMarketFiableEN({ locale }: { locale: string }) {
       <div className="bg-emerald-50 dark:bg-emerald-950/20 p-6 rounded-lg border border-emerald-200 dark:border-emerald-800">
         <h2 className="font-bold text-emerald-800 dark:text-emerald-200 text-xl mb-3">✅ The short answer</h2>
         <p className="text-sm">
-          Yes, Back Market is a legitimate and generally safe place to buy: most orders arrive without issues, you get 30 days to return and a 12-month warranty in the UK on top of your statutory rights. The real risk isn't Back Market itself but the <strong>individual seller</strong> you buy from, and you can manage that if you know where to look.
+          Yes, <BackMarketLink locale={locale} post="es-fiable-back-market">Back Market</BackMarketLink> is a legitimate and generally safe place to buy: most orders arrive without issues, you get 30 days to return and a 12-month warranty in the UK on top of your statutory rights. The real risk isn't Back Market itself but the <strong>individual seller</strong> you buy from, and you can manage that if you know where to look.
         </p>
       </div>
 
@@ -66,20 +72,6 @@ export function BackMarketFiableEN({ locale }: { locale: string }) {
       </p>
       <p>
         Worth knowing: under the Consumer Rights Act, goods must be of satisfactory quality and last a reasonable time, taking into account that they're refurbished and their price. If a fault appears within the first six months, it's generally presumed to have been there at delivery, which puts the burden on the seller.
-      </p>
-
-      <h2 className="text-2xl font-bold mt-8">Back Market reviews: what buyers actually say</h2>
-      <p>
-        On Trustpilot, Back Market UK sits at around 4 stars from tens of thousands of reviews. Read the negative ones and almost all of them fall into the same patterns:
-      </p>
-      <ul className="list-disc pl-5 space-y-2">
-        <li><strong>Cosmetic condition worse than expected</strong>, especially in the "Fair" grade.</li>
-        <li><strong>Battery life that disappoints</strong>, even when it's above the required minimum.</li>
-        <li><strong>Non-genuine parts</strong> (screen or battery) that iOS flags as an "unknown part".</li>
-        <li><strong>Slow claims</strong> with sellers who take a long time to reply.</li>
-      </ul>
-      <p>
-        Positive reviews highlight the price compared with new and devices that arrive working like new. The takeaway: the service is good on average, but <strong>quality varies a lot between sellers</strong>.
       </p>
 
       <h2 className="text-2xl font-bold mt-8">The 5 real risks (and how to avoid them)</h2>
@@ -124,7 +116,7 @@ export function BackMarketFiableEN({ locale }: { locale: string }) {
       <div className="space-y-4">
         <div>
           <h3 className="font-bold">Is Back Market a UK company?</h3>
-          <p className="text-sm">No, it's French, but it has a dedicated UK site, UK customer service and many UK-based sellers. Purchases on backmarket.co.uk come with UK consumer rights.</p>
+          <p className="text-sm">No, it's French, but it has a dedicated UK site, UK customer service and many UK-based sellers. Purchases on <BackMarketLink locale={locale} post="es-fiable-back-market">backmarket.co.uk</BackMarketLink> come with UK consumer rights.</p>
         </div>
         <div>
           <h3 className="font-bold">Are Back Market products new?</h3>

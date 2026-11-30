@@ -114,6 +114,10 @@ export function ChecklistReacondicionadoEN({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="checklist-movil-reacondicionado"
+      cta={{
+        title: "Haven't bought it yet?",
+        text: "Back Market gives you 30 days to return it: plenty of time to go through this checklist calmly.",
+      }}
       category="Tips"
       readTime="8 min"
       title="✅ Refurbished Phone Checklist: What to Check When It Arrives"

@@ -1,6 +1,7 @@
 // components/content/blog/TendenciasEN.tsx
 // Traducción al inglés del artículo: Tendencias del mercado.
 import Link from "next/link"
+import { BackMarketCta } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft, TrendingUp } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -176,6 +177,8 @@ export function TendenciasEN({ locale }: { locale: string }) {
           <strong>Final tip:</strong> 2026 is an excellent year to buy refurbished. Prices are low, competition is high, and quality and protections have never been better. Use tools like RefurbTrack to find the best deal and ride this upward trend.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="tendencias-mercado-refurbished-2026" />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

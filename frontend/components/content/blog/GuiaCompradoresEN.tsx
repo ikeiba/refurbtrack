@@ -1,6 +1,7 @@
 // components/content/blog/GuiaCompradoresEN.tsx
 // Traducción al inglés del artículo: Guía para compradores.
 import Link from "next/link"
+import { BackMarketCta, BackMarketLink } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -84,7 +85,7 @@ export function GuiaCompradoresEN({ locale }: { locale: string }) {
 
           <div className="bg-blue-50 dark:bg-blue-950/20 border-l-4 border-blue-500 p-4 rounded mt-4">
           <p className="text-sm text-blue-700 dark:text-blue-300">
-            <strong>💡 Tip:</strong> For more information about grades, check the marketplace where you plan to buy. For example: <a href="https://www.backmarket.co.uk/en-gb/quality" className="underline hover:text-blue-800 dark:hover:text-blue-200">Back Market - Quality Grades</a>
+            <strong>💡 Tip:</strong> For more information about grades, check the marketplace where you plan to buy. For example: <BackMarketLink locale={locale} post="guia-compradores-refurbished" path="/quality" className="underline hover:text-blue-800 dark:hover:text-blue-200">Back Market - Quality Grades</BackMarketLink>
           </p>
           </div>
         </div>
@@ -142,6 +143,8 @@ export function GuiaCompradoresEN({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> is designed exactly for this: helping you compare prices across different sellers and find the best deals on verified refurbished devices.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="guia-compradores-refurbished" />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

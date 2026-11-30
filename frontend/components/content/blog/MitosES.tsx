@@ -1,6 +1,7 @@
 // components/content/blog/MitosES.tsx
 // Artículo de blog en español (texto original): Mitos sobre reacondicionados.
 import Link from "next/link"
+import { BackMarketCta, BackMarketLink } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -86,7 +87,7 @@ export function MitosES({ locale }: { locale: string }) {
             Los marketplaces certificados SIEMPRE ofrecen garantía:
           </p>
           <ul className="space-y-1 text-sm list-disc pl-5">
-            <li>Back Market: 12 meses estándar (hasta 24 meses con algunos vendedores)</li>
+            <li><BackMarketLink locale={locale} post="falsos-mitos-reacondicionados">Back Market</BackMarketLink>: 24 meses de garantía comercial en España</li>
             <li>Amazon Renewed: 12 meses + Protección del Comprador de Amazon</li>
             <li>eBay: 12 meses + eBay Money Back Guarantee (hasta 180 días para retorno)</li>
           </ul>
@@ -182,6 +183,8 @@ export function MitosES({ locale }: { locale: string }) {
           La única razón para NO comprar reacondicionado es si tienes dinero ilimitado. El resto de nosotros deberíamos estar usando plataformas como RefurbTrack para encontrar las mejores ofertas.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="falsos-mitos-reacondicionados" />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

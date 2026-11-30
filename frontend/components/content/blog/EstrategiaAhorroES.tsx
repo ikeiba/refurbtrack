@@ -1,6 +1,7 @@
 // components/content/blog/EstrategiaAhorroES.tsx
 // Artículo de blog en español (texto original): Estrategias de ahorro.
 import Link from "next/link"
+import { BackMarketCta } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -186,6 +187,8 @@ export function EstrategiaAhorroES({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> existe para quitarte el trabajo tedioso: monitoreamos todos los marketplaces, identificamos tendencias, y te alertamos cuando el precio cae. Tu trabajo es simplemente esperar el momento correcto.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="estrategia-ahorro-temporal" />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

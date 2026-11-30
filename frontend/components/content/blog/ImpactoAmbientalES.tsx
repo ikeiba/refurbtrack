@@ -1,6 +1,7 @@
 // components/content/blog/ImpactoAmbientalES.tsx
 // Artículo de blog en español (texto original): Impacto ambiental.
 import Link from "next/link"
+import { BackMarketCta } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft, Leaf } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -220,6 +221,8 @@ export function ImpactoAmbientalES({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> existe precisamente para hacerte más fácil tomar la decisión ecológica sin sacrificar tu presupuesto. Porque lo sostenible no tiene que ser sacrificio. Puede ser un buen negocio para ti y para el planeta.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="impacto-ambiental-reacondicionado" />
 
       <div className="pt-8 border-t space-y-4">
         <Link href={`/${locale}/blog`} className="inline-flex items-center gap-2 text-emerald-600 hover:underline">

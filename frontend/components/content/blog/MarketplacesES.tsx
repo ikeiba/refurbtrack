@@ -1,6 +1,7 @@
 // components/content/blog/MarketplacesES.tsx
 // Artículo de blog en español (texto original): Comparativa de marketplaces.
 import Link from "next/link"
+import { BackMarketCta, BackMarketLink } from "./BackMarketLink"
 import { Calendar, User, ArrowLeft } from "lucide-react"
 import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
@@ -203,6 +204,7 @@ export function MarketplacesES({ locale }: { locale: string }) {
               <li>Quieres reseñas verificadas de otros compradores</li>
               <li>Quieres la garantía más larga (24 meses en España)</li>
             </ul>
+            <p className="text-sm mt-2"><BackMarketLink locale={locale} post="diferencias-entre-marketplaces">Ver ofertas en Back Market →</BackMarketLink></p>
           </div>
 
           <div className="border-l-4 border-blue-500 pl-4 py-2">
@@ -231,6 +233,8 @@ export function MarketplacesES({ locale }: { locale: string }) {
           <strong>RefurbTrack</strong> hace exactamente esto: compara precios en todos los marketplaces principales para que veas en un vistazo dónde está la mejor oferta. Porque en muchos casos, el mismo modelo está disponible a precios distintos en Back Market, Amazon y eBay. Nosotros hacemos el trabajo de verificar dónde está más barato y en qué estados.
         </p>
       </article>
+
+      <BackMarketCta locale={locale} post="diferencias-entre-marketplaces" />
 
       <RelatedPosts
         locale={locale}

@@ -8,11 +8,22 @@ import { getIntlLocale, getLanguage } from "@/lib/i18n"
 import { t } from "@/lib/translations"
 import { blogPostSlug } from "@/lib/blog"
 import { absoluteUrl, blogIndexPath, blogPostPath } from "@/lib/urls"
+import { BackMarketCta } from "./BackMarketLink"
 
 export interface RelatedPost {
   /** Slug ES canónico; se traduce al locale con `blogPostSlug`. */
   slugES: string
   title: string
+}
+
+/** Caja de afiliado a Back Market al final del artículo. */
+export interface PostCta {
+  title?: string
+  text?: string
+  button?: string
+  /** Búsqueda en Back Market (p. ej. "iPhone 15"); si no, la portada o `path`. */
+  search?: string
+  path?: string
 }
 
 interface BlogPostShellProps {
@@ -29,6 +40,8 @@ interface BlogPostShellProps {
   intro: React.ReactNode
   related?: RelatedPost[]
   relatedHeading?: string
+  /** CTA de afiliado al final; `false` lo oculta. */
+  cta?: PostCta | false
   children: React.ReactNode
 }
 
@@ -44,6 +57,7 @@ export function BlogPostShell({
   intro,
   related = [],
   relatedHeading,
+  cta = {},
   children,
 }: BlogPostShellProps) {
   const language = getLanguage(locale)
@@ -97,6 +111,8 @@ export function BlogPostShell({
         <p className="text-lg text-muted-foreground">{intro}</p>
         {children}
       </article>
+
+      {cta && <BackMarketCta locale={locale} post={slugES} {...cta} />}
 
       {related.length > 0 && <RelatedPosts locale={locale} heading={relatedHeading} posts={related} />}
 

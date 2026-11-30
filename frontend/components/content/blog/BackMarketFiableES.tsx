@@ -2,6 +2,7 @@
 // Artículo: ¿Es fiable Back Market? (ES). Intención: "back market es fiable",
 // "back market opiniones", "back market garantía".
 import Link from "next/link"
+import { BackMarketLink } from "./BackMarketLink"
 import { BlogPostShell, postHref } from "./BlogPostShell"
 import { historyLandingPath } from "@/lib/urls"
 
@@ -10,6 +11,11 @@ export function BackMarketFiableES({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="es-fiable-back-market"
+      cta={{
+        title: "Elige bien el vendedor en Back Market",
+        text: "Antes de pagar, mira la nota del vendedor y compara los cuatro estados: a veces uno mejor cuesta lo mismo.",
+        button: "Ver móviles en Back Market",
+      }}
       category="Comparativa"
       readTime="9 min"
       title="🔍 ¿Es fiable Back Market? Opiniones, garantía y cómo reclamar (2026)"
@@ -26,7 +32,7 @@ export function BackMarketFiableES({ locale }: { locale: string }) {
       <div className="bg-emerald-50 dark:bg-emerald-950/20 p-6 rounded-lg border border-emerald-200 dark:border-emerald-800">
         <h2 className="font-bold text-emerald-800 dark:text-emerald-200 text-xl mb-3">✅ Respuesta corta</h2>
         <p className="text-sm">
-          Sí, Back Market es una plataforma legítima y bastante segura para comprar: la mayoría de pedidos llegan sin problemas, tienes 30 días para devolver y una garantía comercial de 24 meses en España. El riesgo real no está en Back Market sino en el <strong>vendedor concreto</strong> que te toca, y eso se puede controlar si sabes dónde mirar.
+          Sí, <BackMarketLink locale={locale} post="es-fiable-back-market">Back Market</BackMarketLink> es una plataforma legítima y bastante segura para comprar: la mayoría de pedidos llegan sin problemas, tienes 30 días para devolver y una garantía comercial de 24 meses en España. El riesgo real no está en Back Market sino en el <strong>vendedor concreto</strong> que te toca, y eso se puede controlar si sabes dónde mirar.
         </p>
       </div>
 
@@ -63,20 +69,6 @@ export function BackMarketFiableES({ locale }: { locale: string }) {
       </div>
       <p className="text-sm text-muted-foreground">
         Condiciones resumidas a partir del certificado de garantía de Back Market España. Antes de comprar, confirma siempre las condiciones vigentes en su web.
-      </p>
-
-      <h2 className="text-2xl font-bold mt-8">Opiniones: qué dicen los compradores de verdad</h2>
-      <p>
-        En plataformas como Trustpilot, Back Market ronda una valoración media de unas 4 estrellas con decenas de miles de opiniones. Si lees las reseñas negativas, casi todas encajan en los mismos patrones:
-      </p>
-      <ul className="list-disc pl-5 space-y-2">
-        <li><strong>Estado estético peor de lo esperado</strong>, sobre todo en la categoría "Correcto".</li>
-        <li><strong>Batería que dura poco</strong> aunque esté por encima del mínimo exigido.</li>
-        <li><strong>Piezas no originales</strong> (pantalla o batería) que iOS marca como "pieza desconocida".</li>
-        <li><strong>Reclamaciones lentas</strong> con vendedores que tardan en responder.</li>
-      </ul>
-      <p>
-        Las reseñas positivas, en cambio, destacan el precio frente a nuevo y que el dispositivo llega funcionando como uno nuevo. La conclusión es que el servicio es bueno de media, pero <strong>la varianza entre vendedores es alta</strong>.
       </p>
 
       <h2 className="text-2xl font-bold mt-8">Los 5 riesgos reales (y cómo evitarlos)</h2>
@@ -121,7 +113,7 @@ export function BackMarketFiableES({ locale }: { locale: string }) {
       <div className="space-y-4">
         <div>
           <h3 className="font-bold">¿Back Market es español?</h3>
-          <p className="text-sm">No, es una empresa francesa, pero tiene web, atención al cliente y vendedores en España, y las compras en backmarket.es se rigen por la ley española.</p>
+          <p className="text-sm">No, es una empresa francesa, pero tiene web, atención al cliente y vendedores en España, y las compras en <BackMarketLink locale={locale} post="es-fiable-back-market">backmarket.es</BackMarketLink> se rigen por la ley española.</p>
         </div>
         <div>
           <h3 className="font-bold">¿Los productos de Back Market son nuevos?</h3>

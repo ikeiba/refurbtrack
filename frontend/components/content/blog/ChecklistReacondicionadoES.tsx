@@ -114,6 +114,10 @@ export function ChecklistReacondicionadoES({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="checklist-movil-reacondicionado"
+      cta={{
+        title: "¿Todavía no lo has comprado?",
+        text: "Back Market te da 30 días para devolverlo: margen de sobra para pasar este checklist con calma.",
+      }}
       category="Consejos"
       readTime="8 min"
       title="✅ Qué revisar al recibir un móvil reacondicionado: checklist completo"

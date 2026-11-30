@@ -33,6 +33,12 @@ export function QueIphoneComprarEN({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="que-iphone-reacondicionado-comprar"
+      cta={{
+        title: "See refurbished iPhones on Back Market",
+        text: "Filter by model, storage and grade, and compare with the prices in this guide.",
+        button: "See iPhones on Back Market",
+        search: "iPhone",
+      }}
       category="Tips"
       readTime="10 min"
       title="📱 Which Refurbished iPhone Should You Buy in 2026? A Budget Guide"

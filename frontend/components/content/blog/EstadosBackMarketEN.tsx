@@ -3,6 +3,7 @@
 // fair vs good", "back market grades", "back market premium worth it".
 // Percentages come from a snapshot of RefurbTrack UK offers on 29/11/2026.
 import Link from "next/link"
+import { BackMarketLink } from "./BackMarketLink"
 import { BlogPostShell, postHref } from "./BlogPostShell"
 import { historyLandingPath } from "@/lib/urls"
 
@@ -11,6 +12,10 @@ export function EstadosBackMarketEN({ locale }: { locale: string }) {
     <BlogPostShell
       locale={locale}
       slugES="estados-back-market"
+      cta={{
+        title: "Compare all four grades on Back Market",
+        text: "Open any model and switch grades: an Excellent or Premium often costs the same as a Good.",
+      }}
       category="Education"
       readTime="7 min"
       title="🏷️ Back Market Grades Explained: Fair vs Good vs Excellent vs Premium"
@@ -69,7 +74,7 @@ export function EstadosBackMarketEN({ locale }: { locale: string }) {
         </table>
       </div>
       <p className="text-sm text-muted-foreground">
-        An indicative summary of Back Market's published criteria. The exact details can change, so check the product page before buying.
+        An indicative summary of <BackMarketLink locale={locale} post="estados-back-market" path="/quality">Back Market's published criteria</BackMarketLink>. The exact details can change, so check the product page before buying.
       </p>
 
       <h2 className="text-2xl font-bold mt-8">What real prices tell us</h2>
@@ -103,7 +108,7 @@ export function EstadosBackMarketEN({ locale }: { locale: string }) {
 
       <h2 className="text-2xl font-bold mt-8">What about the "new battery" option?</h2>
       <p>
-        On many phones Back Market lets you pay extra for a new battery. In our UK data that add-on works out at roughly <strong>8% of the price</strong>. Two things to bear in mind:
+        On many phones <BackMarketLink locale={locale} post="estados-back-market">Back Market</BackMarketLink> lets you pay extra for a new battery. In our UK data that add-on works out at roughly <strong>8% of the price</strong>. Two things to bear in mind:
       </p>
       <ul className="list-disc pl-5 space-y-2">
         <li>On iPhones, the new battery is usually <strong>not made by Apple</strong>, so iOS may show an "unknown part" notice in Settings. It doesn't affect how the phone works, but it can affect resale value.</li>
