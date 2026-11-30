@@ -38,6 +38,11 @@ export const colorMap: Record<string, string> = {
   "White Titanium": "#d9d9d9",
   "Natural Titanium": "#c0bcb3",
   "Desert Titanium": "#c2a679",
+  "Mist Blue": "#9fb3c8",
+  "Sage": "#a7b39a",
+  "Lavender": "#d9cbe3",
+  "Cosmic Orange": "#f37a32",
+  "Deep Blue": "#2f3a4f",
   // Añade más según necesites
 };
 

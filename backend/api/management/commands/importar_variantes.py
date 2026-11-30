@@ -28,6 +28,8 @@ class Command(BaseCommand):
         "iPhone 15 Pro": 1219.00,
         "iPhone 16": 859.00,
         "iPhone 16 Pro": 1219.00,
+        "iPhone 17": 959.00,
+        "iPhone 17 Pro": 1319.00,
         # Añade más según necesites
     }
 
@@ -46,6 +48,8 @@ class Command(BaseCommand):
         "iPhone 15 Pro": 999.00,
         "iPhone 16": 699.00,
         "iPhone 16 Pro": 999.00,
+        "iPhone 17": 799.00,
+        "iPhone 17 Pro": 1099.00,
         # Añade más según necesites
     }
 
@@ -76,7 +80,12 @@ class Command(BaseCommand):
     "White Titanium": "Titanio Blanco",
     "Desert Titanium": "Titanio Desierto",
     "Teal": "Verde Azulado",
-    "Ultramarine": "Azul Ultramar"
+    "Ultramarine": "Azul Ultramar",
+    "Mist Blue": "Azul Neblina",
+    "Sage": "Verde Salvia",
+    "Lavender": "Lavanda",
+    "Cosmic Orange": "Naranja Cósmico",
+    "Deep Blue": "Azul Oscuro",
     }
 
     def add_arguments(self, parser):
@@ -304,7 +313,7 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="ddb9ed29-5ce4-4e36-a920-a122578ad617", storage="256", color="Ultramarine")
         self.insert_spec(product_id=id, uuid="0ef61aea-3229-410a-9fa3-f0f992bf7b5f", storage="256", color="Pink")
         self.insert_spec(product_id=id, uuid="aeca3f0b-6654-441d-9efc-1214b08e8c3a", storage="256", color="White")
-        self.insert_spec(product_id=id, uuid="-", storage="512", color="Black")
+        self.insert_spec(product_id=id, uuid="52c8a315-1246-4782-9414-32c192f5719d", storage="512", color="Black")
         self.insert_spec(product_id=id, uuid="5c25e285-47cf-483e-9e05-f36f5d9e4eef", storage="512", color="Teal")
         self.insert_spec(product_id=id, uuid="e646435a-0dbc-4def-8150-bcae4471dcb3", storage="512", color="Ultramarine")
         self.insert_spec(product_id=id, uuid="2e721825-ad6c-41a5-bc2b-47c8a2b139d0", storage="512", color="Pink")
@@ -328,6 +337,31 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="bfe72827-c80e-465a-8c27-6579af0c5dd7", storage="1000", color="Desert Titanium")
         self.insert_spec(product_id=id, uuid="1cbea442-dcaf-419f-b25d-1f90e5910d6f", storage="1000", color="Natural Titanium")
         self.insert_spec(product_id=id, uuid="e25ece40-59d5-4d51-9c46-44941f179c00", storage="1000", color="White Titanium")
+
+        self.insert_product(name="iPhone 17", type="Smartphone", image_path="products/iphone-17-lavender.avif")
+        id = self.get_product_by_name(name="iPhone 17")[0]
+        self.insert_spec(product_id=id, uuid="16a5ed63-2eb5-46bd-8aef-89d749e7c971", storage="256", color="Black")
+        self.insert_spec(product_id=id, uuid="dc377bcd-621e-4617-a518-0473df4f426c", storage="256", color="White")
+        self.insert_spec(product_id=id, uuid="ffab1556-49a6-4cd6-b37b-33dc14e37259", storage="256", color="Mist Blue")
+        self.insert_spec(product_id=id, uuid="f074e274-5dc3-4b85-bd62-095507a0a34c", storage="256", color="Sage")
+        self.insert_spec(product_id=id, uuid="65ae259d-756d-42fe-90cd-a61185740f41", storage="256", color="Lavender")
+        self.insert_spec(product_id=id, uuid="27d56e54-a0f5-402f-a99a-b5b838d792e8", storage="512", color="Black")
+        self.insert_spec(product_id=id, uuid="baeaacfd-b78f-4af4-997f-a766c4f28390", storage="512", color="White")
+        self.insert_spec(product_id=id, uuid="5a077567-5034-48e9-9cf3-2fb189abb6cf", storage="512", color="Mist Blue")
+        self.insert_spec(product_id=id, uuid="8f7f39f0-0ea1-497b-96ec-61ed8a6ff102", storage="512", color="Sage")
+        self.insert_spec(product_id=id, uuid="e6b966c0-980f-4a69-9b5f-25e1685ed7fc", storage="512", color="Lavender")
+
+        self.insert_product(name="iPhone 17 Pro", type="Smartphone", image_path="products/iphone-17-pro-cosmic-orange.avif")
+        id = self.get_product_by_name(name="iPhone 17 Pro")[0]
+        self.insert_spec(product_id=id, uuid="cd9b64aa-6c13-4439-9afd-029f38f232cb", storage="256", color="Silver")
+        self.insert_spec(product_id=id, uuid="c307c7c5-0a39-4a3e-976c-398a3af7aed7", storage="256", color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="d11a0267-6b48-41a3-8209-6f9ff07b0383", storage="256", color="Deep Blue")
+        self.insert_spec(product_id=id, uuid="3acb8142-521c-48e8-9af7-e3fc21172e4b", storage="512", color="Silver")
+        self.insert_spec(product_id=id, uuid="d1b1a6cc-1b5f-47ff-b238-9f655bc042cc", storage="512", color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="3861e74d-7647-4a49-b68b-5c72914ac96b", storage="512", color="Deep Blue")
+        self.insert_spec(product_id=id, uuid="b7037753-7b3a-4c34-995d-2e0d63acbfa5", storage="1000", color="Silver")
+        self.insert_spec(product_id=id, uuid="75202d7e-a786-4f41-9df0-d51bb1fade20", storage="1000", color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="b4dbf5ef-7077-4156-a0a6-7ae6bb5b984a", storage="1000", color="Deep Blue")
         
         # --- FIN DEL BLOQUE ---
 
@@ -423,7 +457,16 @@ class Command(BaseCommand):
             # --- Generar el slug EN (el color ya está en inglés en BD) ---
             # Ejemplo: "refurbished-64gb-black"
             spec_slug_en = slugify(f"refurbished-{storage}gb-{color}") or f"refurbished-{slugify(str(storage))}-unknown-{uuid}"
-            
+
+            # Si la spec ya existía con un UUID placeholder ("-" o vacío) y ahora
+            # tenemos el real, se lo asignamos en vez de intentar crear un duplicado
+            # (chocaría con unique_together product/storage/color).
+            if uuid not in ("-", ""):
+                Spec.objects.filter(
+                    product=product, storage=storage, color=color,
+                    back_market_uuid__in=("-", ""),
+                ).update(back_market_uuid=uuid)
+
             spec, created = Spec.objects.get_or_create(
                 back_market_uuid=uuid, 
                 defaults={

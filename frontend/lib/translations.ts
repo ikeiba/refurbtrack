@@ -58,6 +58,11 @@ const ES: Record<string, string> = {
   "Desert Titanium": "Titanio Desierto",
   Teal: "Verde Azulado",
   Ultramarine: "Azul Ultramar",
+  "Mist Blue": "Azul Neblina",
+  Sage: "Verde Salvia",
+  Lavender: "Lavanda",
+  "Cosmic Orange": "Naranja Cósmico",
+  "Deep Blue": "Azul Oscuro",
 
   // ==================== TEXTO DE INTERFAZ (UI) ====================
 
@@ -533,6 +538,11 @@ const EN: Record<string, string> = {
   "Desert Titanium": "Desert Titanium",
   Teal: "Teal",
   Ultramarine: "Ultramarine",
+  "Mist Blue": "Mist Blue",
+  Sage: "Sage",
+  Lavender: "Lavender",
+  "Cosmic Orange": "Cosmic Orange",
+  "Deep Blue": "Deep Blue",
 
   // ==================== TEXTO DE INTERFAZ (UI) ====================
 
@@ -975,6 +985,7 @@ const DB_KEYS = new Set([
   "Graphite", "Alpine Green", "Sierra Blue", "Starlight", "Deep Purple",
   "Space Black", "Black Titanium", "Blue Titanium", "Natural Titanium",
   "White Titanium", "Desert Titanium", "Teal", "Ultramarine",
+  "Mist Blue", "Sage", "Lavender", "Cosmic Orange", "Deep Blue",
 ]);
 
 Object.entries(ES).forEach(([en, es]) => {
