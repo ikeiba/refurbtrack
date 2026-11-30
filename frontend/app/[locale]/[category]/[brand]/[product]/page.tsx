@@ -52,10 +52,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const price = formatCurrency(current, currency, language);
   const min30 = formatCurrency(getHubMin30(hub), currency, language);
 
-  const pricePart = price !== "—" ? t("hub_price_suffix", language, { price }) : "";
-  const minPart = min30 !== "—" ? t("hub_min_suffix", language, { price: min30 }) : "";
-
-  const title = `${hub.name} ${t("refurbished", language).toLowerCase()}${pricePart ? ` — ${pricePart}${minPart}` : ""} | RefurbTrack`;
+  // Título corto (~60 caracteres); el precio actual y el mínimo van en la description.
+  const title = t("hub_meta_title", language, { name: hub.name });
   const description =
     current !== null
       ? t("hub_meta_desc_with", language, {

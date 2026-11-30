@@ -386,7 +386,13 @@ const ES: Record<string, string> = {
   colors_count: "{count} colores",
   from_lower: "desde {price}",
   hub_price_suffix: "{price} ahora",
-  hub_min_suffix: " (mín {price})",
+  // Títulos (<title>) de hub y variante: ≤ ~60 caracteres, producto + "reacondicionado"
+  // primero. El precio va como dato ("precio hoy"), no como oferta.
+  hub_meta_title: "{name} reacondicionado: precio hoy e historial de precios",
+  spec_meta_title: "{name} reacondicionado: precio hoy {price}",
+  spec_meta_title_no_price: "{name} reacondicionado: historial de precios",
+  spec_h1: "{name} reacondicionado",
+  spec_h1_subtitle: "Historial de precios en Back Market",
   configurations_of: "Configuraciones del {productName} reacondicionado",
   hub_meta_desc_with:
     "Precios e historial del {productName} reacondicionado en Back Market. Compara sus {count} configuraciones — {price} ahora{minPart}.",
@@ -853,7 +859,11 @@ const EN: Record<string, string> = {
   colors_count: "{count} colors",
   from_lower: "from {price}",
   hub_price_suffix: "{price} now",
-  hub_min_suffix: " (min {price})",
+  hub_meta_title: "Refurbished {name}: today's price and price history",
+  spec_meta_title: "Refurbished {name}: today's price {price}",
+  spec_meta_title_no_price: "Refurbished {name}: price history",
+  spec_h1: "Refurbished {name}",
+  spec_h1_subtitle: "Back Market price history",
   configurations_of: "Configurations of the refurbished {productName}",
   hub_meta_desc_with:
     "Prices and history of the refurbished {productName} on Back Market. Compare its {count} configurations — {price} now{minPart}.",

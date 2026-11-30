@@ -106,9 +106,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const price = formatCurrency(getLowPrice(spec), currency, language);
   const min30 = formatCurrency(getMin30(spec), currency, language);
 
-  const pricePart = price !== "—" ? t("hub_price_suffix", language, { price }) : "";
-  const minPart = min30 !== "—" ? t("hub_min_suffix", language, { price: min30 }) : "";
-  const priceSuffix = pricePart ? ` — ${pricePart}${minPart}` : "";
+  // Título corto (~60 caracteres): producto + "reacondicionado" + precio de hoy.
+  // El mínimo de 30 días va en la description.
+  const fullName = `${data.name}${variant ? ` ${variant}` : ""}`;
+  const title = price !== "—"
+    ? t("spec_meta_title", language, { name: fullName, price })
+    : t("spec_meta_title_no_price", language, { name: fullName });
 
   // URL canónica con los slugs del backend (incluido el slug de la spec en el
   // idioma del locale), nunca con los params crudos de la URL.
@@ -119,9 +122,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const languages = hreflangLanguages(canonicalPath, absoluteUrl(""));
 
   return {
-    title: `${data.name}${variant ? ` ${variant}` : ""} ${t("refurbished", language)}${priceSuffix} | RefurbTrack`,
+    title,
     description: t("spec_meta_description", language, {
-      productName: `${data.name}${variant ? ` ${variant}` : ""}`,
+      productName: fullName,
       priceNow: price !== "—" ? ` — ${t("hub_price_suffix", language, { price })}` : "",
       minPart: min30 !== "—" ? t("hub_meta_min_part", language, { price: min30 }) : "",
     }),

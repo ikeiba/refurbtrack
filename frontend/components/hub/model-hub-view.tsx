@@ -109,6 +109,7 @@ export function ModelHubView({ hub, locale, siblings, faqItems }: ModelHubViewPr
 
         {/* CONFIGURACIONES */}
         <section className="mb-12">
+          <h2 className="text-2xl font-bold tracking-tight mb-6">{t("configurations_of", language, { productName: hub.name })}</h2>
           <HubConfigTable hub={hub} locale={locale} />
         </section>
 

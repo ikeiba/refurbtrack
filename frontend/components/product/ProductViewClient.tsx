@@ -367,14 +367,18 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           {/* PANEL DERECHO */}
           <div className="flex flex-col gap-2 mt-12">
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
-                {initialProduct.name} {activeSpec.storage}GB {t(activeSpec.color, language)}
+              {/* H1 = producto + "reacondicionado"; el precio va fuera del H1 */}
+              <div>
+                <h1 className="text-3xl font-bold tracking-tight lg:text-4xl">
+                  {t("spec_h1", language, { name: `${initialProduct.name} ${activeSpec.storage}GB ${t(activeSpec.color, language)}` })}
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">{t("spec_h1_subtitle", language)}</p>
                 {Number(activeSpec.min_price_cached) > 0 && (
-                  <span className="block mt-1 text-xl font-semibold text-emerald-600">
+                  <p className="mt-1 text-xl font-semibold text-emerald-600">
                     {t("from", language)} {formatCurrency(activeSpec.min_price_cached, currency, language)}
-                  </span>
+                  </p>
                 )}
-              </h1>
+              </div>
               <Link
                 href={modelHubHref}
                 className="shrink-0 inline-flex items-center justify-center gap-2 h-9 px-3 rounded-md text-sm font-medium border border-border bg-background shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors"
