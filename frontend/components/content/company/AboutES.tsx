@@ -25,7 +25,7 @@ export function AboutES({ locale }: { locale: string }) {
           <div className="bg-card p-6 rounded-2xl border shadow-sm hover:shadow-md transition-shadow">
               <Search className="w-10 h-10 text-emerald-600 mb-4" />
               <h3 className="font-bold text-xl mb-2">Inteligencia de Mercado</h3>
-              <p className="text-muted-foreground">No somos una tienda, somos un analista. Monitorizamos precios diariamente para detectar las verdaderas oportunidades y evitar falsos descuentos.</p>
+              <p className="text-muted-foreground">No somos una tienda, somos un analista. Monitorizamos precios diariamente para detectar las verdaderas oportunidades y evitar ofertas engañosas.</p>
           </div>
           <div className="bg-card p-6 rounded-2xl border shadow-sm hover:shadow-md transition-shadow">
               <Target className="w-10 h-10 text-emerald-600 mb-4" />
@@ -34,7 +34,7 @@ export function AboutES({ locale }: { locale: string }) {
           </div>
           <div className="bg-card p-6 rounded-2xl border shadow-sm hover:shadow-md transition-shadow">
               <ShieldCheck className="w-10 h-10 text-emerald-600 mb-4" />
-              <h3 className="font-bold text-xl mb-2">Calidad Certificada</h3>
+              <h3 className="font-bold text-xl mb-2">Calidad con Garantía</h3>
               <p className="text-muted-foreground">Solo indexamos productos de marketplaces líderes (como Back Market) que ofrecen garantías mínimas de 12 meses y periodos de prueba.</p>
           </div>
         </div>

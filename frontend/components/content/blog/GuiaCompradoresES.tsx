@@ -66,8 +66,8 @@ export function GuiaCompradoresES({ locale }: { locale: string }) {
 
         <div className="bg-muted/50 p-6 rounded-lg border space-y-4">
           <div>
-            <h4 className="font-bold text-emerald-700 dark:text-emerald-300">🟢 EXCELENTE / Like New</h4>
-            <p className="text-sm text-muted-foreground mt-1">Prácticamente indistinguible de nuevo. Puede tener pequeñas marcas de uso mínimas. Batería con 85-100% de capacidad.</p>
+            <h4 className="font-bold text-emerald-700 dark:text-emerald-300">🟢 EXCELENTE</h4>
+            <p className="text-sm text-muted-foreground mt-1">Estado estético excelente. Puede tener microarañazos apenas visibles. Batería con 85-100% de capacidad.</p>
             <p className="text-xs text-muted-foreground mt-2"><strong>Mejor para:</strong> Perfeccionistas, regalos</p>
           </div>
 

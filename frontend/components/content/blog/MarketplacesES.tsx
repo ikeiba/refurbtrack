@@ -82,7 +82,7 @@ export function MarketplacesES({ locale }: { locale: string }) {
           <h4 className="font-bold text-orange-800 dark:text-orange-200 mb-3">📌 Características</h4>
           <ul className="space-y-2 text-sm list-disc pl-5">
             <li>Categoría dentro del ecosistema Amazon</li>
-            <li>Vendedores certificados + Amazon como garantor</li>
+            <li>Vendedores verificados por Amazon + Amazon como garante</li>
             <li>Garantía: 90 días a 12 meses (depende del vendedor)</li>
             <li>Retorno: Protección total de Amazon (típicamente 30 días)</li>
             <li>Envío: Muchas opciones incluyen envío Prime</li>

@@ -82,7 +82,7 @@ export function MarketplacesEN({ locale }: { locale: string }) {
           <h4 className="font-bold text-orange-800 dark:text-orange-200 mb-3">📌 Features</h4>
           <ul className="space-y-2 text-sm list-disc pl-5">
             <li>A category within the Amazon ecosystem</li>
-            <li>Certified sellers + Amazon as guarantor</li>
+            <li>Amazon-vetted sellers + Amazon as guarantor</li>
             <li>Warranty: 90 days to 12 months (depending on the seller)</li>
             <li>Returns: Full Amazon protection (typically 30 days)</li>
             <li>Shipping: Many options include Prime delivery</li>

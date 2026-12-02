@@ -64,7 +64,7 @@ export function MitosEN({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSE</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            The battery is the most important component. Certified marketplaces report its exact condition:
+            The battery is the most important component. Reputable marketplaces state its condition:
           </p>
           <ul className="space-y-2 text-sm">
             <li>
@@ -84,7 +84,7 @@ export function MitosEN({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSE</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            Certified marketplaces ALWAYS offer a warranty:
+            Reputable marketplaces ALWAYS offer a warranty:
           </p>
           <ul className="space-y-1 text-sm list-disc pl-5">
             <li><BackMarketLink locale={locale} post="falsos-mitos-reacondicionados">Back Market</BackMarketLink>: 12 months standard (up to 24 months with some sellers)</li>
@@ -99,11 +99,11 @@ export function MitosEN({ locale }: { locale: string }) {
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSE - MASSIVE difference</h4>
           <div className="space-y-3 text-sm mt-3">
             <div>
-              <h5 className="font-semibold mb-1">🟢 Refurbished (Certified)</h5>
+              <h5 className="font-semibold mb-1">🟢 Refurbished (Professional)</h5>
               <ul className="pl-5 list-disc space-y-1">
                 <li>Fully tested by technicians</li>
                 <li>Professionally cleaned</li>
-                <li>Battery certified and reported</li>
+                <li>Battery checked and its condition stated</li>
                 <li>All components verified</li>
                 <li>Mandatory 12+ month warranty</li>
                 <li>30+ day trial period</li>
@@ -126,16 +126,15 @@ export function MitosEN({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSE</h4>
           <p className="text-sm text-red-700 dark:text-red-300">
-            Certified marketplaces carry out exhaustive functional testing. Back Market data shows that 98% of devices meet 100% of specifications. The remaining 2% is rejected before sale.
+            Reputable marketplaces carry out thorough functional testing and remove devices that fail it before they go on sale.
           </p>
-          <p className="text-xs italic mt-2">For comparison: 95% of new devices arrive in perfect condition. It is not that different.</p>
         </div>
 
         <h2 className="text-2xl font-bold mt-8">Myth #6: "You Can Get a Virus or Malware"</h2>
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSE (With Proper Handling)</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            All certified refurbished devices are cleaned and "flashed" (software restored) to a clean version:
+            All professionally refurbished devices are cleaned and "flashed" (software restored) to a clean version:
           </p>
           <ul className="space-y-2 text-sm list-disc pl-5">
             <li>iPhone: Restored to clean, factory-fresh iOS</li>
@@ -165,16 +164,16 @@ export function MitosEN({ locale }: { locale: string }) {
               </li>
             </ul>
           </div>
-          <p className="text-sm mt-3">And that is conservative. 2-year-old models can save you 40-50%.</p>
+          <p className="text-sm mt-3">And that is conservative. On 2-year-old models the saving against the new price can reach 40-50%.</p>
         </div>
 
         <h2 className="text-2xl font-bold mt-8">Conclusion: The Truth</h2>
         <p>
-          Certified refurbished devices are:
+          Professionally refurbished devices are:
         </p>
         <ul className="list-disc pl-5 space-y-2 mt-3">
           <li>✅ <strong>Safe and reliable</strong> (tested, warranted, with a trial period)</li>
-          <li>✅ <strong>Significantly cheaper</strong> (20-50% off is common)</li>
+          <li>✅ <strong>Significantly cheaper than new</strong> (often 20-50% less)</li>
           <li>✅ <strong>Better for the planet</strong> (77 kg less CO₂ per device)</li>
           <li>✅ <strong>Not a risk</strong> (warranty and easy returns)</li>
         </ul>

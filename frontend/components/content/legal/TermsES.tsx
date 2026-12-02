@@ -26,7 +26,7 @@ export function TermsES({ locale }: { locale: string }) {
       </p>
       <ul className="list-disc pl-5 space-y-2 my-4">
         <li>Comparación de precios de productos electrónicos reacondicionados de múltiples vendedores</li>
-        <li>Historial de evolución de precios y alertas de descuentos</li>
+        <li>Historial de evolución de precios y alertas de bajadas de precio</li>
         <li>Información sobre estados de reacondicionamiento (Excelente, Muy Bueno, Correcto)</li>
         <li>Enlaces directos a tiendas verificadas donde puedes completar tu compra</li>
       </ul>
@@ -114,7 +114,7 @@ export function TermsES({ locale }: { locale: string }) {
       <ul className="list-disc pl-5 space-y-2 my-4">
         <li><strong>Garantía mínima:</strong> 12/24 meses (estándar en Back Market)</li>
         <li><strong>Periodo de prueba:</strong> Generalmente 30 días para devoluciones</li>
-        <li><strong>Certificación:</strong> Reacondicionamiento realizado por técnicos cualificados</li>
+        <li><strong>Revisión profesional:</strong> Reacondicionamiento realizado por técnicos cualificados</li>
       </ul>
       <p className="mt-4">
         <strong>Importante:</strong> Estas condiciones pueden variar según el vendedor y país. Verifica siempre los términos específicos en la página del vendedor antes de comprar.

@@ -46,7 +46,7 @@ export function HowItWorksES({ locale }: { locale: string }) {
     },
     {
       q: "¿Son seguros los productos reacondicionados?",
-      a: "Completamente. Trabajamos solo con marketplaces certificados que garantizan mínimo 12 meses de garantía y períodos de prueba (30-60 días). Los dispositivos son testados y certificados por técnicos cualificados."
+      a: "Completamente. Trabajamos solo con marketplaces de referencia que ofrecen un mínimo de 12 meses de garantía y períodos de prueba (30-60 días). Los dispositivos los revisan técnicos cualificados."
     },
     {
       q: "¿Qué pasa si tengo un problema con mi compra?",
@@ -121,7 +121,7 @@ export function HowItWorksES({ locale }: { locale: string }) {
               </div>
               <div>
                 <h4 className="font-bold mb-2">Compras Verificadas</h4>
-                <p className="text-sm text-muted-foreground">Solo conectamos con marketplaces certificados con garantía mínima de 12 meses.</p>
+                <p className="text-sm text-muted-foreground">Solo conectamos con marketplaces de referencia con garantía mínima de 12 meses.</p>
               </div>
             </div>
           </div>

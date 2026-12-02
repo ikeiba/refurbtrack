@@ -64,22 +64,22 @@ export function EstrategiaAhorroES({ locale }: { locale: string }) {
           <ul className="space-y-3 text-sm">
             <li>
               <strong>Black Friday / Cyber Monday (Noviembre)</strong><br />
-              Descuentos: 20-40% adicionales sobre precios base<br />
+              Bajadas típicas: 20-40% sobre el precio habitual<br />
               Riesgo: Popularidad puede agotar stock
             </li>
             <li>
               <strong>Prime Day (Julio)</strong><br />
-              Descuentos: 15-30% en Amazon Renewed<br />
+              Bajadas típicas: 15-30% en Amazon Renewed<br />
               Riesgo: Solo si tienes Prime
             </li>
             <li>
               <strong>Black Friday de Mediados de Año</strong><br />
-              Descuentos: 10-20%<br />
+              Bajadas típicas: 10-20%<br />
               Oportunidad: Menos conocido, menos competencia
             </li>
             <li>
               <strong>Rebajas de Enero (Post-Navidad)</strong><br />
-              Descuentos: 15-25% (inventory clearance)<br />
+              Bajadas típicas: 15-25% (liquidación de stock)<br />
               Oportunidad: Excelente relación calidad-precio
             </li>
           </ul>
@@ -93,9 +93,9 @@ export function EstrategiaAhorroES({ locale }: { locale: string }) {
           Ahorros típicos:
         </p>
         <ul className="list-disc pl-5 space-y-2">
-          <li>Modelo actual: 15-25% descuento vs nuevo</li>
-          <li>Modelo de hace 1 año: 30-45% descuento</li>
-          <li>Modelo de hace 2+ años: 45-65% descuento</li>
+          <li>Modelo actual: 15-25% más barato que nuevo</li>
+          <li>Modelo de hace 1 año: 30-45% más barato que nuevo</li>
+          <li>Modelo de hace 2+ años: 45-65% más barato que nuevo</li>
         </ul>
         <p className="mt-4 text-sm bg-yellow-50 dark:bg-yellow-950/20 p-3 rounded border border-yellow-200 dark:border-yellow-800">
           <strong>⚠️ Nota:</strong> Asegúrate que el modelo sigue siendo soportado por actualizaciones del fabricante. iOS 18 aún soporta iPhone XS (2018), pero iOS 17 fue el último para iPhone 6S.
@@ -164,14 +164,14 @@ export function EstrategiaAhorroES({ locale }: { locale: string }) {
         </ol>
 
         <p className="mt-4 text-sm italic">
-          Resultado típico: 40-50% descuento vs dispositivo nuevo en lugar de 15-25% descuento.
+          Resultado típico: pagar un 40-50% menos que el dispositivo nuevo, en lugar de un 15-25% menos.
         </p>
 
         <h2 className="text-2xl font-bold mt-8">⚠️ Errores a Evitar</h2>
 
         <div className="bg-red-50 dark:bg-red-950/20 border-l-4 border-red-500 p-4 rounded">
           <ul className="space-y-2 text-sm text-red-800 dark:text-red-200">
-            <li>❌ <strong>Obsesionarse con micro-descuentos:</strong> Esperar 3 meses por €20 de ahorro no vale la pena</li>
+            <li>❌ <strong>Obsesionarse con bajadas mínimas:</strong> Esperar 3 meses por €20 de ahorro no vale la pena</li>
             <li>❌ <strong>Ignorar vendedores:</strong> El mejor precio no vale nada si el vendedor tiene reseñas pobres</li>
             <li>❌ <strong>Comprar fuera de garantía:</strong> Siempre verifica período de garantía (mínimo 12 meses)</li>
             <li>❌ <strong>Olvidar costes de envío:</strong> Un "€50 más barato" puede tener €30 de envío</li>

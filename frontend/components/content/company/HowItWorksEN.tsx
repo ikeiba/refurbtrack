@@ -46,7 +46,7 @@ export function HowItWorksEN({ locale }: { locale: string }) {
     },
     {
       q: "Are refurbished products safe?",
-      a: "Completely. We only work with certified marketplaces that guarantee a minimum of 12 months of warranty and trial periods (30-60 days). Devices are tested and certified by qualified technicians."
+      a: "Completely. We only work with leading marketplaces that offer a minimum 12-month warranty and trial periods (30-60 days). Devices are checked by qualified technicians."
     },
     {
       q: "What happens if I have a problem with my purchase?",
@@ -121,7 +121,7 @@ export function HowItWorksEN({ locale }: { locale: string }) {
               </div>
               <div>
                 <h4 className="font-bold mb-2">Verified Purchases</h4>
-                <p className="text-sm text-muted-foreground">We only connect with certified marketplaces offering a minimum 12-month warranty.</p>
+                <p className="text-sm text-muted-foreground">We only connect with leading marketplaces offering a minimum 12-month warranty.</p>
               </div>
             </div>
           </div>

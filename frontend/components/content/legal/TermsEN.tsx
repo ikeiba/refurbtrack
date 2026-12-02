@@ -26,7 +26,7 @@ export function TermsEN({ locale }: { locale: string }) {
       </p>
       <ul className="list-disc pl-5 space-y-2 my-4">
         <li>Price comparison of refurbished electronic products from multiple sellers</li>
-        <li>Price history tracking and discount alerts</li>
+        <li>Price history tracking and price drop alerts</li>
         <li>Information on refurbishment grades (Excellent, Good, Fair)</li>
         <li>Direct links to verified stores where you can complete your purchase</li>
       </ul>
@@ -114,7 +114,7 @@ export function TermsEN({ locale }: { locale: string }) {
       <ul className="list-disc pl-5 space-y-2 my-4">
         <li><strong>Minimum warranty:</strong> 12/24 months (standard on Back Market)</li>
         <li><strong>Trial period:</strong> Generally 30 days for returns</li>
-        <li><strong>Certification:</strong> Refurbishment carried out by qualified technicians</li>
+        <li><strong>Professional checks:</strong> Refurbishment carried out by qualified technicians</li>
       </ul>
       <p className="mt-4">
         <strong>Important:</strong> These conditions may vary depending on the seller and country. Always verify the specific terms on the seller's page before purchasing.

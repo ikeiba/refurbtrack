@@ -143,7 +143,7 @@ export function EstadosBackMarketES({ locale }: { locale: string }) {
         </div>
         <div>
           <h3 className="font-bold">¿Un Premium es un móvil nuevo?</h3>
-          <p className="text-sm">No siempre. Back Market indica que algunos Premium son devoluciones casi sin uso o unidades en caja abierta, y otros están reacondicionados con piezas originales.</p>
+          <p className="text-sm">No, sigue siendo un dispositivo reacondicionado. Back Market indica que algunos Premium son devoluciones casi sin uso o unidades en caja abierta, y otros están reacondicionados con piezas originales.</p>
         </div>
         <div>
           <h3 className="font-bold">¿La garantía cambia según el estado?</h3>

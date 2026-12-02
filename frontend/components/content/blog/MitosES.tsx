@@ -64,7 +64,7 @@ export function MitosES({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSO</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            La batería es el componente más importante. Marketplaces certificados reportan estado exacto:
+            La batería es el componente más importante. Los marketplaces de referencia indican su estado:
           </p>
           <ul className="space-y-2 text-sm">
             <li>
@@ -84,7 +84,7 @@ export function MitosES({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSO</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            Los marketplaces certificados SIEMPRE ofrecen garantía:
+            Los marketplaces de referencia SIEMPRE ofrecen garantía:
           </p>
           <ul className="space-y-1 text-sm list-disc pl-5">
             <li><BackMarketLink locale={locale} post="falsos-mitos-reacondicionados">Back Market</BackMarketLink>: 24 meses de garantía comercial en España</li>
@@ -99,11 +99,11 @@ export function MitosES({ locale }: { locale: string }) {
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSO - Diferencia MASIVA</h4>
           <div className="space-y-3 text-sm mt-3">
             <div>
-              <h5 className="font-semibold mb-1">🟢 Reacondicionado (Certificado)</h5>
+              <h5 className="font-semibold mb-1">🟢 Reacondicionado (Profesional)</h5>
               <ul className="pl-5 list-disc space-y-1">
                 <li>Testado completamente por técnicos</li>
                 <li>Limpiado profesionalmente</li>
-                <li>Batería certificada y reportada</li>
+                <li>Batería revisada y con su estado indicado</li>
                 <li>Todos los componentes verificados</li>
                 <li>Garantía obligatoria 12+ meses</li>
                 <li>Período de prueba 30+ días</li>
@@ -126,16 +126,15 @@ export function MitosES({ locale }: { locale: string }) {
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSO</h4>
           <p className="text-sm text-red-700 dark:text-red-300">
-            Los marketplaces certificados hacen pruebas funcionales exhaustivas. Datos de Back Market muestran que el 98% de dispositivos cumple 100% de especificaciones. El 2% restante se rechaza antes de venta.
+            Los marketplaces de referencia hacen pruebas funcionales exhaustivas y retiran antes de la venta los dispositivos que no las superan.
           </p>
-          <p className="text-xs italic mt-2">Por comparativa: El 95% de dispositivos nuevos llega en perfecto estado. No es tan diferente.</p>
         </div>
 
         <h2 className="text-2xl font-bold mt-8">Mito #6: "Puedes Contraer Un Virus o Malware"</h2>
         <div className="bg-red-50 dark:bg-red-950/20 p-6 rounded-lg border border-red-200 dark:border-red-800">
           <h4 className="font-bold text-red-800 dark:text-red-200 mb-2">❌ FALSO (Con Cuidados)</h4>
           <p className="text-sm text-red-700 dark:text-red-300 mb-3">
-            Todos los dispositivos reacondicionados certificados se limpian y "flashean" (restauran software) a versión limpia:
+            Todos los dispositivos reacondicionados por profesionales se limpian y "flashean" (restauran software) a versión limpia:
           </p>
           <ul className="space-y-2 text-sm list-disc pl-5">
             <li>iPhone: Se restituye a iOS limpio de fábrica</li>
@@ -165,16 +164,16 @@ export function MitosES({ locale }: { locale: string }) {
               </li>
             </ul>
           </div>
-          <p className="text-sm mt-3">Y eso es conservador. Modelos de hace 2 años pueden ahorrar 40-50%.</p>
+          <p className="text-sm mt-3">Y eso es conservador. En modelos de hace 2 años el ahorro frente al precio nuevo puede llegar al 40-50%.</p>
         </div>
 
         <h2 className="text-2xl font-bold mt-8">Conclusión: La Verdad</h2>
         <p>
-          Los dispositivos reacondicionados certificados son:
+          Los dispositivos reacondicionados por profesionales son:
         </p>
         <ul className="list-disc pl-5 space-y-2 mt-3">
           <li>✅ <strong>Seguros y confiables</strong> (testados, garantizados, con período de prueba)</li>
-          <li>✅ <strong>Significativamente más baratos</strong> (20-50% descuento común)</li>
+          <li>✅ <strong>Significativamente más baratos que nuevos</strong> (suelen costar un 20-50% menos)</li>
           <li>✅ <strong>Mejor para el planeta</strong> (77 kg CO₂ menos por dispositivo)</li>
           <li>✅ <strong>No es un riesgo</strong> (garantía y devolución fácil)</li>
         </ul>

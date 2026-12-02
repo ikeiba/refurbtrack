@@ -66,8 +66,8 @@ export function GuiaCompradoresEN({ locale }: { locale: string }) {
 
         <div className="bg-muted/50 p-6 rounded-lg border space-y-4">
           <div>
-            <h4 className="font-bold text-emerald-700 dark:text-emerald-300">🟢 EXCELLENT / Like New</h4>
-            <p className="text-sm text-muted-foreground mt-1">Practically indistinguishable from new. May have minor, barely visible signs of use. Battery at 85-100% capacity.</p>
+            <h4 className="font-bold text-emerald-700 dark:text-emerald-300">🟢 EXCELLENT</h4>
+            <p className="text-sm text-muted-foreground mt-1">Excellent cosmetic condition. May have barely visible micro-scratches. Battery at 85-100% capacity.</p>
             <p className="text-xs text-muted-foreground mt-2"><strong>Best for:</strong> Perfectionists, gifts</p>
           </div>
 

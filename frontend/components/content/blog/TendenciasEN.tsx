@@ -118,7 +118,7 @@ export function TendenciasEN({ locale }: { locale: string }) {
         <ul className="list-disc pl-5 space-y-2">
           <li><strong>Longer warranties:</strong> Some sellers already offer 18-24 months (previously 12 months was standard)</li>
           <li><strong>Extended trial periods:</strong> 60 days is becoming more common</li>
-          <li><strong>Certified battery:</strong> Reports with the exact capacity percentage (a radical improvement in transparency)</li>
+          <li><strong>Verified battery:</strong> Reports with the exact capacity percentage (a radical improvement in transparency)</li>
           <li><strong>AI for matching:</strong> Personalised recommendation systems based on history</li>
         </ul>
 

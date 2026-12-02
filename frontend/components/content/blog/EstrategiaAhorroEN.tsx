@@ -64,22 +64,22 @@ export function EstrategiaAhorroEN({ locale }: { locale: string }) {
           <ul className="space-y-3 text-sm">
             <li>
               <strong>Black Friday / Cyber Monday (November)</strong><br />
-              Discounts: 20-40% extra off base prices<br />
+              Typical price drops: 20-40% below the usual price<br />
               Risk: Popularity can deplete stock
             </li>
             <li>
               <strong>Prime Day (July)</strong><br />
-              Discounts: 15-30% on Amazon Renewed<br />
+              Typical price drops: 15-30% on Amazon Renewed<br />
               Risk: Only if you have Prime
             </li>
             <li>
               <strong>Mid-Year Black Friday</strong><br />
-              Discounts: 10-20%<br />
+              Typical price drops: 10-20%<br />
               Opportunity: Less well known, less competition
             </li>
             <li>
               <strong>January Sales (Post-Christmas)</strong><br />
-              Discounts: 15-25% (inventory clearance)<br />
+              Typical price drops: 15-25% (inventory clearance)<br />
               Opportunity: Excellent price-to-quality ratio
             </li>
           </ul>
@@ -93,9 +93,9 @@ export function EstrategiaAhorroEN({ locale }: { locale: string }) {
           Typical savings:
         </p>
         <ul className="list-disc pl-5 space-y-2">
-          <li>Current model: 15-25% off vs new</li>
-          <li>1-year-old model: 30-45% off</li>
-          <li>2+ year-old model: 45-65% off</li>
+          <li>Current model: 15-25% cheaper than new</li>
+          <li>1-year-old model: 30-45% cheaper than new</li>
+          <li>2+ year-old model: 45-65% cheaper than new</li>
         </ul>
         <p className="mt-4 text-sm bg-yellow-50 dark:bg-yellow-950/20 p-3 rounded border border-yellow-200 dark:border-yellow-800">
           <strong>⚠️ Note:</strong> Make sure the model is still supported with manufacturer updates. iOS 18 still supports the iPhone XS (2018), but iOS 17 was the last for the iPhone 6S.
@@ -164,14 +164,14 @@ export function EstrategiaAhorroEN({ locale }: { locale: string }) {
         </ol>
 
         <p className="mt-4 text-sm italic">
-          Typical result: 40-50% off vs a new device instead of 15-25% off.
+          Typical result: paying 40-50% less than for a new device, instead of 15-25% less.
         </p>
 
         <h2 className="text-2xl font-bold mt-8">⚠️ Mistakes to Avoid</h2>
 
         <div className="bg-red-50 dark:bg-red-950/20 border-l-4 border-red-500 p-4 rounded">
           <ul className="space-y-2 text-sm text-red-800 dark:text-red-200">
-            <li>❌ <strong>Obsessing over micro-discounts:</strong> Waiting 3 months for £20 of savings is not worth it</li>
+            <li>❌ <strong>Obsessing over tiny price drops:</strong> Waiting 3 months for £20 of savings is not worth it</li>
             <li>❌ <strong>Ignoring sellers:</strong> The best price is worthless if the seller has poor reviews</li>
             <li>❌ <strong>Buying without a warranty:</strong> Always check the warranty period (minimum 12 months)</li>
             <li>❌ <strong>Forgetting shipping costs:</strong> A "£50 cheaper" deal can have £30 of shipping</li>

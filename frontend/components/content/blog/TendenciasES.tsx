@@ -118,7 +118,7 @@ export function TendenciasES({ locale }: { locale: string }) {
         <ul className="list-disc pl-5 space-y-2">
           <li><strong>Garantías más largas:</strong> Algunos vendedores ofrecen ya 18-24 meses (antes 12 meses estándar)</li>
           <li><strong>Períodos de prueba extendidos:</strong> 60 días se vuelve más común</li>
-          <li><strong>Batería certificada:</strong> Reportes de % exacto de capacidad (mejora radical en transparencia)</li>
+          <li><strong>Batería verificada:</strong> Reportes de % exacto de capacidad (mejora radical en transparencia)</li>
           <li><strong>IA para matching:</strong> Sistemas de recomendación personalizados basados en historial</li>
         </ul>
 

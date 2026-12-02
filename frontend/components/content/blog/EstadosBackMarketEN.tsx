@@ -143,7 +143,7 @@ export function EstadosBackMarketEN({ locale }: { locale: string }) {
         </div>
         <div>
           <h3 className="font-bold">Is a Premium phone brand new?</h3>
-          <p className="text-sm">Not always. Back Market says some Premium devices are barely used returns or open-box units, while others are refurbished with original parts.</p>
+          <p className="text-sm">No, it is still a refurbished device. Back Market says some Premium devices are barely used returns or open-box units, while others are refurbished with original parts.</p>
         </div>
         <div>
           <h3 className="font-bold">Does the warranty change by grade?</h3>
