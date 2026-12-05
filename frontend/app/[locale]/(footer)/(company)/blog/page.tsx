@@ -8,6 +8,7 @@ import { BlogES } from "@/components/content/blog/BlogES"
 import { BlogEN } from "@/components/content/blog/BlogEN"
 import { BlogFR } from "@/components/content/blog/BlogFR"
 import { BlogDE } from "@/components/content/blog/BlogDE"
+import { BlogIT } from "@/components/content/blog/BlogIT"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -39,6 +40,6 @@ export default async function BlogPage({ params, searchParams }: Props) {
   const locale = parseLocale(raw)
   const selectedCategory = blogCategoryKeyFromUrl(category, locale)
 
-  const Content = localized({ es: BlogES, en: BlogEN, fr: BlogFR, de: BlogDE }, locale)
+  const Content = localized({ es: BlogES, en: BlogEN, fr: BlogFR, de: BlogDE, it: BlogIT }, locale)
   return <Content locale={locale} selectedCategory={selectedCategory} />
 }

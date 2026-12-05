@@ -61,7 +61,7 @@ export function BlogPostShell({
   children,
 }: BlogPostShellProps) {
   const language = getLanguage(locale)
-  const author = localized({ es: "Equipo RefurbTrack", en: "RefurbTrack Team", fr: "L’équipe RefurbTrack", de: "RefurbTrack-Team" }, locale)
+  const author = localized({ es: "Equipo RefurbTrack", en: "RefurbTrack Team", fr: "L’équipe RefurbTrack", de: "RefurbTrack-Team", it: "Il team di RefurbTrack" }, locale)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -129,7 +129,7 @@ export function BlogPostShell({
 export function RelatedPosts({ locale, heading, posts }: { locale: string; heading?: string; posts: RelatedPost[] }) {
   return (
     <aside className="rounded-xl border bg-muted/40 p-6">
-      <h2 className="text-lg font-bold mb-4">{heading ?? localized({ es: "Sigue leyendo", en: "Keep reading", fr: "À lire aussi", de: "Weiterlesen" }, locale)}</h2>
+      <h2 className="text-lg font-bold mb-4">{heading ?? localized({ es: "Sigue leyendo", en: "Keep reading", fr: "À lire aussi", de: "Weiterlesen", it: "Continua a leggere" }, locale)}</h2>
       <ul className="space-y-3">
         {posts.filter((p) => blogPostSlug(p.slugES, locale)).map((p) => (
           <li key={p.slugES}>

@@ -74,6 +74,11 @@ export function BackMarketCta({ title, text, button, ...props }: CtaProps) {
       text: "Sieh dir die heutigen Preise für erneuerte Handys bei Back Market an, mit 30 Tagen Rückgaberecht und 12 Monaten Garantie.",
       button: "Preise bei Back Market ansehen",
     },
+    it: {
+      title: "Pronto a passare al ricondizionato?",
+      text: "Guarda i prezzi di oggi dei telefoni ricondizionati su Back Market, con 30 giorni per il reso e 12 mesi di garanzia.",
+      button: "Vedi i prezzi su Back Market",
+    },
   }, props.locale)
   title ??= copy.title
   text ??= copy.text

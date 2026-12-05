@@ -15,42 +15,52 @@ import { GuiaCompradoresES } from "@/components/content/blog/GuiaCompradoresES"
 import { GuiaCompradoresEN } from "@/components/content/blog/GuiaCompradoresEN"
 import { GuiaCompradoresFR } from "@/components/content/blog/GuiaCompradoresFR"
 import { GuiaCompradoresDE } from "@/components/content/blog/GuiaCompradoresDE"
+import { GuiaCompradoresIT } from "@/components/content/blog/GuiaCompradoresIT"
 import { ImpactoAmbientalES } from "@/components/content/blog/ImpactoAmbientalES"
 import { ImpactoAmbientalEN } from "@/components/content/blog/ImpactoAmbientalEN"
 import { ImpactoAmbientalFR } from "@/components/content/blog/ImpactoAmbientalFR"
 import { ImpactoAmbientalDE } from "@/components/content/blog/ImpactoAmbientalDE"
+import { ImpactoAmbientalIT } from "@/components/content/blog/ImpactoAmbientalIT"
 import { MarketplacesES } from "@/components/content/blog/MarketplacesES"
 import { MarketplacesEN } from "@/components/content/blog/MarketplacesEN"
 import { MarketplacesFR } from "@/components/content/blog/MarketplacesFR"
 import { MarketplacesDE } from "@/components/content/blog/MarketplacesDE"
+import { MarketplacesIT } from "@/components/content/blog/MarketplacesIT"
 import { EstrategiaAhorroES } from "@/components/content/blog/EstrategiaAhorroES"
 import { EstrategiaAhorroEN } from "@/components/content/blog/EstrategiaAhorroEN"
 import { EstrategiaAhorroFR } from "@/components/content/blog/EstrategiaAhorroFR"
 import { EstrategiaAhorroDE } from "@/components/content/blog/EstrategiaAhorroDE"
+import { EstrategiaAhorroIT } from "@/components/content/blog/EstrategiaAhorroIT"
 import { MitosES } from "@/components/content/blog/MitosES"
 import { MitosEN } from "@/components/content/blog/MitosEN"
 import { MitosFR } from "@/components/content/blog/MitosFR"
 import { MitosDE } from "@/components/content/blog/MitosDE"
+import { MitosIT } from "@/components/content/blog/MitosIT"
 import { TendenciasES } from "@/components/content/blog/TendenciasES"
 import { TendenciasEN } from "@/components/content/blog/TendenciasEN"
 import { TendenciasFR } from "@/components/content/blog/TendenciasFR"
 import { TendenciasDE } from "@/components/content/blog/TendenciasDE"
+import { TendenciasIT } from "@/components/content/blog/TendenciasIT"
 import { BackMarketFiableES } from "@/components/content/blog/BackMarketFiableES"
 import { BackMarketFiableEN } from "@/components/content/blog/BackMarketFiableEN"
 import { BackMarketFiableFR } from "@/components/content/blog/BackMarketFiableFR"
 import { BackMarketFiableDE } from "@/components/content/blog/BackMarketFiableDE"
+import { BackMarketFiableIT } from "@/components/content/blog/BackMarketFiableIT"
 import { EstadosBackMarketES } from "@/components/content/blog/EstadosBackMarketES"
 import { EstadosBackMarketEN } from "@/components/content/blog/EstadosBackMarketEN"
 import { EstadosBackMarketFR } from "@/components/content/blog/EstadosBackMarketFR"
 import { EstadosBackMarketDE } from "@/components/content/blog/EstadosBackMarketDE"
+import { EstadosBackMarketIT } from "@/components/content/blog/EstadosBackMarketIT"
 import { QueIphoneComprarES } from "@/components/content/blog/QueIphoneComprarES"
 import { QueIphoneComprarEN } from "@/components/content/blog/QueIphoneComprarEN"
 import { QueIphoneComprarFR } from "@/components/content/blog/QueIphoneComprarFR"
 import { QueIphoneComprarDE } from "@/components/content/blog/QueIphoneComprarDE"
+import { QueIphoneComprarIT } from "@/components/content/blog/QueIphoneComprarIT"
 import { ChecklistReacondicionadoES } from "@/components/content/blog/ChecklistReacondicionadoES"
 import { ChecklistReacondicionadoEN } from "@/components/content/blog/ChecklistReacondicionadoEN"
 import { ChecklistReacondicionadoFR } from "@/components/content/blog/ChecklistReacondicionadoFR"
 import { ChecklistReacondicionadoDE } from "@/components/content/blog/ChecklistReacondicionadoDE"
+import { ChecklistReacondicionadoIT } from "@/components/content/blog/ChecklistReacondicionadoIT"
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>
@@ -66,6 +76,7 @@ const CONTENT: Record<
     en: (p) => <GuiaCompradoresEN {...p} />,
     fr: (p) => <GuiaCompradoresFR {...p} />,
     de: (p) => <GuiaCompradoresDE {...p} />,
+    it: (p) => <GuiaCompradoresIT {...p} />,
     title: "meta_blog_guia_title",
     description: "meta_blog_guia_description",
   },
@@ -74,6 +85,7 @@ const CONTENT: Record<
     en: (p) => <ImpactoAmbientalEN {...p} />,
     fr: (p) => <ImpactoAmbientalFR {...p} />,
     de: (p) => <ImpactoAmbientalDE {...p} />,
+    it: (p) => <ImpactoAmbientalIT {...p} />,
     title: "meta_blog_impacto_title",
     description: "meta_blog_impacto_description",
   },
@@ -82,6 +94,7 @@ const CONTENT: Record<
     en: (p) => <MarketplacesEN {...p} />,
     fr: (p) => <MarketplacesFR {...p} />,
     de: (p) => <MarketplacesDE {...p} />,
+    it: (p) => <MarketplacesIT {...p} />,
     title: "meta_blog_marketplaces_title",
     description: "meta_blog_marketplaces_description",
   },
@@ -90,6 +103,7 @@ const CONTENT: Record<
     en: (p) => <EstrategiaAhorroEN {...p} />,
     fr: (p) => <EstrategiaAhorroFR {...p} />,
     de: (p) => <EstrategiaAhorroDE {...p} />,
+    it: (p) => <EstrategiaAhorroIT {...p} />,
     title: "meta_blog_ahorro_title",
     description: "meta_blog_ahorro_description",
   },
@@ -98,6 +112,7 @@ const CONTENT: Record<
     en: (p) => <MitosEN {...p} />,
     fr: (p) => <MitosFR {...p} />,
     de: (p) => <MitosDE {...p} />,
+    it: (p) => <MitosIT {...p} />,
     title: "meta_blog_mitos_title",
     description: "meta_blog_mitos_description",
   },
@@ -106,6 +121,7 @@ const CONTENT: Record<
     en: (p) => <TendenciasEN {...p} />,
     fr: (p) => <TendenciasFR {...p} />,
     de: (p) => <TendenciasDE {...p} />,
+    it: (p) => <TendenciasIT {...p} />,
     title: "meta_blog_tendencias_title",
     description: "meta_blog_tendencias_description",
   },
@@ -114,6 +130,7 @@ const CONTENT: Record<
     en: (p) => <BackMarketFiableEN {...p} />,
     fr: (p) => <BackMarketFiableFR {...p} />,
     de: (p) => <BackMarketFiableDE {...p} />,
+    it: (p) => <BackMarketFiableIT {...p} />,
     title: "meta_blog_fiable_title",
     description: "meta_blog_fiable_description",
   },
@@ -122,6 +139,7 @@ const CONTENT: Record<
     en: (p) => <EstadosBackMarketEN {...p} />,
     fr: (p) => <EstadosBackMarketFR {...p} />,
     de: (p) => <EstadosBackMarketDE {...p} />,
+    it: (p) => <EstadosBackMarketIT {...p} />,
     title: "meta_blog_estados_title",
     description: "meta_blog_estados_description",
   },
@@ -130,6 +148,7 @@ const CONTENT: Record<
     en: (p) => <QueIphoneComprarEN {...p} />,
     fr: (p) => <QueIphoneComprarFR {...p} />,
     de: (p) => <QueIphoneComprarDE {...p} />,
+    it: (p) => <QueIphoneComprarIT {...p} />,
     title: "meta_blog_iphone_title",
     description: "meta_blog_iphone_description",
   },
@@ -138,6 +157,7 @@ const CONTENT: Record<
     en: (p) => <ChecklistReacondicionadoEN {...p} />,
     fr: (p) => <ChecklistReacondicionadoFR {...p} />,
     de: (p) => <ChecklistReacondicionadoDE {...p} />,
+    it: (p) => <ChecklistReacondicionadoIT {...p} />,
     title: "meta_blog_checklist_title",
     description: "meta_blog_checklist_description",
   },
