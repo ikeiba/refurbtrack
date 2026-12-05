@@ -12,7 +12,7 @@ import { useRouter, useSearchParams, useParams } from "next/navigation"
 import { specPath, variantHash } from "@/lib/urls"
 import type { ProductSummary, OfferSummary } from "@/lib/types"
 import { parseLocale, getLanguage, getMarket } from "@/lib/i18n"
-import { getSpecSlug } from "@/lib/i18n"
+import { getSpecSlug, offerSpecSlugs } from "@/lib/i18n"
 import { matchProducts } from "@/lib/search"
 import { useSearchLogger } from "@/hooks/use-search-logger"
 
@@ -97,7 +97,7 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
             offers={initialHotOffers} 
             getOfferHref={(o) =>
               specPath(resolvedLocale, o.category_slug, o.brand_slug, o.product_slug,
-                getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, resolvedLocale)) +
+                getSpecSlug(offerSpecSlugs(o), resolvedLocale)) +
               variantHash(o.condition, o.battery_new)
             }
           />

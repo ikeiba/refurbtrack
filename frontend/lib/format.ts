@@ -99,6 +99,7 @@ export function formatDateEs(iso: string | null | undefined): string {
 // pero el slug final de la especificación SÍ cambia:
 //   ES: /es-es/smartphone/apple/iphone-11-pro/reacondicionado-64gb-oro
 //   EN: /en-gb/smartphone/apple/iphone-11-pro/refurbished-64gb-gold
+//   FR: /fr-fr/smartphone/apple/iphone-11-pro/reconditionne-64gb-or
 //
 // Formato del slug de spec: {prefijo del idioma}-{storage}gb-{color en ese idioma}
 // El color puede ser de una o varias palabras (ej. "gris-espacial" / "space-gray").
@@ -109,6 +110,7 @@ const LOCALE_RE = new RegExp(`^/(${locales.join("|")})(?=/|$)`);
 export const SPEC_SLUG_PREFIX: Record<Language, string> = {
   es: "reacondicionado",
   en: "refurbished",
+  fr: "reconditionne", // "reconditionné" sin acento, igual que slugify en el backend
 };
 
 /** Normaliza un nombre de color a la forma de slug (sin acentos, minúsculas, guiones). */
@@ -162,8 +164,11 @@ function translateSpecSlug(segment: string, sourceLang: Language, targetLang: La
   return `${SPEC_SLUG_PREFIX[targetLang]}-${storage}-${targetColor}`;
 }
 
-/** Traduce el slug de un artículo de blog al locale de destino (fallback al original). */
-function translateBlogSlug(segment: string, targetLocale: string): string {
+/**
+ * Traduce el slug de un artículo de blog al locale de destino (fallback al
+ * original), o `null` si el artículo no está traducido a ese idioma.
+ */
+function translateBlogSlug(segment: string, targetLocale: string): string | null {
   const pair = blogPostBySlug(segment);
   if (!pair) return segment;
   return blogPostSlug(pair.slugES, targetLocale);
@@ -182,6 +187,8 @@ function translateBlogSlug(segment: string, targetLocale: string): string {
  *     -> "/en-gb/blog/refurbished-buying-guide"
  *   translatePathname("/es-es/smartphone/apple", "en-gb")
  *     -> "/en-gb/smartphone/apple" (slugs idénticos, solo cambia el locale)
+ *   translatePathname("/en-gb/blog/refurbished-buying-guide", "fr-fr")
+ *     -> "/fr-fr/blog" (artículo sin traducir: índice del blog)
  */
 export function translatePathname(pathname: string, targetLocale: string): string {
   const match = pathname.match(LOCALE_RE);
@@ -206,5 +213,5 @@ export function translatePathname(pathname: string, targetLocale: string): strin
     return seg;
   });
 
-  return "/" + translated.join("/");
+  return "/" + translated.filter((seg): seg is string => seg !== null).join("/");
 }

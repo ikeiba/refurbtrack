@@ -146,6 +146,21 @@ Estados en FR: État correct, Très bon état, Parfait état, Premium.
 
 ## Pendiente — Paso 3: añadir Francia (`fr-fr`)
 
+> **Estado (2026-12-05):** implementado en la rama `feat/fr-market`, sin
+> subir a `main`. Decisiones tomadas:
+> - Mercado FR creado por la migración `0007_market_fr` con
+>   `min_scrape_interval_hours=24`; `'FR'` añadido a `ACTIVE_MARKETS` y el
+>   `entrypoint.sh` ejecuta `importar_variantes --market=FR` (crea 7 ofertas por
+>   spec y rellena `slug_fr`). MSRP FR = el de ES hasta verificarlo.
+> - Afiliación FR: sin entrada en `AWIN_ADVERTISER_IDS` (backend y frontend):
+>   enlace directo a la ficha de backmarket.fr, sin `rel="sponsored"`.
+> - Blog FR: ningún artículo traducido (`null` en `BLOG_POST_SLUGS`). `/fr-fr/blog`
+>   es un aviso `noindex` que enlaza a los blogs EN/ES; los artículos dan 404 en
+>   FR y no salen en el sitemap ni en el hreflang.
+> - Legal FR: autoridad de control CNIL; ley aplicable española sin perjuicio
+>   de las normas imperativas de consumo (revisar). Los textos de afiliación
+>   dicen "peuvent être des liens d'affiliation", válidos antes y después de Awin FR.
+
 Al terminar, hay que llevar las decisiones relevantes a `CONTEXT.md` si
 cambian alguna regla.
 

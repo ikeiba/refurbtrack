@@ -3,6 +3,7 @@ import type { Product, Country } from "./types"
 export const countries: Country[] = [
   { code: "ES", name: "Spain", flag: "🇪🇸" },
   { code: "UK", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
 ]
 
 export const models = [

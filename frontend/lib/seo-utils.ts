@@ -28,6 +28,7 @@ export function generateCategoryCopy(
     return localized({
       es: `Descubre nuestra selección de ${categoryName} reacondicionados. Compara precios y ahorra.`,
       en: `Discover our selection of refurbished ${categoryName}. Compare prices and save.`,
+      fr: `Découvrez notre sélection de ${categoryName} reconditionnés. Comparez les prix et économisez.`,
     }, language);
   }
 
@@ -66,6 +67,10 @@ export function generateCategoryCopy(
   Find the best deals from brands like ${brandList} and save money and CO2 emissions.
   Right now you can get a guaranteed device with prices starting from as little as ${formattedLowest}.
   We analyse the market daily to make sure you get the lowest historical price.`,
+    fr: `Nous comparons les prix de ${count} modèles différents de ${categoryName} reconditionnés.
+  Trouvez les meilleurs prix sur des marques comme ${brandList} et économisez de l’argent et des émissions de CO2.
+  Actuellement, vous pouvez obtenir un appareil garanti à partir de seulement ${formattedLowest}.
+  Nous suivons les prix chaque jour pour que vous sachiez quand ils sont au plus bas.`,
   }, language);
 }
 
@@ -81,6 +86,7 @@ export function generateBrandCopy(
     return localized({
       es: `Encuentra las mejores ofertas en ${categoryName} ${brandName} reacondicionados con garantía.`,
       en: `Find the best deals on guaranteed refurbished ${categoryName} ${brandName}.`,
+      fr: `Trouvez les meilleurs prix sur les ${categoryName} ${brandName} reconditionnés et garantis.`,
     }, language);
   }
 
@@ -99,5 +105,8 @@ export function generateBrandCopy(
     en: `Discover our exclusive selection of refurbished ${categoryName} ${brandName}.
   We track the market to bring you ${count} guaranteed ${brandName} models at the best price.
   Buy your device from as little as ${formattedLowest} and join the sustainable technology revolution without giving up premium quality.`,
+    fr: `Découvrez notre sélection de ${categoryName} ${brandName} reconditionnés.
+  Nous suivons les prix de ${count} modèles ${brandName} garantis pour vous aider à acheter au meilleur prix.
+  Achetez votre appareil à partir de ${formattedLowest} et passez à une tech plus durable, sans renoncer à la qualité.`,
   }, language);
 }

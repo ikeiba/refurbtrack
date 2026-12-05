@@ -8,7 +8,7 @@ import { cn, getColorHex, CHART_COLORS } from "@/lib/utils"
 import { t } from "@/lib/translations"
 import { format, roundToNearestMinutes } from "date-fns"
 import { dateFnsLocale } from "@/lib/date-locale"
-import { parseLocale, getLanguage, getCurrency, getSpecSlug } from "@/lib/i18n"
+import { parseLocale, getLanguage, getCurrency, getSpecSlug, offerSpecSlugs, matchesSpecSlug } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/format"
 import { getProductSeoParagraphs } from "@/lib/seo-content"
 
@@ -109,7 +109,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   // ─── SPEC ACTIVA (por slug de URL) ───────────────────────────────────────
   const activeSpec = useMemo(() => {
     return initialProduct.specs.find(
-      (s: any) => s.slug === params.spec || s.slug_en === params.spec
+      (s: any) => matchesSpecSlug(s, params.spec as string)
     ) || initialProduct.specs[0]
   }, [initialProduct, params.spec])
 
@@ -915,14 +915,14 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 offers={initialHotOffers}
                 getOfferHref={(o) =>
                   specPath(locale, o.category_slug, o.brand_slug, o.product_slug,
-                    getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale)) +
+                    getSpecSlug(offerSpecSlugs(o), locale)) +
                   variantHash(o.condition, o.battery_new)
                 }
                 onOfferClick={(o) => {
                   // Oferta de esta misma variante: Next solo cambia el # (pushState,
                   // sin evento hashchange), así que aplicamos la selección a mano.
                   const target = specPath(locale, o.category_slug, o.brand_slug, o.product_slug,
-                    getSpecSlug({ slug: o.spec_slug, slug_en: o.spec_slug_en }, locale))
+                    getSpecSlug(offerSpecSlugs(o), locale))
                   if (target === pathname) handleUrlSync(o.condition, o.battery_new)
                 }}
               />

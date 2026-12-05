@@ -5,6 +5,7 @@ import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { AboutES } from "@/components/content/company/AboutES"
 import { AboutEN } from "@/components/content/company/AboutEN"
+import { AboutFR } from "@/components/content/company/AboutFR"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -32,6 +33,6 @@ export default async function AboutPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: AboutES, en: AboutEN }, locale)
+  const Content = localized({ es: AboutES, en: AboutEN, fr: AboutFR }, locale)
   return <Content locale={locale} />
 }

@@ -1,9 +1,9 @@
 // app/sitemap.ts
 import { MetadataRoute } from 'next'
 import { API_URL } from "@/services/api"
-import { locales, getMarket, type Locale } from "@/lib/i18n"
-import { blogPostSlugsForLocale } from "@/lib/blog"
-import { translatePathname } from "@/lib/format"
+import { locales, getMarket } from "@/lib/i18n"
+import { blogPostSlugsForLocale, hasBlogPosts } from "@/lib/blog"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 
 // Añadimos ISR al sitemap: Que se regenere cada 1 hora (3600) o cada 24h (86400)
 // export const revalidate = 3600;
@@ -24,14 +24,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = []
 
   // Hreflang bidireccional completo: para cualquier ruta que empiece por un
-  // locale, calculamos la URL traducida exacta en AMBOS mercados y la emitimos
-  // en `alternates.languages` (slugs de blog y de spec se traducen via
-  // translatePathname; si una traducción falla, se mantiene el slug original).
+  // locale, calculamos la URL traducida exacta en cada mercado donde existe y
+  // la emitimos en `alternates.languages` (slugs de blog y de spec se traducen
+  // via translatePathname; los artículos sin traducir no tienen alternativa).
   function push(path: string, extra?: Omit<MetadataRoute.Sitemap[number], "url" | "alternates">): void {
-    const languages: Record<Locale, string> = {} as Record<Locale, string>
-    for (const locale of locales) {
-      languages[locale] = `${baseUrl}${translatePathname(path, locale)}`
-    }
+    const languages = hreflangLanguages(path, baseUrl)
     entries.push({
       url: `${baseUrl}${path}`,
       alternates: { languages },
@@ -48,7 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     push(`/${locale}/historial-precios-back-market`, { lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 })
 
     // --- ZONA 2: RUTAS DEL BLOG (slugs localizados por mercado) ---
-    push(`/${locale}/blog`, { lastModified: new Date(), changeFrequency: 'daily', priority: 0.8 })
+    // Un idioma sin artículos traducidos (hoy FR) no publica su blog.
+    if (hasBlogPosts(locale)) {
+      push(`/${locale}/blog`, { lastModified: new Date(), changeFrequency: 'daily', priority: 0.8 })
+    }
     for (const slug of blogPostSlugsForLocale(locale)) {
       push(`/${locale}/blog/${slug}`, { lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 })
     }

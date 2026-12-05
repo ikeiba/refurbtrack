@@ -5,13 +5,21 @@
 //
 // Los IDs son públicos (aparecen en cualquier enlace de afiliado) y deben
 // coincidir con AWIN_PUBLISHER_ID / AWIN_ADVERTISER_IDS de backend/config/settings.py.
+// Un mercado sin programa aprobado en Awin (hoy FR) no tiene entrada: sus
+// enlaces van directos a Back Market, sin afiliar, igual que en el backend.
 import { getLocaleMeta, parseLocale, type MarketCode } from "@/lib/i18n"
 
 const AWIN_CLICK_URL = "https://www.awin1.com/cread.php"
 const AWIN_PUBLISHER_ID = "2838864"
-const AWIN_ADVERTISER_IDS: Record<MarketCode, string> = {
+const AWIN_ADVERTISER_IDS: Partial<Record<MarketCode, string>> = {
   ES: "25199", // Back Market ES
   UK: "25205", // Back Market UK
+  // FR: "25197" cuando Awin apruebe el programa de Back Market FR.
+}
+
+/** ¿Tiene el mercado del locale programa de afiliación en Awin? */
+export function hasAffiliateProgram(locale: string): boolean {
+  return Boolean(AWIN_ADVERTISER_IDS[getLocaleMeta(locale).region])
 }
 
 /** URL de Back Market (sin afiliar) del mercado del locale. `path` va tras /es-es o /en-gb. */
@@ -26,15 +34,17 @@ export function backMarketSearchPath(query: string): string {
 }
 
 /**
- * Deep link de Awin hacia Back Market.
+ * Deep link de Awin hacia Back Market (o el enlace directo sin afiliar si el
+ * mercado no tiene programa en Awin).
  * `ref` identifica el origen (p. ej. "blog-estados-back-market") y viaja como
  * clickref para poder ver en Awin qué artículos generan ventas; clickref2
  * marca el canal, igual que hace el backend con "web"/"email".
  */
 export function backMarketAffiliateUrl(locale: string, path = "", ref?: string, channel = "blog"): string {
-  const meta = getLocaleMeta(locale)
   const destination = backMarketUrl(locale, path)
-  const params = new URLSearchParams({ awinmid: AWIN_ADVERTISER_IDS[meta.region], awinaffid: AWIN_PUBLISHER_ID })
+  const advertiserId = AWIN_ADVERTISER_IDS[getLocaleMeta(locale).region]
+  if (!advertiserId) return destination
+  const params = new URLSearchParams({ awinmid: advertiserId, awinaffid: AWIN_PUBLISHER_ID })
   if (ref) params.set("clickref", ref.slice(0, 50))
   params.set("clickref2", channel)
   params.set("ued", destination)

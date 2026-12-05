@@ -1,7 +1,8 @@
 // app/[locale]/(footer)/(company)/blog/[slug]/page.tsx
-// Ruta dinámica del blog: resuelve un slug de la URL (ES o EN) al artículo
+// Ruta dinámica del blog: resuelve un slug de la URL (de cualquier idioma) al artículo
 // correcto según el locale, de modo que la URL siempre esté en el idioma del
 // mercado (/en-gb/blog/savings-strategy-timing, no /en-gb/blog/estrategia-...).
+// Un artículo sin versión en el idioma del locale da 404.
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { parseLocale, getLanguage, locales, type Language } from "@/lib/i18n"
@@ -37,65 +38,76 @@ interface Props {
 
 const CONTENT: Record<
   string,
-  { [L in Language]: (p: { locale: string }) => React.ReactElement } & { title: string; description: string }
+  // `null` = artículo aún no traducido a ese idioma (ver BLOG_POST_SLUGS).
+  { [L in Language]: ((p: { locale: string }) => React.ReactElement) | null } & { title: string; description: string }
 > = {
   "guia-compradores-refurbished": {
     es: (p) => <GuiaCompradoresES {...p} />,
     en: (p) => <GuiaCompradoresEN {...p} />,
+    fr: null,
     title: "meta_blog_guia_title",
     description: "meta_blog_guia_description",
   },
   "impacto-ambiental-reacondicionado": {
     es: (p) => <ImpactoAmbientalES {...p} />,
     en: (p) => <ImpactoAmbientalEN {...p} />,
+    fr: null,
     title: "meta_blog_impacto_title",
     description: "meta_blog_impacto_description",
   },
   "diferencias-entre-marketplaces": {
     es: (p) => <MarketplacesES {...p} />,
     en: (p) => <MarketplacesEN {...p} />,
+    fr: null,
     title: "meta_blog_marketplaces_title",
     description: "meta_blog_marketplaces_description",
   },
   "estrategia-ahorro-temporal": {
     es: (p) => <EstrategiaAhorroES {...p} />,
     en: (p) => <EstrategiaAhorroEN {...p} />,
+    fr: null,
     title: "meta_blog_ahorro_title",
     description: "meta_blog_ahorro_description",
   },
   "falsos-mitos-reacondicionados": {
     es: (p) => <MitosES {...p} />,
     en: (p) => <MitosEN {...p} />,
+    fr: null,
     title: "meta_blog_mitos_title",
     description: "meta_blog_mitos_description",
   },
   "tendencias-mercado-refurbished-2026": {
     es: (p) => <TendenciasES {...p} />,
     en: (p) => <TendenciasEN {...p} />,
+    fr: null,
     title: "meta_blog_tendencias_title",
     description: "meta_blog_tendencias_description",
   },
   "es-fiable-back-market": {
     es: (p) => <BackMarketFiableES {...p} />,
     en: (p) => <BackMarketFiableEN {...p} />,
+    fr: null,
     title: "meta_blog_fiable_title",
     description: "meta_blog_fiable_description",
   },
   "estados-back-market": {
     es: (p) => <EstadosBackMarketES {...p} />,
     en: (p) => <EstadosBackMarketEN {...p} />,
+    fr: null,
     title: "meta_blog_estados_title",
     description: "meta_blog_estados_description",
   },
   "que-iphone-reacondicionado-comprar": {
     es: (p) => <QueIphoneComprarES {...p} />,
     en: (p) => <QueIphoneComprarEN {...p} />,
+    fr: null,
     title: "meta_blog_iphone_title",
     description: "meta_blog_iphone_description",
   },
   "checklist-movil-reacondicionado": {
     es: (p) => <ChecklistReacondicionadoES {...p} />,
     en: (p) => <ChecklistReacondicionadoEN {...p} />,
+    fr: null,
     title: "meta_blog_checklist_title",
     description: "meta_blog_checklist_description",
   },
@@ -116,7 +128,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!pair) return {}
   const canonicalSlug = blogPostSlug(pair.slugES, locale)
   const content = CONTENT[pair.slugES]
-  if (!content) return {}
+  if (!content || !canonicalSlug) return {}
 
   const postPath = blogPostPath(locale, canonicalSlug)
   const canonical = absoluteUrl(postPath)
@@ -142,5 +154,6 @@ export default async function BlogPostPage({ params }: Props) {
   if (!content) notFound()
 
   const component = content[getLanguage(locale)]
+  if (!component) notFound()
   return component({ locale })
 }

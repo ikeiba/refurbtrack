@@ -1,12 +1,13 @@
 // lib/date-locale.ts
 // Locale de date-fns por idioma (para `format(date, pattern, { locale })`).
 import type { Locale as DateFnsLocale } from "date-fns"
-import { enGB, es } from "date-fns/locale"
+import { enGB, es, fr } from "date-fns/locale"
 import { getLanguage, type Language } from "./i18n"
 
 const DATE_FNS_LOCALES: Record<Language, DateFnsLocale> = {
   es,
   en: enGB,
+  fr,
 }
 
 export function dateFnsLocale(locale: string | undefined | null): DateFnsLocale {
