@@ -3,11 +3,11 @@
 Documento de traspaso para continuar en otra sesión. Resume lo decidido y hecho
 en la sesión del 2026-12-05 y lo que queda pendiente.
 
-**Estado:** Francia está en producción desde el 2026-12-05 (paso 3).
-**Alemania (`de-de`)** está hecha y probada en dev en la rama
-`feat/de-market` (2026-12-05), pendiente del OK del usuario para fusionar y
-desplegar, y de su revisión de la autoridad de control y de `TermsDE.tsx`. Lo
-siguiente es **Italia (`it-it`)**: ver el paso 4 al final del documento.
+**Estado:** Francia está en producción desde el 2026-12-05 (paso 3) y
+**Alemania (`de-de`)** también (fusionada en `main` en `b9cf048`).
+**Italia (`it-it`)** está hecha y probada en dev en la rama `feat/it-market`
+(2026-12-05), pendiente del OK del usuario para fusionar y desplegar, y de su
+revisión de `PrivacyIT.tsx` y `TermsIT.tsx`. Ver el paso 4.
 
 ## Contexto y objetivo
 
@@ -280,8 +280,42 @@ cambian alguna regla.
 
 ## En curso — Paso 4: añadir Alemania (`de-de`) e Italia (`it-it`)
 
-> **Estado DE (2026-12-05):** implementado en `feat/de-market` (sin fusionar
-> en `dev` ni subir). Toda la checklist de abajo está hecha para DE salvo lo
+> **Estado IT (2026-12-05):** implementado en `feat/it-market` (sin fusionar
+> en `dev` ni subir): `5b25e3e` backend, `3b2199f` frontend, `870bd7b` blog.
+> - Comprobado: 98 tests del backend OK, `makemigrations --check` sin
+>   cambios, `tsc` con los mismos 41 errores de base (diff idéntico) y
+>   `next build` OK (378 páginas).
+> - Dev: migraciones 0010/0011 aplicadas e IT importado a mano (suelo 24h,
+>   1491 ofertas con URL `/p/-/{uuid}` en backmarket.it, ningún `slug_it`
+>   vacío en las 213 specs, MSRP IT de la tabla de abajo). El scrapeo de
+>   `product_id=5` (iPhone 13) procesó 72 páginas con 0 errores: 111 precios
+>   en EUR y 15 ofertas sin stock. La oferta sale por `/api/out/<uuid>/` con
+>   302 a backmarket.it sin Awin, con el slug canónico aprendido, y
+>   `rel="nofollow noopener"`.
+> - Las 10 entradas del blog, el índice, las 6 páginas del footer, la home
+>   y la ficha del iPhone 13 dan 200; `/` con `Accept-Language: it-IT`
+>   redirige a `/it-it`; el sitemap lleva 248 URLs `it-it`; canonical,
+>   hreflang `it-it` en las cinco versiones, `inLanguage: it-IT` y
+>   `<html lang="it">`, bien.
+> - Registro: "tu", como Back Market IT. Término: "ricondizionato" (nunca
+>   "rigenerato"). Back Market IT escribe "certificato" y "sconti"; nosotros
+>   no (regla 8 de `CONTEXT.md`).
+> - Blog: las entradas de noviembre (estados y qué iPhone comprar) usan
+>   precios de Back Market España del 29/11/2026 y lo dicen en el texto.
+>   Plataforma local: Subito. Reclamaciones: associazioni dei consumatori y
+>   Centro Europeo Consumatori Italia. Rutas y etiquetas de iOS en italiano
+>   según support.apple.com/it-it/102658 y /101575 ("Parti e cronologia
+>   dell'assistenza", "Parte originale"/"Usato"/"Parte sconosciuta",
+>   "Stato batteria").
+> - **Pendiente del usuario:** revisión de `PrivacyIT.tsx` (Garante per la
+>   protezione dei dati personali; edad mínima 14 años, art. 2-quinquies del
+>   Codice privacy) y de `TermsIT.tsx` (ley española sin perjuicio de las
+>   normas imperativas de consumo; responsabilidad limitada salvo dolo o
+>   culpa grave, art. 1229 c.c.). Hasta entonces no se dan por buenos.
+> - **Pendiente menor:** la etiqueta literal del selector de estados y de la
+>   batería nueva en la ficha de backmarket.it (403), como en DE.
+
+> **Estado DE (2026-12-05):** en producción (`b9cf048`). Toda la checklist de abajo está hecha para DE salvo lo
 > marcado como pendiente; las casillas se dejan sin marcar para IT.
 > - Comprobado: 90 tests del backend OK, `makemigrations --check` sin
 >   cambios, `tsc` con los mismos 41 errores de base (diff idéntico) y
@@ -448,6 +482,102 @@ alemán. El selector de la ficha se contrasta en el scrapeo de dev (picker
 - **Pendiente:** la etiqueta literal del selector de estados en la ficha y la
   de la opción de batería nueva (403). Se revisan en el scrapeo de dev; en la
   UI usamos nuestro texto ("neuer Akku").
+
+#### IT: datos confirmados (2026-12-05)
+
+Igual que en DE, la ficha de producto de backmarket.it
+(`/it-it/p/-/{uuid}`) devuelve **403** al navegador automatizado
+(Playwright), así que los estados se han leído en el centro de ayuda oficial
+en italiano. El resto de páginas citadas dieron 200.
+
+- **Estados** (de menor a mayor): **Buono**, **Ottimo**, **Eccellente**,
+  **Premium** (Fair, Good, Excellent, Premium).
+  Fuente: https://help.backmarket.com/it-it/articles/844928
+  ("Smartphone, tablet, portatili, computer fissi e smartwatch sono
+  disponibili in quattro condizioni: Premium, Eccellente, Ottimo e Buono").
+  Descripciones: Premium "Lo schermo e la scocca non presentano quasi alcun
+  segno di utilizzo", Eccellente "Quasi nessun segno di usura", Ottimo
+  "Leggeri segni di usura", Buono "Segni di usura".
+- **Garantía:** 12 meses ("Ogni acquisto prevede 12 mesi di garanzia, 30
+  giorni di reso gratuito e assistenza clienti"). Fuentes:
+  https://www.backmarket.it/it-it/quality,
+  https://help.backmarket.com/it-it/articles/845013 ("coperti da 12 mesi di
+  garanzia forniti dal venditore"), https://www.backmarket.it/it-it/legal/warranty.
+- **Devolución:** 30 días ("hai 30 giorni per effettuare il reso al
+  venditore"; "Per tutti gli acquisti effettuati tra il Black Friday e il 31
+  dicembre, il periodo di reso gratuito è esteso fino al 31 gennaio
+  dell'anno successivo"). Fuentes:
+  https://help.backmarket.com/it-it/articles/845013,
+  https://www.backmarket.it/it-it/quality.
+- **Batería:** al menos 85 % de la capacidad original, 90 % en Premium
+  ("hanno una capacità minima dell'85% rispetto a quella originale",
+  https://help.backmarket.com/it-it/articles/844928). La página de calidad
+  también dice "Ottimo stato: capacità della batteria di almeno l'85%".
+- **Término de la marca para "reacondicionado":** Back Market IT usa
+  **"ricondizionato"** ("Esperti del ricondizionato", "Acquista l'iPhone 15
+  ricondizionato", "prodotti ricondizionati di qualità"); "rigenerato" no
+  aparece en ninguna de las páginas leídas. Fuentes:
+  https://www.backmarket.it/it-it/quality, https://www.backmarket.it/it-it,
+  https://www.backmarket.it/it-it/about-us.
+- **Registro:** **"tu"** ("hai 30 giorni per effettuare il reso", "Accedi al
+  tuo account Back Market", "Alla tua tranquillità ci pensiamo noi"). No sale
+  "Lei" en ninguna página; la garantía legal usa la tercera persona
+  ("l'Acquirente") por ser un texto jurídico.
+- **Términos de marca:** Back Market IT sí escribe "certificato" en su propio
+  texto ("certificato da professionisti del ricondizionamento") y "sconti" en
+  la meta description de la portada; nosotros no los usamos (regla del
+  usuario). "come nuovo" solo sale en reseñas de clientes.
+- **Prefijo del slug:** `ricondizionato` (sin acentos ni transliteración).
+- **Colores de Apple IT** (fichas técnicas de support.apple.com/it-it y
+  apple.com/it). **Ningún color tiene dos nombres distintos según el
+  modelo**: solo cambian las mayúsculas ("Oro"/"oro", "Titanio
+  bianco"/"titanio bianco"). Usamos la primera letra en mayúscula y el resto
+  como Apple ("Grigio siderale", "Blu Pacifico", "Azzurro Sierra").
+
+  | EN (BD) | IT | Fuente |
+  |---|---|---|
+  | Black / White / Green / Yellow / Purple | Nero / Bianco / Verde / Giallo / Viola | https://support.apple.com/it-it/111865 (iPhone 11) |
+  | Red | Rosso (Apple escribe "(PRODUCT)RED"; como ES "Rojo" y DE "Rot") | https://support.apple.com/it-it/111865 |
+  | Blue | Blu | https://support.apple.com/it-it/111876 (iPhone 12) |
+  | Pink | Rosa (13, 15 y 16) | https://support.apple.com/it-it/111872, https://support.apple.com/it-it/121029 |
+  | Gold / Silver | Oro / Argento | https://support.apple.com/it-it/111879 (11 Pro) |
+  | Space Gray / Midnight Green | Grigio siderale / Verde notte | https://support.apple.com/it-it/111879 |
+  | Graphite / Pacific Blue | Grafite / Blu Pacifico | https://support.apple.com/it-it/111875 (12 Pro) |
+  | Midnight / Starlight | Mezzanotte / Galassia | https://support.apple.com/it-it/111872 (13), https://support.apple.com/it-it/111850 (14) |
+  | Sierra Blue / Alpine Green | Azzurro Sierra / Verde alpino | https://support.apple.com/it-it/111871 (13 Pro) |
+  | Space Black / Deep Purple | Nero siderale / Viola scuro | https://support.apple.com/it-it/111849 (14 Pro) |
+  | Black/White/Blue/Natural Titanium | Titanio nero / Titanio bianco / Titanio blu / Titanio naturale | https://support.apple.com/it-it/111829 (15 Pro) |
+  | Desert Titanium | Titanio sabbia | https://support.apple.com/it-it/121031 (16 Pro) |
+  | Teal / Ultramarine | Verde acqua / Blu oltremare | https://support.apple.com/it-it/121029 (16) |
+  | Mist Blue / Sage / Lavender | Azzurro nebbia / Salvia / Lavanda | https://www.apple.com/it/iphone-17/specs/ |
+  | Cosmic Orange / Deep Blue | Arancione cosmico / Blu profondo | https://support.apple.com/it-it/125090 (17 Pro) |
+
+- **MSRP IT** = precio de lanzamiento del modelo base en Apple Newsroom
+  Italia (mismo criterio que DE). Precios con IVA (22 %); no todas las notas
+  lo dicen explícitamente.
+
+  | Modelo | Precio | Cita | Fuente (apple.com/it/newsroom/…) |
+  |---|---|---|---|
+  | iPhone 11 | 839 € | "a partire da €839" | 2019/09/apple-introduces-dual-camera-iphone-11/ |
+  | iPhone 11 Pro | 1.189 € | "a partire da €1.189 e €1.289" | 2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/ |
+  | iPhone 12 | 939 € | "a partire da €939 e da €839" (el 839 es el mini) | 2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/ |
+  | iPhone 12 Pro | 1.189 € | "a partire da €1189 e da €1289" | 2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/ |
+  | iPhone 13 | 939 € | "o a €939 (IVA incl.)" | 2021/09/apple-introduces-iphone-13-and-iphone-13-mini/ |
+  | iPhone 13 Pro | 1.189 € | "o a €1189 (IVA incl.)" | 2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/ |
+  | iPhone 14 | 1.029 € | "per €42,87 al mese per 24 mesi o a €1029" | 2022/09/apple-introduces-iphone-14-and-iphone-14-plus/ |
+  | iPhone 14 Pro | 1.339 € | "o a €1339 prima della permuta" | 2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/ |
+  | iPhone 15 | 979 € | "a partire da €979" | 2023/09/apple-debuts-iphone-15-and-iphone-15-plus/ |
+  | iPhone 15 Pro | 1.239 € | "un prezzo di partenza di €1.239 (IVA incl.)" | 2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/ |
+  | iPhone 16 | 979 € | "iPhone 16 parte da € 979 (Iva incl.)" | 2024/09/apple-introduces-iphone-16-iphone-16-plus/ |
+  | iPhone 16 Pro | 1.239 € | "iPhone 16 Pro parte da € 1.239 (IVA incl.)" | 2024/09/apple-debuts-iphone-16-pro-iphone-16-pro-max/ |
+  | iPhone 17 | 979 € (256 GB) | "iPhone 17 è disponibile a partire da €979" | 2025/09/apple-introduces-iphone-17/ |
+  | iPhone 17 Pro | 1.339 € (256 GB) | "iPhone 17 Pro parte da €1339" | 2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever/ |
+
+  La tienda (https://www.apple.com/it/shop/buy-iphone) no muestra precios en
+  texto al descargarla, así que no hay referencia del precio actual.
+- **Pendiente:** la etiqueta literal del selector de estados y de la batería
+  nueva en la ficha (403), como en DE. En la UI usamos nuestro texto
+  ("batteria nuova").
 
 - [ ] **Nombres de los 4 estados** en cada idioma (los de FR son État
   correct, Très bon état, Parfait état, Premium). Van al diccionario del
