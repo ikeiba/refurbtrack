@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from . import i18n
-from .models import Alert, Product, Spec, Offer, PriceHistory, Subscriber, Market
+from .models import Alert, Product, Spec, Offer, PriceHistory, Subscriber, Market, SearchQuery
 from .services import market_offer_q, offer_market, market_symbol, market_stat_value, market_locale, market_language, email_template
 from django.contrib.auth.models import User
 from django.core.mail import send_mail # <--- 1. IMPORTAR ESTO
@@ -568,3 +568,25 @@ class ContactMessageSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     subject = serializers.CharField(required=True, max_length=255)
     message = serializers.CharField(required=True)
+
+
+class SearchLogSerializer(serializers.Serializer):
+    """Valida una búsqueda enviada por el frontend (ver services.record_search)."""
+    MIN_TERM_LENGTH = 2
+
+    # Se acepta algo más largo que lo que guardamos: el servicio lo recorta.
+    term = serializers.CharField(max_length=500)
+    market = serializers.CharField(max_length=2)
+    results_count = serializers.IntegerField(min_value=0, max_value=100_000)
+    trigger = serializers.ChoiceField(choices=SearchQuery.Trigger.choices)
+
+    def validate_term(self, value):
+        if len(SearchQuery.normalize_term(value)) < self.MIN_TERM_LENGTH:
+            raise serializers.ValidationError('Término demasiado corto.')
+        return value
+
+    def validate_market(self, value):
+        code = value.upper()
+        if not Market.objects.filter(code=code).exists():
+            raise serializers.ValidationError('Mercado desconocido.')
+        return code

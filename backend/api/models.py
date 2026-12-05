@@ -368,3 +368,59 @@ class ClickEvent(models.Model):
         indexes = [
             models.Index(fields=['ip_hash', 'timestamp']),
         ]
+
+# --- BÚSQUEDAS DEL BUSCADOR (estadística anónima) ---
+class SearchQueryQuerySet(models.QuerySet):
+    def since(self, dt):
+        return self.filter(created_at__gte=dt)
+
+    def zero_results(self):
+        return self.filter(results_count=0)
+
+    def top_terms(self, limit=50):
+        """Términos más buscados con nº de búsquedas, ordenados de más a menos.
+
+        Sobre `zero_results()` da la lista de "buscado pero no encontrado".
+        """
+        return (
+            self.values('term', 'market_code')
+            .annotate(searches=models.Count('id'), last_searched=models.Max('created_at'))
+            .order_by('-searches', '-last_searched')[:limit]
+        )
+
+
+class SearchQuery(models.Model):
+    """Una búsqueda en el buscador del sitio.
+
+    Estadística agregada y anónima: sin IP, sin usuario y sin cookies, así que
+    no depende del consentimiento de analítica (a diferencia de GA4).
+    """
+    TERM_MAX_LENGTH = 100
+
+    class Trigger(models.TextChoices):
+        SUBMIT = 'submit', 'Enter'
+        TYPING = 'typing', 'Escribiendo'
+
+    # Normalizado (minúsculas, espacios colapsados): es la clave de agregación.
+    term = models.CharField(max_length=TERM_MAX_LENGTH, db_index=True)
+    # Tal cual lo escribió el usuario (recortado), útil para ver erratas.
+    raw_term = models.CharField(max_length=TERM_MAX_LENGTH)
+    market_code = models.CharField(max_length=2)
+    results_count = models.PositiveIntegerField()
+    trigger = models.CharField(max_length=10, choices=Trigger.choices)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    objects = SearchQueryQuerySet.as_manager()
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'búsqueda'
+        verbose_name_plural = 'búsquedas'
+
+    @staticmethod
+    def normalize_term(raw):
+        """Minúsculas y espacios colapsados, recortado a TERM_MAX_LENGTH."""
+        return ' '.join((raw or '').split()).lower()[:SearchQuery.TERM_MAX_LENGTH]
+
+    def __str__(self):
+        return f"{self.term} ({self.market_code}, {self.results_count})"

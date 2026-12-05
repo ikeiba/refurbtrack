@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 # ¡AÑADIDO ClickEvent a las importaciones!
-from .models import Subscriber, Product, Spec, Offer, PriceHistory, Alert, ClickEvent, Category, Brand, Market, ProductMarketStats, SpecMarketStats, ProductScrapeState
+from .models import Subscriber, Product, Spec, Offer, PriceHistory, Alert, ClickEvent, Category, Brand, Market, ProductMarketStats, SpecMarketStats, ProductScrapeState, SearchQuery
 from django.utils.html import format_html
 from django.urls import reverse
 
@@ -295,3 +295,34 @@ class AlertAdmin(admin.ModelAdmin):
         if not targets: return "Cualquiera"
         return " | ".join(targets)
     show_targets.short_description = 'Filtros'
+
+
+# --- BÚSQUEDAS (estadística anónima de "buscado pero no encontrado") ---
+class HasResultsFilter(admin.SimpleListFilter):
+    title = 'resultados'
+    parameter_name = 'has_results'
+
+    def lookups(self, request, model_admin):
+        return (('no', 'Sin resultados'), ('yes', 'Con resultados'))
+
+    def queryset(self, request, queryset):
+        if self.value() == 'no':
+            return queryset.zero_results()
+        if self.value() == 'yes':
+            return queryset.filter(results_count__gt=0)
+        return queryset
+
+
+@admin.register(SearchQuery)
+class SearchQueryAdmin(admin.ModelAdmin):
+    # Lista agregada: `manage.py missed_searches`
+    list_display = ('term', 'raw_term', 'market_code', 'results_count', 'trigger', 'created_at')
+    list_filter = (HasResultsFilter, 'trigger', 'market_code', 'created_at')
+    search_fields = ('term', 'raw_term')
+    date_hierarchy = 'created_at'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

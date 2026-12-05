@@ -23,7 +23,6 @@ import { countries } from "@/lib/mock-data"
 import { useEffect, useState } from "react"
 import { useAuth } from "@/context/auth-context"
 import { useRouter, useParams, usePathname } from "next/navigation"
-import { track } from "@/lib/analytics"
 import { parseLocale, getLanguage, getMarket } from "@/lib/i18n"
 import { t } from "@/lib/translations"
 import { translatePathname } from "@/lib/format"
@@ -110,9 +109,9 @@ export function Header({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter" && onSearchSubmit) {
-      const trimmed = inputValue.trim()
-      if (trimmed) track('search', { search_term: trimmed })
-      onSearchSubmit(trimmed)
+      // El evento `search` (GA4 + registro propio) lo envía la home, que es
+      // donde se calculan los resultados: todas las búsquedas acaban en /?q=.
+      onSearchSubmit(inputValue.trim())
     }
   }
 

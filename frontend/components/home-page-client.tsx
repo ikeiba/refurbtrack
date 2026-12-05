@@ -1,7 +1,7 @@
 "use client"
 
 // 1. Añadimos Suspense a los imports
-import { useState, useEffect, Suspense } from "react"
+import { useState, useEffect, useCallback, Suspense } from "react"
 import { Header } from "@/components/header"
 import { HomeHero } from "@/components/home-hero"
 import { FamilyGrid } from "@/components/family-grid"
@@ -11,8 +11,10 @@ import { WhyRefurbished } from "@/components/why-refurbished"
 import { useRouter, useSearchParams, useParams } from "next/navigation"
 import { specPath, variantHash } from "@/lib/urls"
 import type { ProductSummary, OfferSummary } from "@/lib/types"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, getMarket } from "@/lib/i18n"
 import { getSpecSlug } from "@/lib/i18n"
+import { matchProducts } from "@/lib/search"
+import { useSearchLogger } from "@/hooks/use-search-logger"
 
 interface HomePageClientProps {
   initialProducts: ProductSummary[];
@@ -35,6 +37,7 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
   const params = useParams()
   const resolvedLocale = parseLocale(locale ?? (params?.locale as string | undefined))
   const resolvedLanguage = getLanguage(resolvedLocale)
+  const { logSubmit, scheduleTypingLog } = useSearchLogger(initialProducts, getMarket(resolvedLocale))
   
   const [selectedCountry, setSelectedCountry] = useState("ES")
   
@@ -43,12 +46,19 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
 
   // 4. ¡ELIMINADO el useEffect que escuchaba a searchParams!
 
-  const filteredProducts = initialProducts.filter((p) => 
-      p.name.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+  const filteredProducts = matchProducts(initialProducts, searchQuery)
+
+  // Query de la URL (?q=): llega tras pulsar Enter aquí o en cualquier otra
+  // página (todas redirigen a la home con ?q=), así que cuenta como búsqueda
+  // confirmada. El logger ignora el término si ya se registró.
+  const handleUrlQuery = useCallback((query: string) => {
+    setSearchQuery(query)
+    if (query) logSubmit(query)
+  }, [logSubmit])
 
   const handleInstantSearch = (query: string) => {
     setSearchQuery(query)
+    scheduleTypingLog(query)
     if (query.trim() === "") {
       router.replace(`/${resolvedLocale}`, { scroll: false })
     }
@@ -56,6 +66,7 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
 
   const handleSearchSubmit = (query: string) => {
     const trimmed = query.trim()
+    if (trimmed) logSubmit(trimmed)
     const targetUrl = trimmed 
       ? `/${resolvedLocale}?q=${encodeURIComponent(trimmed)}` 
       : `/${resolvedLocale}`
@@ -68,7 +79,7 @@ export default function HomePageClient({ initialProducts, initialHotOffers, loca
       
       {/* 5. INYECTAMOS EL COMPONENTE INVISIBLE PROTEGIDO POR SUSPENSE */}
       <Suspense fallback={null}>
-        <SearchQuerySync onUpdate={setSearchQuery} />
+        <SearchQuerySync onUpdate={handleUrlQuery} />
       </Suspense>
 
       <Header 

@@ -4,6 +4,10 @@ from decimal import Decimal
 
 from urllib.parse import parse_qs, urlparse
 
+from io import StringIO
+
+from django.core.cache import cache
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -11,11 +15,11 @@ from datetime import timedelta
 
 from .models import (
     Category, Brand, Product, Spec, Offer, PriceHistory,
-    Market, SpecMarketStats, ProductMarketStats, ClickEvent,
+    Market, SpecMarketStats, ProductMarketStats, ClickEvent, SearchQuery,
 )
 from . import insights
 from .bot_detection import expected_major_version, is_bot_user_agent, user_agent_reasons
-from .services import build_model_hub, get_featured_history, recompute_market_stats
+from .services import build_model_hub, get_featured_history, recompute_market_stats, record_search
 
 
 class InsightsPureFunctionsTests(TestCase):
@@ -757,3 +761,107 @@ class BackendI18nTests(TestCase):
         for lang in self.i18n.LANGUAGES:
             for base in ('emails/price_drop', 'emails/alert_confirmation', 'emails/password_reset', 'emails/contact_notification'):
                 get_template(self.i18n.email_template(base, lang))  # lanza si falta
+
+
+class RecordSearchServiceTests(TestCase):
+    def test_normalizes_term_and_keeps_trimmed_raw(self):
+        search = record_search("  Samsung   GALAXY s24 ", "ES", 0, "submit")
+        self.assertEqual(search.term, "samsung galaxy s24")
+        self.assertEqual(search.raw_term, "Samsung   GALAXY s24")
+        self.assertEqual(search.market_code, "ES")
+        self.assertEqual(search.results_count, 0)
+        self.assertEqual(search.trigger, SearchQuery.Trigger.SUBMIT)
+        self.assertIsNotNone(search.created_at)
+
+    def test_truncates_long_terms(self):
+        search = record_search("a" * 300, "UK", 3, "typing")
+        self.assertEqual(len(search.term), SearchQuery.TERM_MAX_LENGTH)
+        self.assertEqual(len(search.raw_term), SearchQuery.TERM_MAX_LENGTH)
+
+    def test_top_zero_result_terms_aggregates_by_normalized_term(self):
+        record_search("Pixel 8", "ES", 0, "submit")
+        record_search("pixel  8", "ES", 0, "typing")
+        record_search("iPad", "ES", 0, "submit")
+        record_search("iphone 15", "ES", 12, "submit")
+        record_search("Pixel 8", "UK", 0, "submit")
+
+        rows = list(SearchQuery.objects.zero_results().filter(market_code="ES").top_terms())
+        self.assertEqual([(r["term"], r["searches"]) for r in rows], [("pixel 8", 2), ("ipad", 1)])
+
+    def test_since_excludes_older_searches(self):
+        old = record_search("xiaomi", "ES", 0, "submit")
+        SearchQuery.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=40))
+        record_search("macbook", "ES", 0, "submit")
+
+        recent = SearchQuery.objects.since(timezone.now() - timedelta(days=30))
+        self.assertEqual(list(recent.values_list("term", flat=True)), ["macbook"])
+
+
+    def test_missed_searches_command_lists_zero_result_terms(self):
+        record_search("Pixel 8", "ES", 0, "submit")
+        record_search("pixel 8", "ES", 0, "submit")
+        record_search("iphone 15", "ES", 4, "submit")
+
+        out = StringIO()
+        call_command("missed_searches", "--market", "es", stdout=out)
+        self.assertIn("2  ES  pixel 8", out.getvalue())
+        self.assertNotIn("iphone 15", out.getvalue())
+
+
+class SearchLogEndpointTests(TestCase):
+    BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+    def setUp(self):
+        Market.seed()
+        cache.clear()  # el throttle guarda sus contadores en la caché
+        self.url = reverse("search-log")
+
+    def _post(self, payload=None, ip="203.0.113.7", **extra):
+        data = {"term": "Galaxy S24", "market": "ES", "results_count": 0, "trigger": "submit"}
+        data.update(payload or {})
+        extra.setdefault("HTTP_USER_AGENT", self.BROWSER_UA)
+        return self.client.post(self.url, data, content_type="application/json",
+                                HTTP_X_REAL_IP=ip, **extra)
+
+    def test_records_search_and_returns_204(self):
+        response = self._post({"term": " iPhone Pro Max ", "market": "uk", "results_count": 2, "trigger": "typing"})
+
+        self.assertEqual(response.status_code, 204)
+        search = SearchQuery.objects.get()
+        self.assertEqual(search.term, "iphone pro max")
+        self.assertEqual(search.market_code, "UK")
+        self.assertEqual(search.results_count, 2)
+        self.assertEqual(search.trigger, "typing")
+
+    def test_does_not_set_cookies(self):
+        response = self._post()
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(len(response.cookies), 0)
+
+    def test_drops_bots_without_recording(self):
+        for ua in ("Googlebot/2.1 (+http://www.google.com/bot.html)", "python-requests/2.31", ""):
+            response = self._post(HTTP_USER_AGENT=ua)
+            self.assertEqual(response.status_code, 204)
+        self.assertFalse(SearchQuery.objects.exists())
+
+    def test_rejects_invalid_payloads(self):
+        invalid = [
+            {"term": " a "},              # demasiado corto tras normalizar
+            {"market": "FR"},             # mercado inexistente
+            {"results_count": -1},
+            {"trigger": "hover"},
+            {"term": "x" * 501},
+        ]
+        for payload in invalid:
+            with self.subTest(payload=payload):
+                self.assertEqual(self._post(payload).status_code, 400)
+        self.assertFalse(SearchQuery.objects.exists())
+
+    def test_rate_limited_per_visitor_ip(self):
+        for _ in range(30):
+            self.assertEqual(self._post().status_code, 204)
+        self.assertEqual(self._post().status_code, 429)
+        # Otro visitante no se ve afectado
+        self.assertEqual(self._post(ip="198.51.100.9").status_code, 204)
+        self.assertEqual(SearchQuery.objects.count(), 31)

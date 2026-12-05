@@ -25,10 +25,12 @@ from .serializers import (
     PriceHistorySerializer,
     HistoricalLowOfferSerializer, 
     UserRegistrationSerializer,
-    ContactMessageSerializer
+    ContactMessageSerializer,
+    SearchLogSerializer,
 )
 from . import i18n
-from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url, record_click
+from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url, record_click, record_search
+from .throttles import SearchLogThrottle
 from .bot_detection import is_bot_user_agent
 
 from django.contrib.auth.tokens import default_token_generator
@@ -771,3 +773,32 @@ class ContactMessageView(APIView):
             )
 
         return Response({"message": "Mensaje enviado correctamente"}, status=status.HTTP_200_OK)
+
+
+class SearchLogView(APIView):
+    """Registra una búsqueda del buscador (POST /api/search-log/).
+
+    Anónimo: sin autenticación ni cookies, y no se guarda nada que identifique
+    al visitante. Los bots inequívocos se descartan sin registrar. Siempre
+    responde 204 salvo datos inválidos (400) o exceso de peticiones (429).
+    """
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [SearchLogThrottle]
+
+    def post(self, request):
+        if is_bot_user_agent(request.META.get('HTTP_USER_AGENT', '')):
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        serializer = SearchLogSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        data = serializer.validated_data
+        record_search(
+            raw_term=data['term'],
+            market_code=data['market'],
+            results_count=data['results_count'],
+            trigger=data['trigger'],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -12,7 +12,7 @@ from django.core.signing import TimestampSigner
 from . import i18n
 from .models import (
     Alert, Offer, Product, PriceHistory, Spec, Market,
-    ProductMarketStats, SpecMarketStats, ClickEvent,
+    ProductMarketStats, SpecMarketStats, ClickEvent, SearchQuery,
 )
 from . import insights
 from .bot_detection import client_ip, suspicion_reasons
@@ -148,6 +148,21 @@ def record_click(request, offer, source):
         country=(meta.get('HTTP_CF_IPCOUNTRY', '') or '')[:2].upper(),
         is_suspect=bool(reasons),
         suspect_reasons=','.join(reasons)[:200],
+    )
+
+
+def record_search(raw_term, market_code, results_count, trigger):
+    """Guarda una búsqueda del buscador para las estadísticas de "no encontrado".
+
+    Anónima a propósito: no recibe la request, así que no puede guardar IP,
+    usuario ni cookies. El término se normaliza para poder agregarlo.
+    """
+    return SearchQuery.objects.create(
+        term=SearchQuery.normalize_term(raw_term),
+        raw_term=(raw_term or '').strip()[:SearchQuery.TERM_MAX_LENGTH].strip(),
+        market_code=market_code,
+        results_count=results_count,
+        trigger=trigger,
     )
 
 

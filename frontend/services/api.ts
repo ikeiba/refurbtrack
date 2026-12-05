@@ -1,5 +1,5 @@
 // frontend_light/services/api.ts
-import { ProductSummary, AlertData, OfferSummary, ContactData, ModelHub, FeaturedHistory } from "@/lib/types";
+import { ProductSummary, AlertData, OfferSummary, ContactData, ModelHub, FeaturedHistory, SearchLogPayload } from "@/lib/types";
 import { authService } from "./auth" // <--- 1. Importamos el servicio de auth
 import { getMarket, getLanguage } from "@/lib/i18n";
 import type { MarketCode } from "@/lib/i18n";
@@ -379,3 +379,22 @@ export const sendContactMessage = async (data: ContactData) => {
 
   return res.json();
 };
+
+/**
+ * Registro anónimo de una búsqueda (estadística de "buscado pero no encontrado").
+ * Fire-and-forget: no se espera la respuesta, nunca lanza y no envía cookies.
+ * `keepalive` permite que la petición termine aunque el usuario navegue.
+ */
+export function logSearch(payload: SearchLogPayload): void {
+  try {
+    fetch(`${API_URL}/search-log/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // Nunca debe romper la búsqueda.
+  }
+}

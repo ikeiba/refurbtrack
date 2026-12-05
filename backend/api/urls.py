@@ -9,7 +9,7 @@ from .views import (DeleteAccountView, HistoricalLowOffersView, PasswordResetReq
                     AlertUnsubscribeView, PasswordResetConfirmView, health_check, redirect_to_store, 
                     ProductResolveBySlugView, ModelHubView, FeaturedHistoryView,
                     sitemap_data, top_specs_for_build, GoogleLoginView,
-    ContactMessageView)
+    ContactMessageView, SearchLogView)
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
@@ -83,4 +83,7 @@ urlpatterns = [
 
     # Formulario de contacto
     path('contact/', ContactMessageView.as_view(), name='contact'),
+
+    # Registro anónimo de búsquedas del buscador ("buscado pero no encontrado")
+    path('search-log/', SearchLogView.as_view(), name='search-log'),
 ]

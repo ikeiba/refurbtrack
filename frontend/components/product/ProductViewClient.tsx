@@ -182,13 +182,13 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
   const handleConditionChange = (cond: string) => {
     setSelectedCondition(cond)
     writeVariantState(cond, selectedBattery)
-    track('filter_used', { filter: 'condition', value: cond })
+    track('filter_used', { filter: 'condition', filter_value: cond })
   }
 
   const handleBatteryChange = (isNew: boolean) => {
     setSelectedBattery(isNew)
     writeVariantState(selectedCondition, isNew)
-    track('filter_used', { filter: 'battery', value: isNew ? 'new' : 'standard' })
+    track('filter_used', { filter: 'battery', filter_value: isNew ? 'new' : 'standard' })
   }
 
   // ─── OFERTA ACTIVA ────────────────────────────────────────────────────────
@@ -271,7 +271,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
         { scroll: false }
       )
     }
-    track('filter_used', { filter: 'out_of_stock_alternative', value: alternativeLabel })
+    track('filter_used', { filter: 'out_of_stock_alternative', filter_value: alternativeLabel })
   }
 
   // El gráfico es interactivo (tooltip, leyenda), así que no puede ser un <a>:
@@ -837,7 +837,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 variant={timeRange === '7' ? 'default' : 'ghost'}
                 size="sm"
                 className="h-10 text-sm px-4 rounded-md transition-all"
-                onClick={() => { setTimeRange('7'); track('filter_used', { filter: 'time_range', value: '7' }) }}
+                onClick={() => { setTimeRange('7'); track('filter_used', { filter: 'time_range', filter_value: '7' }) }}
               >
                 7d
               </Button>
@@ -845,7 +845,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 variant={timeRange === '30' ? 'default' : 'ghost'}
                 size="sm"
                 className="h-10 text-sm px-4 rounded-md transition-all"
-                onClick={() => { setTimeRange('30'); track('filter_used', { filter: 'time_range', value: '30' }) }}
+                onClick={() => { setTimeRange('30'); track('filter_used', { filter: 'time_range', filter_value: '30' }) }}
               >
                 30d
               </Button>
@@ -853,7 +853,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                 variant={timeRange === '90' ? 'default' : 'ghost'}
                 size="sm"
                 className="h-10 text-sm px-4 rounded-md transition-all"
-                onClick={() => { setTimeRange('90'); track('filter_used', { filter: 'time_range', value: '90' }) }}
+                onClick={() => { setTimeRange('90'); track('filter_used', { filter: 'time_range', filter_value: '90' }) }}
               >
                 90d
               </Button>

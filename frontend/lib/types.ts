@@ -223,3 +223,12 @@ export interface FeaturedHistory {
   history: HistoryPoint[]
   stats: FeaturedStats | null
 }
+export type SearchTrigger = "submit" | "typing"
+
+/** POST /api/search-log/ (registro anónimo de búsquedas). */
+export interface SearchLogPayload {
+  term: string
+  market: string
+  results_count: number
+  trigger: SearchTrigger
+}

@@ -83,7 +83,9 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '10000/minute', # Límite altísimo para que Next.js respire
-        'user': '10000/minute'
+        'user': '10000/minute',
+        # Registro de búsquedas (por IP real del visitante, ver SearchLogThrottle)
+        'search_log': '30/minute',
     }
     # Mantén otras configuraciones si ya tenías (como paginación, etc.)
 }
