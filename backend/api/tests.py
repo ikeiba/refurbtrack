@@ -734,14 +734,24 @@ class BackMarketSpiderParseTests(TestCase):
         self.new = Offer.objects.create(spec=self.spec, condition="Good", battery_new=True, country="ES", market=self.es)
         self.spider = BackMarketSpider(market='ES')
 
-    def _parse(self, html, grade=11):
+    def _parse(self, html, grade=11, **extra_meta):
         from scrapy.http import HtmlResponse, Request
         url = f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l={grade}"
         request = Request(url, meta={
             'spec_uuid': UUID_OWN, 'grade': grade, 'spec_str': 'iPhone 15 128 Black',
             'offer_ids': {False: self.std.id, True: self.new.id},
+            **extra_meta,
         })
         self.spider.parse(HtmlResponse(url=url, body=html, encoding='utf-8', request=request))
+
+    def test_records_download_latency_and_reports_it_on_close(self):
+        self._parse(_page(_grades(12, selected_price="468.00")), download_latency=14.5)
+        self._parse(_page(_grades(12, selected_price="468.00")), download_latency=16.5)
+        self._parse(_page(_grades(12, selected_price="468.00")))  # sin dato: no cuenta
+        self.assertEqual(self.spider.latencias, [14.5, 16.5])
+        with self.assertLogs(self.spider.logger.logger, level='WARNING') as logs:
+            self.spider.closed('finished')
+        self.assertTrue(any("media 15.50s · máx 16.50s (2 respuestas)" in line for line in logs.output))
 
     def test_offers_by_condition_groups_one_request_per_grade(self):
         Offer.objects.create(spec=self.spec, condition="Premium", battery_new=False, country="ES", market=self.es)

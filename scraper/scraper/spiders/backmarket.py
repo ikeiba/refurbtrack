@@ -21,6 +21,7 @@ class BackMarketSpider(scrapy.Spider):
         self.exitosos = 0      # Páginas leídas y validadas (con o sin stock)
         self.precios = 0       # Precios guardados
         self.sin_oferta = 0    # Ofertas sin precio válido (sin stock en ese estado/batería)
+        self.latencias = []    # download_latency (s) de cada respuesta: cuánto tarda Back Market
         self.start_time = None
 
         # --- PARÁMETRO DE MERCADO (-a market=UK) ---
@@ -171,6 +172,8 @@ class BackMarketSpider(scrapy.Spider):
     def parse(self, response):
         self.contador += 1
         meta = response.meta
+        if meta.get('download_latency') is not None:
+            self.latencias.append(meta['download_latency'])
         spec_str = meta.get('spec_str', '?')
         grade = meta['grade']
 
@@ -294,4 +297,12 @@ class BackMarketSpider(scrapy.Spider):
             self.logger.warning(f"📈 Tasa de éxito: {success_rate:.2f}%")
             avg_time_per_request = total_time / self.contador if self.start_time else 0
             self.logger.warning(f"⚡ Tiempo promedio por request: {avg_time_per_request:.2f}s")
+        if self.latencias:
+            # Si la media se acerca al tiempo por request, lo que manda es la
+            # respuesta de Back Market, no nuestro DOWNLOAD_DELAY.
+            media = sum(self.latencias) / len(self.latencias)
+            self.logger.warning(
+                f"🌐 Latencia de descarga: media {media:.2f}s · máx {max(self.latencias):.2f}s "
+                f"({len(self.latencias)} respuestas)"
+            )
         self.logger.warning("=" * 60)
