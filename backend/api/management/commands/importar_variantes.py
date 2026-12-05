@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.management.base import BaseCommand, CommandError
 from api.models import Product, Spec, Offer, Category, Brand, Market, ProductMarketStats
 from django.utils.text import slugify
@@ -59,6 +61,26 @@ class Command(BaseCommand):
     # MSRP para FR (EUR). Por ahora se reutiliza el de ES: Apple vende en Francia
     # a precios muy parecidos (±10 €). Pendiente de verificar modelo a modelo.
     OFFICIAL_MSRP_FR = OFFICIAL_MSRP
+
+    # MSRP para DE (EUR): precio de lanzamiento del modelo base en Apple
+    # Newsroom DE (fuentes en docs/plan-expansion-mercados.md). El 12 y el 12 Pro
+    # salieron con el IVA temporal del 16 % de 2020.
+    OFFICIAL_MSRP_DE = {
+        "iPhone 11": 799.00,
+        "iPhone 11 Pro": 1149.00,
+        "iPhone 12": 876.30,
+        "iPhone 12 Pro": 1120.00,
+        "iPhone 13": 899.00,
+        "iPhone 13 Pro": 1149.00,
+        "iPhone 14": 999.00,
+        "iPhone 14 Pro": 1299.00,
+        "iPhone 15": 949.00,
+        "iPhone 15 Pro": 1199.00,
+        "iPhone 16": 949.00,
+        "iPhone 16 Pro": 1199.00,
+        "iPhone 17": 949.00,
+        "iPhone 17 Pro": 1299.00,
+    }
 
     COLOR_TO_ES = {
     "Black": "Negro",
@@ -131,11 +153,50 @@ class Command(BaseCommand):
     "Deep Blue": "Bleu Intense",
     }
 
+    # Nombres oficiales de Apple en Alemania (fichas técnicas de support.apple.com/de-de;
+    # ver también COLOR_DE_MAP en el frontend). Red: Apple escribe "(PRODUCT)RED".
+    # Pink: "Pink" en el 15 y el 16 (el 13 lo llama "Rosé").
+    COLOR_TO_DE = {
+    "Black": "Schwarz",
+    "White": "Weiß",
+    "Red": "Rot",
+    "Blue": "Blau",
+    "Green": "Grün",
+    "Yellow": "Gelb",
+    "Purple": "Violett",
+    "Pink": "Pink",
+    "Gold": "Gold",
+    "Silver": "Silber",
+    "Space Gray": "Space Grau",
+    "Midnight": "Mitternacht",
+    "Midnight Green": "Nachtgrün",
+    "Pacific Blue": "Pazifikblau",
+    "Graphite": "Graphit",
+    "Alpine Green": "Alpingrün",
+    "Sierra Blue": "Sierrablau",
+    "Starlight": "Polarstern",
+    "Deep Purple": "Dunkellila",
+    "Space Black": "Space Schwarz",
+    "Black Titanium": "Titan Schwarz",
+    "Blue Titanium": "Titan Blau",
+    "Natural Titanium": "Titan Natur",
+    "White Titanium": "Titan Weiß",
+    "Desert Titanium": "Titan Wüstensand",
+    "Teal": "Blaugrün",
+    "Ultramarine": "Ultramarin",
+    "Mist Blue": "Nebelblau",
+    "Sage": "Salbei",
+    "Lavender": "Lavendel",
+    "Cosmic Orange": "Cosmic Orange",
+    "Deep Blue": "Tiefblau",
+    }
+
     # Nombre del color por idioma para los slugs (los colores en BD ya están en
     # inglés, ver api.i18n.COLOR_LANGUAGE). Un idioma nuevo añade aquí su mapa.
     COLOR_NAMES = {
         'es': COLOR_TO_ES,
         'fr': COLOR_TO_FR,
+        'de': COLOR_TO_DE,
     }
 
     def add_arguments(self, parser):
@@ -463,8 +524,11 @@ class Command(BaseCommand):
         self.stdout.write(f"Producto procesado: {name}")
 
     def sync_market_msrp(self, product, name):
-        """Upsert del market_price por mercado en ProductMarketStats (ES, UK y FR)."""
-        msrp_by_code = {'ES': self.OFFICIAL_MSRP, 'UK': self.OFFICIAL_MSRP_UK, 'FR': self.OFFICIAL_MSRP_FR}
+        """Upsert del market_price por mercado en ProductMarketStats (ES, UK, FR y DE)."""
+        msrp_by_code = {
+            'ES': self.OFFICIAL_MSRP, 'UK': self.OFFICIAL_MSRP_UK,
+            'FR': self.OFFICIAL_MSRP_FR, 'DE': self.OFFICIAL_MSRP_DE,
+        }
         for code, msrp_dict in msrp_by_code.items():
             market = Market.objects.filter(code=code).first()
             if market is None:
@@ -472,6 +536,9 @@ class Command(BaseCommand):
             price = msrp_dict.get(name)
             if price is None:
                 continue
+            # Decimal exacto: con float, 876.30 nunca sería igual al valor
+            # guardado y se reescribiría en cada importación.
+            price = Decimal(str(price))
             stats, _ = ProductMarketStats.objects.get_or_create(
                 product=product,
                 market=market,

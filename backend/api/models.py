@@ -36,6 +36,9 @@ MARKET_SEED = [
     # FR sin afiliación aprobada en Awin (programa 25197): como mucho 1 scrapeo/día.
     dict(code='FR', country_code='fr', currency='EUR', domain='backmarket.fr', language='fr', locale='fr-fr',
          min_scrape_interval_hours=24),
+    # DE sin afiliación aprobada en Awin: como mucho 1 scrapeo/día.
+    dict(code='DE', country_code='de', currency='EUR', domain='backmarket.de', language='de', locale='de-de',
+         min_scrape_interval_hours=24),
 ]
 
 # --- MERCADO COMERCIAL (País + Moneda + Dominio + Idioma) ---
@@ -57,7 +60,7 @@ class Market(models.Model):
 
     @classmethod
     def seed(cls):
-        """Crea los mercados canónicos (ES/UK/FR) si no existen. Devuelve {code: Market}."""
+        """Crea los mercados canónicos (ES/UK/FR/DE) si no existen. Devuelve {code: Market}."""
         markets = {}
         for data in MARKET_SEED:
             market, _ = cls.objects.get_or_create(code=data['code'], defaults=data)
@@ -167,6 +170,8 @@ class Spec(models.Model):
     slug_en = models.SlugField(db_index=True, null=True, blank=True)
     # Variante FR del slug (Ej: reconditionne-256gb-or).
     slug_fr = models.SlugField(db_index=True, null=True, blank=True)
+    # Variante DE del slug (Ej: generalueberholt-256gb-gold).
+    slug_de = models.SlugField(db_index=True, null=True, blank=True)
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='specs')
     

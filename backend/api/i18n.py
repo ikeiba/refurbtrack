@@ -5,7 +5,8 @@ Configuración central de idiomas del backend.
 Todo lo que depende del idioma (slugs de Spec, plantillas y asuntos de email)
 se resuelve aquí. Para añadir un idioma (ej. 'fr'):
   1. Columna `slug_fr` en `Spec` (+ migración) y entrada en SPEC_SLUG_FIELDS.
-  2. Prefijo en SPEC_SLUG_PREFIX y nombres de color en `importar_variantes`.
+  2. Prefijo en SPEC_SLUG_PREFIX y nombres de color en `importar_variantes`
+     (y SLUG_TRANSLITERATION si `slugify` perdería letras, como en alemán).
   3. Asuntos en EMAIL_SUBJECTS y plantillas `emails/<nombre>_fr.html`.
   4. Su Market en MARKET_SEED (models.py).
 Debe ir en paralelo con `frontend/lib/i18n.ts` (LOCALE_CONFIG, SPEC_SLUG_FIELD).
@@ -21,6 +22,7 @@ SPEC_SLUG_FIELDS = {
     'es': 'slug',
     'en': 'slug_en',
     'fr': 'slug_fr',
+    'de': 'slug_de',
 }
 
 # Prefijo del slug de Spec: "{prefijo}-{storage}gb-{color}".
@@ -29,6 +31,14 @@ SPEC_SLUG_PREFIX = {
     'es': 'reacondicionado',
     'en': 'refurbished',
     'fr': 'reconditionne',  # slugify quita el acento de "reconditionné"
+    'de': 'generalueberholt',  # "generalüberholt" transliterado (ver SLUG_TRANSLITERATION)
+}
+
+# Letras que `slugify` perdería o empobrecería (quita la diéresis y borra la ß:
+# "Weiß" → "wei"). Se sustituyen antes de `slugify` con la grafía alemana
+# habitual sin diacríticos: "Weiß" → "weiss", "Grün" → "gruen".
+SLUG_TRANSLITERATION = {
+    'de': {'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss', 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue'},
 }
 
 # Idioma en el que se guardan los colores en BD ("Space Gray", "Blue"...).
@@ -39,16 +49,19 @@ EMAIL_SUBJECTS = {
         'es': '📉 ¡Bajada de precio! {product} a {price}{symbol}',
         'en': '📉 Price drop! {product} at {price}{symbol}',
         'fr': '📉 Baisse de prix ! {product} à {price} {symbol}',
+        'de': '📉 Preis gesunken! {product} für {price} {symbol}',
     },
     'alert_confirmation': {
         'es': '🔔 Alerta activada: {product}',
         'en': '🔔 Alert activated: {product}',
         'fr': '🔔 Alerte activée : {product}',
+        'de': '🔔 Preisalarm aktiviert: {product}',
     },
     'password_reset': {
         'es': '🔐 Recuperar contraseña - RefurbTrack',
         'en': '🔐 Reset password - RefurbTrack',
         'fr': '🔐 Réinitialiser le mot de passe - RefurbTrack',
+        'de': '🔐 Passwort zurücksetzen - RefurbTrack',
     },
 }
 
@@ -81,7 +94,10 @@ def build_spec_slug(language, storage, color, color_names, uuid=''):
     else:
         color_name = color_names.get(language, {}).get(color, color.lower())
     prefix = SPEC_SLUG_PREFIX[language]
-    return slugify(f"{prefix}-{storage}gb-{color_name}") or f"{prefix}-{slugify(str(storage))}-unknown-{uuid}"
+    raw = f"{prefix}-{storage}gb-{color_name}"
+    for letter, replacement in SLUG_TRANSLITERATION.get(language, {}).items():
+        raw = raw.replace(letter, replacement)
+    return slugify(raw) or f"{prefix}-{slugify(str(storage))}-unknown-{uuid}"
 
 
 def email_template(base_name, language):

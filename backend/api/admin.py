@@ -68,7 +68,7 @@ class SpecMarketStatsAdmin(admin.ModelAdmin):
     list_select_related = ('spec', 'spec__product', 'market')
     list_display = ('spec', 'market', 'min_price_cached', 'lowest_ever_price', 'last_updated')
     list_filter = ('market',)
-    search_fields = ('spec__product__name', 'spec__slug', 'spec__slug_en', 'spec__slug_fr')
+    search_fields = ('spec__product__name', 'spec__slug', 'spec__slug_en', 'spec__slug_fr', 'spec__slug_de')
 
 # --- NIVEL 1: PRODUCTO (Actualizado para SEO) ---
 @admin.register(Product)
@@ -111,9 +111,10 @@ class SpecAdmin(admin.ModelAdmin):
         'spec_slug_display', # <--- AÑADIDO
         'slug_en',           # <--- AÑADIDO (slug EN)
         'slug_fr',
+        'slug_de',
         'min_price_cached',
     )
-    search_fields = ('product__name', 'slug', 'slug_en', 'slug_fr', 'back_market_uuid')
+    search_fields = ('product__name', 'slug', 'slug_en', 'slug_fr', 'slug_de', 'back_market_uuid')
     list_filter = ('product__brand', 'storage', 'color')
     
     def get_product_name(self, obj):
