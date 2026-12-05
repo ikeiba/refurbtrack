@@ -14,6 +14,7 @@ import { t } from "@/lib/translations"
 import { type AlertItem } from "@/lib/types"
 import { API_URL } from "@/services/api"
 import { parseLocale, getLanguage, getCurrency } from "@/lib/i18n"
+import { outboundRel } from "@/lib/affiliate"
 import { formatCurrency } from "@/lib/format"
 
 import { 
@@ -226,7 +227,7 @@ export default function DashboardPage() {
                                 // vaya directo al contenedor de Django y registre la telemetría
                                 href={`${API_URL.replace('/api', '')}${alert.target_affiliate_url}`} 
                                 target="_blank" 
-                                rel="sponsored nofollow noopener"
+                                rel={outboundRel(locale)}
                                 className="w-full sm:w-auto"
                             >
                                 <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 gap-2 text-xs h-10 md:h-9">

@@ -9,6 +9,7 @@ import { t } from "@/lib/translations"
 import { format, roundToNearestMinutes } from "date-fns"
 import { dateFnsLocale } from "@/lib/date-locale"
 import { parseLocale, getLanguage, getCurrency, getSpecSlug, offerSpecSlugs, matchesSpecSlug } from "@/lib/i18n"
+import { outboundRel } from "@/lib/affiliate"
 import { formatCurrency } from "@/lib/format"
 import { getProductSeoParagraphs } from "@/lib/seo-content"
 
@@ -493,7 +494,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
           {/* GALERÍA */}
           <div className="h-fit w-full max-w-[550px] mx-auto lg:ml-auto">
             {activeOffer?.url ? (
-              <a href={activeOffer.url} target="_blank" rel="sponsored nofollow noopener"
+              <a href={activeOffer.url} target="_blank" rel={outboundRel(locale)}
                  onClick={() => trackOutbound('image')}
                  className="block transition-opacity hover:opacity-95">
                 <ProductGallery images={[finalImage]} />
@@ -513,7 +514,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                     <a
                       href={activeOffer.url}
                       target="_blank"
-                      rel="sponsored nofollow noopener"
+                      rel={outboundRel(locale)}
                       onClick={() => trackOutbound('title')}
                       className="group hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors"
                     >
@@ -664,7 +665,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                     <a
                       href={activeOffer.url}
                       target="_blank"
-                      rel="sponsored nofollow noopener"
+                      rel={outboundRel(locale)}
                       onClick={() => trackOutbound('button')}
                       className="w-full h-11 inline-flex items-center justify-center rounded-md text-base font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-all"
                     >
@@ -688,7 +689,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                           <a
                             href={alternative.offer.url}
                             target="_blank"
-                            rel="sponsored nofollow noopener"
+                            rel={outboundRel(locale)}
                             onClick={() => trackOutbound('out_of_stock_alt', alternative.offer.url)}
                             className="flex-1 h-11 inline-flex items-center justify-center rounded-md text-base font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-all"
                           >
@@ -715,7 +716,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                   <a
                     href={stickyOffer.url}
                     target="_blank"
-                    rel="sponsored nofollow noopener"
+                    rel={outboundRel(locale)}
                     onClick={() => trackOutbound(hasActivePrice ? 'sticky_mobile' : 'sticky_mobile_alt', stickyOffer.url)}
                     className="md:hidden flex-1 h-12 inline-flex items-center justify-center gap-2 rounded-md text-base font-semibold shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors"
                   >
@@ -778,7 +779,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                   <a
                     href={activeOffer.url}
                     target="_blank"
-                    rel="sponsored nofollow noopener"
+                    rel={outboundRel(locale)}
                     onClick={() => trackOutbound('last_record_card')}
                     className="group block"
                   >
@@ -893,7 +894,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               <a
                 href={activeOffer.url}
                 target="_blank"
-                rel="sponsored nofollow noopener"
+                rel={outboundRel(locale)}
                 onClick={() => trackOutbound('chart_cta')}
                 className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-md text-sm font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors"
               >

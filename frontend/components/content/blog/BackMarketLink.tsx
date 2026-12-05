@@ -5,7 +5,7 @@
 // con el slug del artículo como clickref y registran el clic en analítica.
 import { ExternalLink, ShoppingBag } from "lucide-react"
 import { track } from "@/lib/analytics"
-import { backMarketAffiliateUrl, backMarketSearchPath, hasAffiliateProgram } from "@/lib/affiliate"
+import { backMarketAffiliateUrl, backMarketSearchPath, outboundRel } from "@/lib/affiliate"
 import { localized } from "@/lib/i18n"
 
 interface BaseProps {
@@ -21,8 +21,7 @@ interface BaseProps {
 function affiliateLinkProps({ locale, post, path, search }: BaseProps) {
   const href = backMarketAffiliateUrl(locale, search ? backMarketSearchPath(search) : path ?? "", `blog-${post}`)
   const onClick = () => track("outbound_click", { store: "Back Market", source: "blog", post, url: href })
-  // Sin programa de afiliación en el mercado el enlace no es patrocinado.
-  const rel = hasAffiliateProgram(locale) ? "sponsored nofollow noopener" : "nofollow noopener"
+  const rel = outboundRel(locale)
   return { href, onClick, rel }
 }
 

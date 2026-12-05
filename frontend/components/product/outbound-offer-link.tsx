@@ -9,14 +9,16 @@ interface OutboundOfferLinkProps {
   href: string
   model: string
   label: string
+  /** `rel` según el mercado (ver `outboundRel`). */
+  rel: string
 }
 
-export function OutboundOfferLink({ href, model, label }: OutboundOfferLinkProps) {
+export function OutboundOfferLink({ href, model, label, rel }: OutboundOfferLinkProps) {
   return (
     <a
       href={href}
       target="_blank"
-      rel="sponsored nofollow noopener"
+      rel={rel}
       onClick={() => track("outbound_click", { store: "Back Market", model, url: href })}
       className="inline-flex items-center gap-1 text-emerald-600 hover:underline font-medium whitespace-nowrap"
     >

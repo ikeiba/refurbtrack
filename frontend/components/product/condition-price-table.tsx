@@ -15,6 +15,7 @@ import {
   type ConditionPriceRow,
 } from "@/lib/seo-content"
 import { OutboundOfferLink } from "@/components/product/outbound-offer-link"
+import { outboundRel } from "@/lib/affiliate"
 
 interface TableOffer {
   condition: string
@@ -139,7 +140,7 @@ export function ConditionPriceTable({ offers, productLabel, locale }: ConditionP
                   </td>
                   <td className="px-4 py-3 text-right">
                     {row.current !== null && url ? (
-                      <OutboundOfferLink href={url} model={productLabel} label={t("see_offer", language)} />
+                      <OutboundOfferLink href={url} model={productLabel} label={t("see_offer", language)} rel={outboundRel(locale)} />
                     ) : null}
                   </td>
                 </tr>

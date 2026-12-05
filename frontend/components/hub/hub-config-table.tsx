@@ -10,6 +10,7 @@ import { formatCurrency } from "@/lib/format"
 import { specPath, variantHash } from "@/lib/urls"
 import type { ModelHub, HubSpec } from "@/lib/types"
 import { parseLocale, getCurrency, getLanguage, getSpecSlug } from "@/lib/i18n"
+import { outboundRel } from "@/lib/affiliate"
 
 interface HubConfigTableProps {
   hub: ModelHub
@@ -116,7 +117,7 @@ export function HubConfigTable({ hub, locale }: HubConfigTableProps) {
                           <a
                             href={spec.best_offer_url}
                             target="_blank"
-                            rel="sponsored nofollow noopener"
+                            rel={outboundRel(resolvedLocale)}
                             className="inline-flex items-center justify-center gap-1.5 h-10 md:h-8 px-3 rounded-md text-sm font-medium bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
                           >
                             {t("see_offer", language)}

@@ -11,6 +11,7 @@ import type { OfferSummary, HistoricalLowsCarouselProps } from "@/lib/types"
 import { t } from "@/lib/translations"
 import { useParams } from "next/navigation"
 import { parseLocale, getCurrency, getLanguage } from "@/lib/i18n"
+import { outboundRel } from "@/lib/affiliate"
 import { formatCurrency } from "@/lib/format"
 import type { Currency, Language } from "@/lib/i18n"
 
@@ -87,6 +88,7 @@ export function HistoricalLowsCarousel({ offers, getOfferHref, onOfferClick }: H
                 onClick={onOfferClick ? () => onOfferClick(offer) : undefined}
                 language={language}
                 currency={currency}
+                rel={outboundRel(locale)}
             />
           ))}
         </div>
@@ -123,9 +125,11 @@ interface CompactOfferCardProps {
   onClick?: () => void
   language?: Language
   currency?: Currency
+  /** `rel` del enlace a Back Market según el mercado. */
+  rel: string
 }
 
-function CompactOfferCardOption1({ offer, href, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
+function CompactOfferCardOption1({ offer, href, onClick, language = "es", currency = "EUR", rel }: CompactOfferCardProps) {
   const current = Number(offer.current_price)
   const previous = Number(offer.old_price) 
   const savings = Math.round(((previous - current) / previous) * 100)
@@ -214,7 +218,7 @@ function CompactOfferCardOption1({ offer, href, onClick, language = "es", curren
                   <a 
                     href={offer.url}
                     target="_blank"
-                    rel="sponsored nofollow noopener"
+                    rel={rel}
                     className="relative z-20 h-9 px-4 inline-flex items-center justify-center rounded-md text-sm font-medium bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm shrink-0 group transition-colors"
                   >
                     {t("view_on_backmarket", language)} <ExternalLink className="ml-2 w-3 h-3 opacity-70 group-hover:opacity-100 transition-opacity" />
@@ -237,7 +241,7 @@ function CompactOfferCardOption1({ offer, href, onClick, language = "es", curren
 // OPCIÓN 2: Precios arriba derecha y Botón ancho abajo
 // =====================================================================
 
-function CompactOfferCardOption2({ offer, href, onClick, language = "es", currency = "EUR" }: CompactOfferCardProps) {
+function CompactOfferCardOption2({ offer, href, onClick, language = "es", currency = "EUR", rel }: CompactOfferCardProps) {
     const current = Number(offer.current_price)
     const previous = Number(offer.old_price)
     const savings = Math.round(((previous - current) / previous) * 100)
@@ -323,7 +327,7 @@ function CompactOfferCardOption2({ offer, href, onClick, language = "es", curren
                 <a
                   href={offer.url} // Ahora contiene /api/out/tu-uuid/
                   target="_blank"
-                  rel="sponsored nofollow noopener" // 'sponsored' es obligatorio para SEO de afiliación
+                  rel={rel} // 'sponsored' solo con afiliación (outboundRel)
                   className="relative z-20 w-full flex justify-center items-center px-4 py-2 text-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 shadow-sm transition-colors rounded-md group/btn font-medium"                >
                   {t("view_on_backmarket", language)} <ExternalLink className="ml-4 w-4 h-4 opacity-70 group-hover/btn:opacity-100" />
                 </a>

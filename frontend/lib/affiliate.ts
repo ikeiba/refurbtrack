@@ -22,6 +22,14 @@ export function hasAffiliateProgram(locale: string): boolean {
   return Boolean(AWIN_ADVERTISER_IDS[getLocaleMeta(locale).region])
 }
 
+/**
+ * `rel` de los enlaces de salida a Back Market: `sponsored` solo en mercados
+ * con programa de afiliación; sin él (hoy FR) el enlace no es patrocinado.
+ */
+export function outboundRel(locale: string): string {
+  return hasAffiliateProgram(locale) ? "sponsored nofollow noopener" : "nofollow noopener"
+}
+
 /** URL de Back Market (sin afiliar) del mercado del locale. `path` va tras /es-es o /en-gb. */
 export function backMarketUrl(locale: string, path = ""): string {
   // El prefijo de Back Market coincide con nuestro locale (es-es, en-gb...).
