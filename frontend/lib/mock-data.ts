@@ -1,7 +1,8 @@
 import type { Product, Country } from "./types"
 
+// Cada país con su nombre en su propio idioma (así se ve en el selector del header).
 export const countries: Country[] = [
-  { code: "ES", name: "Spain", flag: "🇪🇸" },
+  { code: "ES", name: "España", flag: "🇪🇸" },
   { code: "UK", name: "United Kingdom", flag: "🇬🇧" },
   { code: "FR", name: "France", flag: "🇫🇷" },
   { code: "DE", name: "Deutschland", flag: "🇩🇪" },

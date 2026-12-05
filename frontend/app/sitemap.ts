@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     push(`/${locale}/historial-precios-back-market`, { lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 })
 
     // --- ZONA 2: RUTAS DEL BLOG (slugs localizados por mercado) ---
-    // Un idioma sin artículos traducidos (hoy FR) no publica su blog.
+    // Un idioma sin artículos traducidos no publica su blog.
     if (hasBlogPosts(locale)) {
       push(`/${locale}/blog`, { lastModified: new Date(), changeFrequency: 'daily', priority: 0.8 })
     }

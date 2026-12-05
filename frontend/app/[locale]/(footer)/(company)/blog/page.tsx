@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `/${locale}/blog`,
       languages: hreflangLanguages(`/${locale}/blog`),
     },
-    // Sin artículos en este idioma (hoy FR) el índice es solo un aviso.
+    // Sin artículos en este idioma, el índice es solo un aviso.
     ...(hasBlogPosts(locale) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title, description },
   }
