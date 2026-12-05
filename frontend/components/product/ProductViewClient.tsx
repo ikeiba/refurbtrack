@@ -10,7 +10,7 @@ import { format, roundToNearestMinutes } from "date-fns"
 import { dateFnsLocale } from "@/lib/date-locale"
 import { parseLocale, getLanguage, getCurrency, getSpecSlug, offerSpecSlugs, matchesSpecSlug } from "@/lib/i18n"
 import { outboundRel } from "@/lib/affiliate"
-import { formatCurrency } from "@/lib/format"
+import { formatCurrency, formatStorage } from "@/lib/format"
 import { getProductSeoParagraphs } from "@/lib/seo-content"
 
 import { Header } from "@/components/header"
@@ -252,7 +252,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
 
   const alternativeLabel = alternative
     ? [
-        ...(alternative.sameSpec ? [] : [`${alternative.spec.storage}GB`, t(alternative.spec.color, language)]),
+        ...(alternative.sameSpec ? [] : [formatStorage(alternative.spec.storage, language), t(alternative.spec.color, language)]),
         t(alternative.offer.condition, language),
         alternative.offer.battery_new ? t("new_battery", language) : t("standard_battery", language),
       ].join(" · ")
@@ -303,7 +303,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
       const offerId = activeOffer.id
       getOfferHistory(offerId, timeRange).then((history) => {
         setChartData([{
-          name:  `${initialProduct.name} ${t(activeSpec.color, language)} ${activeSpec.storage}GB - ${t(selectedCondition, language)}`,
+          name:  `${initialProduct.name} ${t(activeSpec.color, language)} ${formatStorage(activeSpec.storage, language)} - ${t(selectedCondition, language)}`,
           data:  history,
           color: CHART_COLORS[0]
         }])
@@ -463,14 +463,14 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
 
   // Justo antes del return, define los nodos del breadcrumb:
   const modelHubHref = hubPath(locale, initialProduct.category_slug, initialProduct.brand_slug, initialProduct.slug);
-  const specTitle = t("spec_h1", language, { name: `${initialProduct.name} ${activeSpec.storage}GB ${t(activeSpec.color, language)}` })
+  const specTitle = t("spec_h1", language, { name: `${initialProduct.name} ${formatStorage(activeSpec.storage, language)} ${t(activeSpec.color, language)}` })
 
   const breadcrumbNodes = [
     { label: t("home", language), href: `/${locale}` },
     { label: initialProduct.category_slug, href: `/${locale}/${initialProduct.category_slug}` },
     { label: initialProduct.brand_slug, href: `/${locale}/${initialProduct.category_slug}/${initialProduct.brand_slug}` },
     { label: initialProduct.name, href: modelHubHref },
-    { label: `${activeSpec.storage} GB` } // Configuración actual, sin href
+    { label: formatStorage(activeSpec.storage, language) } // Configuración actual, sin href
   ];
 
   // ─── RENDER ───────────────────────────────────────────────────────────────
@@ -563,7 +563,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
                           : "bg-background shadow-sm hover:bg-accent hover:text-accent-foreground border-input"
                       )}
                     >
-                      <span className="font-semibold">{storage}GB</span>
+                      <span className="font-semibold">{formatStorage(storage, language)}</span>
                       {/*<span className={cn("ml-2 text-xs", isSelected ? "opacity-90" : "opacity-60")}>
                         (desde {price}€)
                       </span> */}
@@ -642,7 +642,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
               <div>
                 <p className="text-sm text-muted-foreground">{t("selected_configuration", language)}</p>
                 <p className="mt-1 font-semibold text-lg">
-                  {initialProduct.name} · {activeSpec.storage}GB · {t(activeSpec.color, language)} · {t(selectedCondition, language)} · {priceStats?.battery}
+                  {initialProduct.name} · {formatStorage(activeSpec.storage, language)} · {t(activeSpec.color, language)} · {t(selectedCondition, language)} · {priceStats?.battery}
                 </p>
               </div>
               <div className="mt-3">

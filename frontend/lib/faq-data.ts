@@ -15,7 +15,7 @@
 // Nada de este contenido vive en lib/translations.ts.
 
 import type { FaqItem } from "@/components/faq";
-import { formatCurrency } from "./format";
+import { formatCurrency, formatStorage } from "./format";
 import { getCurrency, localized, type Currency, type Language } from "./i18n";
 
 export const faqDataES: FaqItem[] = [
@@ -163,7 +163,7 @@ export function getFaqsES(
   if (data.cheapestStorage) {
     items.push({
       question: `¿Qué capacidad del ${productName} sale más barata?`,
-      answer: `Actualmente, la configuración de ${data.cheapestStorage} GB es la más económica que tenemos registrada para el ${productName}. Consulta sus colores y estados para encontrar la oferta exacta.`,
+      answer: `Actualmente, la configuración de ${formatStorage(data.cheapestStorage, "es")} es la más económica que tenemos registrada para el ${productName}. Consulta sus colores y estados para encontrar la oferta exacta.`,
     })
   }
 
@@ -205,7 +205,7 @@ export function getFaqsEN(
   if (data.cheapestStorage) {
     items.push({
       question: `Which capacity of the ${productName} is cheapest?`,
-      answer: `Right now, the ${data.cheapestStorage} GB configuration is the most economical one we have recorded for the ${productName}. Check its colours and conditions to find the exact offer.`,
+      answer: `Right now, the ${formatStorage(data.cheapestStorage, "en")} configuration is the most economical one we have recorded for the ${productName}. Check its colours and conditions to find the exact offer.`,
     })
   }
 
@@ -247,7 +247,7 @@ export function getFaqsFR(
   if (data.cheapestStorage) {
     items.push({
       question: `Quelle capacité de l’${productName} est la moins chère ?`,
-      answer: `Actuellement, la configuration ${data.cheapestStorage} Go est la moins chère que nous ayons relevée pour l’${productName}. Consultez ses couleurs et ses états pour trouver l’offre exacte.`,
+      answer: `Actuellement, la configuration ${formatStorage(data.cheapestStorage, "fr")} est la moins chère que nous ayons relevée pour l’${productName}. Consultez ses couleurs et ses états pour trouver l’offre exacte.`,
     })
   }
 

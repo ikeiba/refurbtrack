@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { Faq } from "@/components/faq"
 import { FeaturedPriceChart } from "@/components/landing/featured-price-chart"
-import { formatCurrency, formatDate, formatSignedPercent } from "@/lib/format"
+import { formatCurrency, formatDate, formatSignedPercent, formatStorage } from "@/lib/format"
 import { hubPath, categoryPath } from "@/lib/urls"
 import { getColorHex } from "@/lib/utils"
 import { t } from "@/lib/translations"
@@ -128,7 +128,7 @@ export function PriceHistoryLanding({ locale, products, featured }: PriceHistory
                     <div className="flex flex-wrap gap-1.5">
                       {storages.map((storage) => (
                         <span key={storage} className="text-xs rounded-md bg-muted px-2 py-0.5 text-muted-foreground">
-                          {storage} GB
+                          {formatStorage(storage, language)}
                         </span>
                       ))}
                     </div>

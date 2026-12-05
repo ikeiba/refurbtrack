@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs"
 import { Faq, type FaqItem } from "@/components/faq"
 import { HubConfigTable } from "@/components/hub/hub-config-table"
 import { t } from "@/lib/translations"
-import { formatCurrency, formatDate } from "@/lib/format"
+import { formatCurrency, formatDate, formatStorage } from "@/lib/format"
 import {
   getHubCheapestInsight,
   getHubClosestMinInsight,
@@ -126,7 +126,7 @@ export function ModelHubView({ hub, locale, siblings, faqItems }: ModelHubViewPr
                   href={specPath(resolvedLocale, category, brand, product, getSpecSlug(spec, resolvedLocale))}
                   className="block rounded-lg border border-border px-4 py-3 hover:border-emerald-500/40 hover:bg-muted/30 transition-colors"
                 >
-                  <span className="font-medium">{t("view_price_history_of", language, { name: hub.name, storage: spec.storage, color: t(spec.color, language) })}</span>
+                  <span className="font-medium">{t("view_price_history_of", language, { name: hub.name, storage: formatStorage(spec.storage, language), color: t(spec.color, language) })}</span>
                 </Link>
               </li>
             ))}

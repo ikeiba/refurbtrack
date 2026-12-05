@@ -30,7 +30,7 @@ interface TableOffer {
 
 interface ConditionPriceTableProps {
   offers: TableOffer[]
-  /** Nombre visible de la variante, p. ej. "iPhone 13 128GB Medianoche". */
+  /** Nombre visible de la variante, p. ej. "iPhone 13 128 GB Medianoche". */
   productLabel: string
   locale: string
 }

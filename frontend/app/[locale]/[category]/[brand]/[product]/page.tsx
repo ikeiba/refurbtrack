@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { ModelHubView } from "@/components/hub/model-hub-view";
 import { HeaderWrapper } from "@/components/header-wrapper";
 import { absoluteUrl, hubPath } from "@/lib/urls";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatStorage } from "@/lib/format";
 import { parseLocale, getCurrency, getLanguage, getSpecSlug } from "@/lib/i18n";
 import { t } from "@/lib/translations";
 import { getHubFaqs } from "@/lib/faq-data";
@@ -126,7 +126,7 @@ export default async function ProductHubPage({ params }: Props) {
     itemListElement: hub.storage_groups.flatMap((g) => g.specs).map((spec, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: `${hub.name} ${spec.storage} GB ${spec.color}`,
+      name: `${hub.name} ${formatStorage(spec.storage, language)} ${spec.color}`,
       url: absoluteUrl(`/${locale}/${category}/${brand}/${product}/${getSpecSlug(spec, locale)}`),
     })),
   };

@@ -11,7 +11,7 @@
 //  - El idioma se recibe como `Language` ('es' | 'en' | 'fr') y cada texto va en un
 //    `localized({ es, en }, language)`: añadir un idioma obliga a traducirlo.
 
-import { formatCurrency, formatShortDate, formatSignedPercent } from "./format";
+import { formatCurrency, formatShortDate, formatSignedPercent, formatStorage } from "./format";
 import { t } from "./translations";
 import { localized, type Currency, type Language } from "./i18n";
 
@@ -105,9 +105,9 @@ export function getHubCheapestInsight(
 ): string {
   const price = formatCurrency(data.price ?? null, currency, language)
   return localized({
-    es: `La configuración más barata ahora mismo es el ${data.productName} ${data.storage} GB ${data.color} a ${price}.`,
-    en: `The cheapest configuration right now is the ${data.productName} ${data.storage} GB ${data.color} at ${price}.`,
-    fr: `La configuration la moins chère en ce moment est l’${data.productName} ${data.storage} Go ${data.color} à ${price}.`,
+    es: `La configuración más barata ahora mismo es el ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} a ${price}.`,
+    en: `The cheapest configuration right now is the ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} at ${price}.`,
+    fr: `La configuration la moins chère en ce moment est l’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} à ${price}.`,
   }, language)
 }
 
@@ -118,9 +118,9 @@ export function getHubClosestMinInsight(
 ): string {
   const pct = formatSignedPercent(data.pct)
   return localized({
-    es: `El ${data.productName} ${data.storage} GB ${data.color} es la configuración más cercana a su mínimo reciente (está un ${pct} por encima de él).`,
-    en: `The ${data.productName} ${data.storage} GB ${data.color} is the configuration closest to its recent minimum (it sits ${pct} above it).`,
-    fr: `L’${data.productName} ${data.storage} Go ${data.color} est la configuration la plus proche de son minimum récent (elle se situe ${pct} au-dessus).`,
+    es: `El ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} es la configuración más cercana a su mínimo reciente (está un ${pct} por encima de él).`,
+    en: `The ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} is the configuration closest to its recent minimum (it sits ${pct} above it).`,
+    fr: `L’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} est la configuration la plus proche de son minimum récent (elle se situe ${pct} au-dessus).`,
   }, language)
 }
 
@@ -131,9 +131,9 @@ export function getHubBiggestDropInsight(
 ): string {
   const pct = formatSignedPercent(data.pct)
   return localized({
-    es: `El ${data.productName} ${data.storage} GB ${data.color} es la configuración con mayor caída reciente, un ${pct} respecto a su máximo de los últimos 30 días.`,
-    en: `The ${data.productName} ${data.storage} GB ${data.color} is the configuration with the biggest recent drop, ${pct} compared with its 30-day maximum.`,
-    fr: `L’${data.productName} ${data.storage} Go ${data.color} est la configuration dont le prix a le plus baissé récemment : ${pct} par rapport à son maximum sur 30 jours.`,
+    es: `El ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} es la configuración con mayor caída reciente, un ${pct} respecto a su máximo de los últimos 30 días.`,
+    en: `The ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} is the configuration with the biggest recent drop, ${pct} compared with its 30-day maximum.`,
+    fr: `L’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} est la configuration dont le prix a le plus baissé récemment : ${pct} par rapport à son maximum sur 30 jours.`,
   }, language)
 }
 
@@ -201,9 +201,9 @@ export function getLandingVsAverage(
   data: LandingVsAverageData
 ): { before: string; after: string } {
   const before = localized({
-    es: `El precio actual del ${data.productName} (${data.storage} GB · ${data.color}) está un `,
-    en: `The current price of the ${data.productName} (${data.storage} GB · ${data.color}) is `,
-    fr: `Le prix actuel de l’${data.productName} (${data.storage} Go · ${data.color}) est à `,
+    es: `El precio actual del ${data.productName} (${formatStorage(data.storage, "es")} · ${data.color}) está un `,
+    en: `The current price of the ${data.productName} (${formatStorage(data.storage, "en")} · ${data.color}) is `,
+    fr: `Le prix actuel de l’${data.productName} (${formatStorage(data.storage, "fr")} · ${data.color}) est à `,
   }, language)
   const after = localized({
     es: ` respecto a la media de los últimos 30 días (${formatCurrency(data.avg, currency, language)}).`,
@@ -295,7 +295,7 @@ export function getProductSeoParagraphs(
 ): SeoParagraph[] {
   const paragraphs: SeoParagraph[] = []
 
-  const name = `${data.productName} ${data.storage}GB ${data.color}`
+  const name = `${data.productName} ${formatStorage(data.storage, language)} ${data.color}`
 
   paragraphs.push(
     localized({

@@ -41,6 +41,30 @@ export function formatCurrency(
  * Ejemplos: formatDate('2026-08-18', 'es') -> "18 ago 2026"
  *           formatDate('2026-08-18', 'en') -> "18 Aug 2026"
  */
+// Unidades de almacenamiento por idioma (en francés, "Go"/"To" de octet).
+const STORAGE_UNITS: Record<Language, { gb: string; tb: string }> = {
+  es: { gb: "GB", tb: "TB" },
+  en: { gb: "GB", tb: "TB" },
+  fr: { gb: "Go", tb: "To" },
+};
+
+/**
+ * Formatea una capacidad en GB (como la guarda la BD) con la unidad del idioma.
+ * Acepta idioma o locale. Los múltiplos de 1000 se muestran en TB, como en Back Market.
+ * Ejemplos: formatStorage("128", "es") -> "128 GB"
+ *           formatStorage(1000, "fr-fr") -> "1 To"
+ * El espacio es no separable para que número y unidad no se partan de línea.
+ * Los slugs de URL ("128gb") no usan esto: siguen fijos.
+ */
+export function formatStorage(storage: string | number | null | undefined, language: Language | string = "es"): string {
+  if (storage === null || storage === undefined || storage === "") return "";
+  const units = STORAGE_UNITS[getLanguage(String(language))];
+  const n = Number(storage);
+  if (!Number.isFinite(n)) return String(storage);
+  if (n >= 1000 && n % 1000 === 0) return `${n / 1000}\u00a0${units.tb}`;
+  return `${n}\u00a0${units.gb}`;
+}
+
 export function formatDate(iso: string | null | undefined, language: Language | string = "es"): string {
   if (!iso) return "";
   try {

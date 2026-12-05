@@ -6,7 +6,7 @@ import { Bell, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AlertModal } from "@/components/alert-modal"
 import { t } from "@/lib/translations"
-import { formatCurrency } from "@/lib/format"
+import { formatCurrency, formatStorage } from "@/lib/format"
 import { specPath, variantHash } from "@/lib/urls"
 import type { ModelHub, HubSpec } from "@/lib/types"
 import { parseLocale, getCurrency, getLanguage, getSpecSlug } from "@/lib/i18n"
@@ -70,7 +70,7 @@ export function HubConfigTable({ hub, locale }: HubConfigTableProps) {
       {hub.storage_groups.map((group) => (
         <div key={group.storage} className="mb-10">
           <h3 className="text-xl font-bold tracking-tight mb-4">
-            {hub.name} {group.storage} GB
+            {hub.name} {formatStorage(group.storage, language)}
           </h3>
           <div className="overflow-x-auto rounded-lg border border-border">
             <table className="w-full min-w-[560px] md:min-w-[760px] text-sm">
@@ -92,7 +92,7 @@ export function HubConfigTable({ hub, locale }: HubConfigTableProps) {
                   return (
                     <tr key={spec.slug} className="hover:bg-muted/30">
                       <td className="px-4 py-3 font-medium">
-                        {group.storage} GB · {t(spec.color, language)}
+                        {formatStorage(group.storage, language)} · {t(spec.color, language)}
                       </td>
                       <td className="px-4 py-3 font-semibold text-emerald-700 dark:text-emerald-400">
                         {spec.current_price !== null ? formatCurrency(spec.current_price, currency, language) : "—"}
@@ -106,7 +106,7 @@ export function HubConfigTable({ hub, locale }: HubConfigTableProps) {
                           size="sm"
                           className="gap-1.5 h-10 md:h-8"
                           onClick={() => setAlertSpec(spec)}
-                          aria-label={t("create_alert_for", language, { name: `${hub.name} ${spec.storage} GB ${t(spec.color, language)}` })}
+                          aria-label={t("create_alert_for", language, { name: `${hub.name} ${formatStorage(spec.storage, language)} ${t(spec.color, language)}` })}
                         >
                           <Bell className="h-4 w-4" />
                           {t("alert", language)}

@@ -15,7 +15,7 @@ import { type AlertItem } from "@/lib/types"
 import { API_URL } from "@/services/api"
 import { parseLocale, getLanguage, getCurrency } from "@/lib/i18n"
 import { outboundRel } from "@/lib/affiliate"
-import { formatCurrency } from "@/lib/format"
+import { formatCurrency, formatStorage } from "@/lib/format"
 
 import { 
   AlertDialog,
@@ -188,7 +188,7 @@ export default function DashboardPage() {
                             <div className="flex flex-wrap gap-2 text-xs">
                                 {/* Almacenamiento */}
                                 <span className="bg-secondary px-2 py-1 rounded">
-                                    {t("storage_suffix", language, { values: alert.target_storages?.length > 0 ? `${alert.target_storages.join(", ")}GB` : t("any", language) })}
+                                    {t("storage_suffix", language, { values: alert.target_storages?.length > 0 ? alert.target_storages.map((s: string) => formatStorage(s, language)).join(", ") : t("any", language) })}
                                 </span>
 
                                 {/* Color */}

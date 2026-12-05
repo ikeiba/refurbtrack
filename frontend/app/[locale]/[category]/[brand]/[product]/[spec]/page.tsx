@@ -6,7 +6,7 @@ import { Metadata } from "next";
 import { API_URL } from "@/services/api"
 import { absoluteUrl, hubPath, specPath, brandPath, categoryPath } from "@/lib/urls";
 import { t } from "@/lib/translations";
-import { formatCurrency } from "@/lib/format";
+import { formatCurrency, formatStorage } from "@/lib/format";
 import { parseLocale, getCurrency, getLanguage, locales, getMarket, getSpecSlug } from "@/lib/i18n";
 import { hreflangLanguages } from "@/lib/i18n-seo";
 
@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   // Diferenciamos cada variante con su capacidad, color y precio (patrón comparador)
   const spec = getActiveSpec(data);
-  const variant = [spec?.storage ? `${spec.storage}GB` : "", spec?.color ? t(spec.color, language) : ""]
+  const variant = [spec?.storage ? formatStorage(spec.storage, language) : "", spec?.color ? t(spec.color, language) : ""]
     .filter(Boolean)
     .join(" ");
   const price = formatCurrency(getLowPrice(spec), currency, language);
@@ -200,8 +200,8 @@ const priceCurrency = currency;
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": `${productData.name} ${specDetails.storage}GB ${specDetails.color}`,
-  "description": `Compara precios de Back Market para el ${productData.name} ${specDetails.storage}GB ${specDetails.color}.`,
+  "name": `${productData.name} ${formatStorage(specDetails.storage, language)} ${specDetails.color}`,
+  "description": `Compara precios de Back Market para el ${productData.name} ${formatStorage(specDetails.storage, language)} ${specDetails.color}.`,
   "image": productImage,
   "url": canonicalUrl,
   "sku": specDetails.back_market_uuid,
@@ -292,7 +292,7 @@ const breadcrumbLd = {
         priceTable={
           <ConditionPriceTable
             offers={activeOffers}
-            productLabel={`${productData.name} ${specDetails.storage}GB ${t(specDetails.color, language)}`}
+            productLabel={`${productData.name} ${formatStorage(specDetails.storage, language)} ${t(specDetails.color, language)}`}
             locale={locale}
           />
         }

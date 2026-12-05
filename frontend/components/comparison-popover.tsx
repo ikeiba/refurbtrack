@@ -11,6 +11,7 @@ import { getProducts, getProductDetail } from "@/services/api"
 import type { ProductSummary, ProductDetail, Offer } from "@/lib/types"
 import { t } from "@/lib/translations" // <--- 1. IMPORTAR TRADUCTOR
 import { useParams } from "next/navigation"
+import { formatStorage } from "@/lib/format"
 import { parseLocale, getLanguage } from "@/lib/i18n"
 
 interface ComparisonPopoverProps {
@@ -86,7 +87,7 @@ export function ComparisonPopover({ onCompare }: ComparisonPopoverProps) {
     if (targetOffer) {
       // Usamos t() para que la leyenda del gráfico diga "Azul" y "Correcto"
       const battLabel = isNewBatt ? `(${t("new", language)})` : ""
-      const label = `${targetProduct.name} ${t(color, language)} ${storage}GB - ${t(condition, language)} ${battLabel}`.trim()
+      const label = `${targetProduct.name} ${t(color, language)} ${formatStorage(storage, language)} - ${t(condition, language)} ${battLabel}`.trim()
       
       onCompare(targetOffer, label)
       setOpen(false)
@@ -161,7 +162,7 @@ export function ComparisonPopover({ onCompare }: ComparisonPopoverProps) {
                         <Select value={storage} onValueChange={setStorage}>
                             <SelectTrigger><SelectValue /></SelectTrigger>
                             <SelectContent>
-                                {availableStorages.map(s => <SelectItem key={s} value={s}>{s} GB</SelectItem>)}
+                                {availableStorages.map(s => <SelectItem key={s} value={s}>{formatStorage(s, language)}</SelectItem>)}
                             </SelectContent>
                         </Select>
                     </div>

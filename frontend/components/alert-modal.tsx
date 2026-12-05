@@ -17,7 +17,7 @@ import { useAuth } from "@/context/auth-context" // <--- 1. Importar el cerebro
 import { useRouter, useParams } from "next/navigation"
 import { track } from "@/lib/analytics"
 import { parseLocale, getLanguage, getCurrency, getMarket } from "@/lib/i18n"
-import { formatCurrency } from "@/lib/format"
+import { formatCurrency, formatStorage } from "@/lib/format"
 
 
 interface AlertModalProps {
@@ -195,8 +195,8 @@ export function AlertModal({ isOpen, onClose, product, currentConfig }: AlertMod
   const getAlertDescription = () => {
     const parts = []
 
-    // Almacenamiento (Suele ser igual en ambos idiomas, ej: 128GB)
-    parts.push(anyStorage ? t("any_storage", language) : selectedStorages.join("/"))
+    // Almacenamiento con la unidad del idioma (128 GB / 128 Go)
+    parts.push(anyStorage ? t("any_storage", language) : selectedStorages.map(s => formatStorage(s, language)).join("/"))
 
     // Color: Usamos .map(c => t(c, language)) para convertir ["Blue", "Red"] en "Azul/Rojo"
     parts.push(anyColor ? t("any_color", language) : selectedColors.map(c => t(c, language)).join("/"))
@@ -311,7 +311,7 @@ export function AlertModal({ isOpen, onClose, product, currentConfig }: AlertMod
                         : "border-border bg-transparent hover:border-emerald-600/50"
                     )}
                   >
-                    {storage}
+                    {formatStorage(storage, language)}
                   </button>
                 ))}
               </div>
