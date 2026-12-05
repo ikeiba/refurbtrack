@@ -404,6 +404,7 @@ const ES: Record<string, string> = {
   spec_meta_title: "{name} reacondicionado: precio hoy {price}",
   spec_meta_title_no_price: "{name} reacondicionado: historial de precios",
   spec_h1: "{name} reacondicionado",
+  spec_jsonld_description: "Compara los precios de Back Market del {name} reacondicionado.",
   spec_h1_subtitle: "Historial de precios en Back Market",
   configurations_of: "Configuraciones del {productName} reacondicionado",
   hub_meta_desc_with:
@@ -887,6 +888,7 @@ const EN: Record<string, string> = {
   spec_meta_title: "Refurbished {name}: today's price {price}",
   spec_meta_title_no_price: "Refurbished {name}: price history",
   spec_h1: "Refurbished {name}",
+  spec_jsonld_description: "Compare Back Market prices for the refurbished {name}.",
   spec_h1_subtitle: "Back Market price history",
   configurations_of: "Configurations of the refurbished {productName}",
   hub_meta_desc_with:
@@ -1371,6 +1373,7 @@ const FR: Record<string, string> = {
   spec_meta_title: "{name} reconditionné : {price} aujourd’hui",
   spec_meta_title_no_price: "{name} reconditionné : historique des prix",
   spec_h1: "{name} reconditionné",
+  spec_jsonld_description: "Comparez les prix Back Market de l’{name} reconditionné.",
   spec_h1_subtitle: "Historique des prix Back Market",
   configurations_of: "Configurations de l’{productName} reconditionné",
   hub_meta_desc_with:

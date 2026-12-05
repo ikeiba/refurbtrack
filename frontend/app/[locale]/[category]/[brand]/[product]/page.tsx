@@ -126,7 +126,7 @@ export default async function ProductHubPage({ params }: Props) {
     itemListElement: hub.storage_groups.flatMap((g) => g.specs).map((spec, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      name: `${hub.name} ${formatStorage(spec.storage, language)} ${spec.color}`,
+      name: `${hub.name} ${formatStorage(spec.storage, language)} ${t(spec.color, language)}`,
       url: absoluteUrl(`/${locale}/${category}/${brand}/${product}/${getSpecSlug(spec, locale)}`),
     })),
   };

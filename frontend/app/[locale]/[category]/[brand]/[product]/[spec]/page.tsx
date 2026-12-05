@@ -197,11 +197,14 @@ const brandName =
 // Moneda dinámica por mercado (Fase 4): EUR en es-es, GBP en en-gb.
 const priceCurrency = currency;
 
+// Nombre de la variante en el idioma del locale (igual que el H1 visible).
+const variantName = `${productData.name} ${formatStorage(specDetails.storage, language)} ${t(specDetails.color, language)}`;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Product",
-  "name": `${productData.name} ${formatStorage(specDetails.storage, language)} ${specDetails.color}`,
-  "description": `Compara precios de Back Market para el ${productData.name} ${formatStorage(specDetails.storage, language)} ${specDetails.color}.`,
+  "name": variantName,
+  "description": t("spec_jsonld_description", language, { name: variantName }),
   "image": productImage,
   "url": canonicalUrl,
   "sku": specDetails.back_market_uuid,
@@ -292,7 +295,7 @@ const breadcrumbLd = {
         priceTable={
           <ConditionPriceTable
             offers={activeOffers}
-            productLabel={`${productData.name} ${formatStorage(specDetails.storage, language)} ${t(specDetails.color, language)}`}
+            productLabel={variantName}
             locale={locale}
           />
         }
