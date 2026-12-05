@@ -55,6 +55,7 @@ class BackMarketSpider(scrapy.Spider):
     ACCEPT_LANGUAGE = {
         'ES': 'es-ES,es;q=0.9',
         'UK': 'en-GB,en;q=0.9',
+        'FR': 'fr-FR,fr;q=0.9',
     }
 
     custom_settings = {

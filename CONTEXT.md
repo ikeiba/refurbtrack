@@ -1,7 +1,7 @@
 # RefurbTrack - Project Context & AI Guidelines
 
 ## 1. Project Overview
-RefurbTrack is a multi-market web application that tracks price drops and historical pricing for refurbished technology (smartphones, tablets, etc.) integrating with Back Market. Currently supporting Spain (ES, EUR) and the United Kingdom (UK, GBP).
+RefurbTrack is a multi-market web application that tracks price drops and historical pricing for refurbished technology (smartphones, tablets, etc.) integrating with Back Market. Currently supporting Spain (ES, EUR), the United Kingdom (UK, GBP) and France (FR, EUR).
 
 ## 2. Architecture & Tech Stack
 This project follows a decoupled architecture using microservices via Docker.
@@ -42,6 +42,9 @@ This project follows a decoupled architecture using microservices via Docker.
 3. **Dynamic Routing:** All page routes live under `app/[locale]/`. Use `lib/format.ts` or `lib/blog.ts` to translate URL slugs when switching languages.
 4. **Backend Currency Isolation:** Never fallback to legacy ES-only fields (e.g., `lowest_ever_price` in EUR) when serving data for a non-ES market (e.g., UK in GBP). Cross-currency leakage is strictly prohibited.
 5. **Email Localization:** Django email templates must be market-aware (e.g., `alert_email_en.html`). Base URLs inside emails must include the correct `market.locale` prefix (e.g., `/en-gb/`).
+6. **Affiliation per market:** Each market has its own Awin programme (`AWIN_ADVERTISER_IDS` in `backend/config/settings.py` and `frontend/lib/affiliate.ts`, which must match). A market without an approved programme (today FR, Awin 25197 pending) has no entry: its links go straight to the Back Market **product page**, unaffiliated (never to the homepage), and its `Market.min_scrape_interval_hours` stays at 24 until the programme is approved (then add the ID and set it back to 0). Unaffiliated links are not `rel="sponsored"`.
+7. **Untranslated blog posts:** a post's slug for a language can be `null` in `BLOG_POST_SLUGS` (`frontend/lib/blog.ts`), with `null` content in the post page. Untranslated posts return 404 in that locale and are left out of the sitemap and hreflang (`alternatePathname` in `lib/i18n-seo.ts`). A language with no posts at all gets a `noindex` blog index and no blog entries in the sitemap (today every language has all posts).
+8. **Back Market brand terms (all languages):** never "certified"/"certifié"/"certificado", "like new"/"comme neuf"/"como nuevo", or discount wording ("discount", "remise", "promo", "soldes", "descuento"...). Use Back Market's own grade names per market (FR: État correct, Très bon état, Parfait état, Premium). Comparing with the new price ("cheaper than new") is fine.
 
 ## 5. Current Focus / Roadmap
 *   Refactoring existing serializers (like `AlertSerializer`) to use the Service Layer.
@@ -59,5 +62,5 @@ When generating code, proposing refactors, or debugging for this repository:
 - **Refurbished:** Always use this term when referring to products. Never use synonyms like "used", "second-hand", "pre-owned".
 - **Scraper:** This is the canonical term for the module or service responsible for price data ingestion. Do not use terms like "crawler" or "spider".
 - **Market vs Locale:** 
-  - **Market** (`marketCode`): The commercial region used by the backend database and Scrapy (e.g., `ES`, `UK`). Determines currency (£ vs €) and price history.
-  - **Locale**: The routing prefix used by Next.js for language and regional formatting (e.g., `es-es`, `en-gb`).
+  - **Market** (`marketCode`): The commercial region used by the backend database and Scrapy (e.g., `ES`, `UK`, `FR`). Determines currency (£ vs €) and price history.
+  - **Locale**: The routing prefix used by Next.js for language and regional formatting (e.g., `es-es`, `en-gb`, `fr-fr`).

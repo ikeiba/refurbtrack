@@ -28,6 +28,15 @@ export const LOCALE_CONFIG = [
     intl: "en-GB",
     aliases: ["gb"],
   },
+  {
+    locale: "fr-fr",
+    language: "fr",
+    market: "FR",
+    currency: "EUR",
+    domain: "backmarket.fr",
+    intl: "fr-FR",
+    aliases: ["france"],
+  },
 ] as const;
 
 type LocaleConfig = (typeof LOCALE_CONFIG)[number];
@@ -124,12 +133,14 @@ export function localized<T>(values: Record<Language, T>, language: string | und
 }
 
 // --- Slugs de Spec por idioma -------------------------------------------------
-// La API expone un campo de slug por idioma (`slug` para ES, `slug_en` para EN),
+// La API expone un campo de slug por idioma (`slug` para ES, `slug_en` para EN,
+// `slug_fr` para FR),
 // igual que las columnas del modelo `Spec` en Django.
 
 export const SPEC_SLUG_FIELD = {
   es: "slug",
   en: "slug_en",
+  fr: "slug_fr",
 } as const satisfies Record<Language, string>;
 
 export type SpecSlugs = { [F in (typeof SPEC_SLUG_FIELD)[Language]]?: string | null };
@@ -142,4 +153,19 @@ export function getSpecSlug(spec: SpecSlugs | null | undefined, locale: string |
   if (!spec) return "";
   const own = spec[SPEC_SLUG_FIELD[getLanguage(locale)]];
   return own || spec[SPEC_SLUG_FIELD[getLanguage(defaultLocale)]] || "";
+}
+
+/**
+ * Slugs de la Spec de una oferta. La API de ofertas los expone con prefijo
+ * `spec_` (`spec_slug`, `spec_slug_en`, `spec_slug_fr`...).
+ */
+export function offerSpecSlugs(offer: Partial<Record<`spec_${keyof SpecSlugs}`, string | null>>): SpecSlugs {
+  return Object.fromEntries(
+    Object.values(SPEC_SLUG_FIELD).map((field) => [field, offer[`spec_${field}`] ?? null])
+  ) as SpecSlugs;
+}
+
+/** ¿Es `slug` alguno de los slugs (en cualquier idioma) de la Spec? */
+export function matchesSpecSlug(spec: SpecSlugs, slug: string | undefined | null): boolean {
+  return Boolean(slug) && Object.values(SPEC_SLUG_FIELD).some((field) => spec[field] === slug);
 }

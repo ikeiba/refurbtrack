@@ -3,9 +3,10 @@ import type { Metadata } from "next"
 import { parseLocale, getLanguage, localized } from "@/lib/i18n"
 import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
-import { blogCategoryKeyFromUrl } from "@/lib/blog"
+import { blogCategoryKeyFromUrl, hasBlogPosts } from "@/lib/blog"
 import { BlogES } from "@/components/content/blog/BlogES"
 import { BlogEN } from "@/components/content/blog/BlogEN"
+import { BlogFR } from "@/components/content/blog/BlogFR"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -26,6 +27,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `/${locale}/blog`,
       languages: hreflangLanguages(`/${locale}/blog`),
     },
+    // Sin artículos en este idioma (hoy FR) el índice es solo un aviso.
+    ...(hasBlogPosts(locale) ? {} : { robots: { index: false, follow: true } }),
     openGraph: { title, description },
   }
 }
@@ -35,6 +38,6 @@ export default async function BlogPage({ params, searchParams }: Props) {
   const locale = parseLocale(raw)
   const selectedCategory = blogCategoryKeyFromUrl(category, locale)
 
-  const Content = localized({ es: BlogES, en: BlogEN }, locale)
+  const Content = localized({ es: BlogES, en: BlogEN, fr: BlogFR }, locale)
   return <Content locale={locale} selectedCategory={selectedCategory} />
 }

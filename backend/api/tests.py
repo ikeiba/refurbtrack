@@ -393,6 +393,19 @@ class OutboundAwinRedirectTests(TestCase):
         response = self._out(self.offer_es, **self.browser_headers())
         self.assertEqual(response["Location"], self.es_url)
 
+    def test_fr_offer_without_awin_program_goes_direct_to_product_page(self):
+        """FR aún no tiene programa en Awin: enlace directo a la ficha (nunca a
+        la portada), pero el clic se sigue registrando."""
+        fr_url = "https://www.backmarket.fr/fr-fr/p/-/ef5660d2?l=11"
+        offer_fr = Offer.objects.create(
+            spec=self.offer_es.spec, condition="Good", battery_new=False,
+            country="FR", market=Market.objects.get(code='FR'), url=fr_url,
+        )
+        response = self._out(offer_fr, **self.browser_headers(HTTP_CF_IPCOUNTRY="FR"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], fr_url)
+        self.assertEqual(ClickEvent.objects.get().offer, offer_fr)
+
 
 class UserAgentReasonsTests(TestCase):
     TODAY = date(2026, 11, 27)
@@ -901,7 +914,7 @@ class SearchLogEndpointTests(TestCase):
     def test_rejects_invalid_payloads(self):
         invalid = [
             {"term": " a "},              # demasiado corto tras normalizar
-            {"market": "FR"},             # mercado inexistente
+            {"market": "XX"},             # mercado inexistente
             {"results_count": -1},
             {"trigger": "hover"},
             {"term": "x" * 501},
@@ -918,3 +931,94 @@ class SearchLogEndpointTests(TestCase):
         # Otro visitante no se ve afectado
         self.assertEqual(self._post(ip="198.51.100.9").status_code, 204)
         self.assertEqual(SearchQuery.objects.count(), 31)
+
+
+class FrenchMarketTests(TestCase):
+    """Mercado FR (fr-fr): sin afiliación, suelo de 24h y slugs `reconditionne-…`."""
+
+    def setUp(self):
+        from .management.commands.importar_variantes import Command
+        self.importer = Command(stdout=StringIO())
+        self.fr = Market.objects.get(code='FR')
+        self.importer.market = self.fr
+
+    def test_data_migration_creates_fr_market_with_daily_floor(self):
+        self.assertEqual(self.fr.currency, 'EUR')
+        self.assertEqual(self.fr.domain, 'backmarket.fr')
+        self.assertEqual(self.fr.locale, 'fr-fr')
+        self.assertEqual(self.fr.language, 'fr')
+        self.assertEqual(self.fr.min_scrape_interval_hours, 24)
+        # El seed no duplica ni pisa el mercado creado por la migración.
+        self.assertEqual(Market.seed()['FR'].pk, self.fr.pk)
+
+    def test_fr_is_scraped_and_has_no_awin_program(self):
+        from django.conf import settings
+        from scraper.spiders.backmarket import BackMarketSpider
+        self.assertIn('FR', settings.ACTIVE_MARKETS)
+        self.assertNotIn('FR', settings.AWIN_ADVERTISER_IDS)
+        markets = Market.seed()
+        for code in settings.ACTIVE_MARKETS:
+            market = markets[code]
+            self.assertIn(code, BackMarketSpider.ACCEPT_LANGUAGE)
+            self.assertIn(market.currency, BackMarketSpider.CURRENCY_SYMBOL)
+
+    def test_importer_creates_fr_offers_and_slug(self):
+        self.importer.insert_product(name="iPhone 13", image_path="products/iphone-13-blue.avif")
+        product = Product.objects.get(name="iPhone 13")
+        self.importer.insert_spec(product.id, "uuid-fr-128", "128", "Space Gray")
+
+        spec = Spec.objects.get(back_market_uuid="uuid-fr-128")
+        self.assertEqual(spec.slug_fr, "reconditionne-128gb-gris-sideral")
+        self.assertEqual(spec.slug, "reacondicionado-128gb-gris-espacial")
+
+        offers = Offer.objects.filter(spec=spec, market=self.fr)
+        self.assertEqual(offers.count(), 7)  # 4 estados + batería nueva salvo Premium
+        for offer in offers:
+            self.assertEqual(offer.country, 'FR')
+            self.assertTrue(offer.url.startswith("https://www.backmarket.fr/fr-fr/p/-/uuid-fr-128?l="), offer.url)
+        self.assertEqual(
+            ProductMarketStats.objects.get(product=product, market=self.fr).market_price,
+            Decimal("739.00"),
+        )
+
+    def test_importer_fills_slug_fr_on_existing_specs(self):
+        self.importer.insert_product(name="iPhone 13", image_path="products/iphone-13-blue.avif")
+        product = Product.objects.get(name="iPhone 13")
+        Spec.objects.create(
+            product=product, slug="reacondicionado-128gb-azul", back_market_uuid="uuid-old",
+            storage="128", color="Blue",
+        )
+        self.importer.insert_spec(product.id, "uuid-old", "128", "Blue")
+        spec = Spec.objects.get(back_market_uuid="uuid-old")
+        self.assertEqual(spec.slug_fr, "reconditionne-128gb-bleu")
+        self.assertEqual(spec.slug, "reacondicionado-128gb-azul")  # el slug ES no se toca
+
+    def test_resolve_and_sitemap_use_fr_slug(self):
+        self.importer.insert_product(name="iPhone 13", image_path="products/iphone-13-blue.avif")
+        product = Product.objects.get(name="iPhone 13")
+        self.importer.insert_spec(product.id, "uuid-fr-256", "256", "Starlight")
+
+        response = self.client.get(reverse('product-resolve'), {
+            'cat': product.category.slug, 'brand': product.brand.slug,
+            'prod': product.slug, 'spec': 'reconditionne-256gb-lumiere-stellaire', 'market': 'FR',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['market'], 'FR')
+
+        sitemap = self.client.get(reverse('sitemap_data'), {'market': 'FR'}).json()
+        self.assertEqual([row['slug'] for row in sitemap], ['reconditionne-256gb-lumiere-stellaire'])
+
+    def test_sitemap_skips_specs_without_fr_slug(self):
+        self.importer.insert_product(name="iPhone 13", image_path="products/iphone-13-blue.avif")
+        product = Product.objects.get(name="iPhone 13")
+        self.importer.insert_spec(product.id, "uuid-fr-512", "512", "Pink")
+        Spec.objects.filter(back_market_uuid="uuid-fr-512").update(slug_fr=None)
+        self.assertEqual(self.client.get(reverse('sitemap_data'), {'market': 'FR'}).json(), [])
+
+    def test_fr_email_subjects(self):
+        from . import i18n
+        self.assertEqual(
+            i18n.email_subject('alert_confirmation', 'fr', product='iPhone 15'),
+            '🔔 Alerte activée : iPhone 15',
+        )
+        self.assertEqual(i18n.email_template('emails/price_drop', 'fr'), 'emails/price_drop_fr.html')

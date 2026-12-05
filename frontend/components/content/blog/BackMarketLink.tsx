@@ -5,7 +5,7 @@
 // con el slug del artículo como clickref y registran el clic en analítica.
 import { ExternalLink, ShoppingBag } from "lucide-react"
 import { track } from "@/lib/analytics"
-import { backMarketAffiliateUrl, backMarketSearchPath } from "@/lib/affiliate"
+import { backMarketAffiliateUrl, backMarketSearchPath, hasAffiliateProgram } from "@/lib/affiliate"
 import { localized } from "@/lib/i18n"
 
 interface BaseProps {
@@ -21,7 +21,9 @@ interface BaseProps {
 function affiliateLinkProps({ locale, post, path, search }: BaseProps) {
   const href = backMarketAffiliateUrl(locale, search ? backMarketSearchPath(search) : path ?? "", `blog-${post}`)
   const onClick = () => track("outbound_click", { store: "Back Market", source: "blog", post, url: href })
-  return { href, onClick }
+  // Sin programa de afiliación en el mercado el enlace no es patrocinado.
+  const rel = hasAffiliateProgram(locale) ? "sponsored nofollow noopener" : "nofollow noopener"
+  return { href, onClick, rel }
 }
 
 export function BackMarketLink({
@@ -29,12 +31,12 @@ export function BackMarketLink({
   className = "text-emerald-600 hover:underline font-medium",
   ...props
 }: BaseProps & { children: React.ReactNode; className?: string }) {
-  const { href, onClick } = affiliateLinkProps(props)
+  const { href, onClick, rel } = affiliateLinkProps(props)
   return (
     <a
       href={href}
       target="_blank"
-      rel="sponsored nofollow noopener"
+      rel={rel}
       onClick={onClick}
       className={className}
     >
@@ -51,7 +53,7 @@ interface CtaProps extends BaseProps {
 
 /** Caja de afiliado; sin textos propios usa un mensaje genérico de compra. */
 export function BackMarketCta({ title, text, button, ...props }: CtaProps) {
-  const { href, onClick } = affiliateLinkProps(props)
+  const { href, onClick, rel } = affiliateLinkProps(props)
   const copy = localized({
     es: {
       title: "¿Listo para comprar reacondicionado?",
@@ -62,6 +64,11 @@ export function BackMarketCta({ title, text, button, ...props }: CtaProps) {
       title: "Ready to buy refurbished?",
       text: "See today's prices for refurbished phones on Back Market, with 30 days to return and a 12-month warranty.",
       button: "See deals on Back Market",
+    },
+    fr: {
+      title: "Prêt à passer au reconditionné ?",
+      text: "Consultez les prix du jour des téléphones reconditionnés sur Back Market, avec 30 jours pour changer d’avis et au moins 12 mois de garantie.",
+      button: "Voir les prix sur Back Market",
     },
   }, props.locale)
   title ??= copy.title
@@ -77,8 +84,8 @@ export function BackMarketCta({ title, text, button, ...props }: CtaProps) {
       <a
           href={href}
           target="_blank"
-          rel="sponsored nofollow noopener"
           onClick={onClick}
+          rel={rel}
           className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md font-medium shadow-sm bg-black text-white hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200 transition-colors whitespace-nowrap"
         >
           {button}

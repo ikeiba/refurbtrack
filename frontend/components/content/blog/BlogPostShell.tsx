@@ -61,7 +61,7 @@ export function BlogPostShell({
   children,
 }: BlogPostShellProps) {
   const language = getLanguage(locale)
-  const author = localized({ es: "Equipo RefurbTrack", en: "RefurbTrack Team" }, locale)
+  const author = localized({ es: "Equipo RefurbTrack", en: "RefurbTrack Team", fr: "L’équipe RefurbTrack" }, locale)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,7 +71,7 @@ export function BlogPostShell({
     datePublished: date,
     dateModified: date,
     inLanguage: getIntlLocale(locale),
-    mainEntityOfPage: absoluteUrl(blogPostPath(locale, blogPostSlug(slugES, locale))),
+    mainEntityOfPage: absoluteUrl(postHref(locale, slugES)),
     author: { "@type": "Organization", name: "RefurbTrack", url: absoluteUrl(`/${locale}`) },
     publisher: { "@type": "Organization", name: "RefurbTrack", url: absoluteUrl(`/${locale}`) },
   }
@@ -129,12 +129,12 @@ export function BlogPostShell({
 export function RelatedPosts({ locale, heading, posts }: { locale: string; heading?: string; posts: RelatedPost[] }) {
   return (
     <aside className="rounded-xl border bg-muted/40 p-6">
-      <h2 className="text-lg font-bold mb-4">{heading ?? localized({ es: "Sigue leyendo", en: "Keep reading" }, locale)}</h2>
+      <h2 className="text-lg font-bold mb-4">{heading ?? localized({ es: "Sigue leyendo", en: "Keep reading", fr: "À lire aussi" }, locale)}</h2>
       <ul className="space-y-3">
-        {posts.map((p) => (
+        {posts.filter((p) => blogPostSlug(p.slugES, locale)).map((p) => (
           <li key={p.slugES}>
             <Link
-              href={blogPostPath(locale, blogPostSlug(p.slugES, locale))}
+              href={postHref(locale, p.slugES)}
               className="group inline-flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-medium hover:underline"
             >
               {p.title}
@@ -147,7 +147,11 @@ export function RelatedPosts({ locale, heading, posts }: { locale: string; headi
   )
 }
 
-/** URL de un artículo en el locale indicado a partir de su slug ES canónico. */
+/**
+ * URL de un artículo en el locale indicado a partir de su slug ES canónico
+ * (el índice del blog si el artículo no está traducido a ese idioma).
+ */
 export function postHref(locale: string, slugES: string): string {
-  return blogPostPath(locale, blogPostSlug(slugES, locale))
+  const slug = blogPostSlug(slugES, locale)
+  return slug ? blogPostPath(locale, slug) : blogIndexPath(locale)
 }

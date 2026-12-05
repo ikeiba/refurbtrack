@@ -538,7 +538,7 @@ class ProductResolveBySlugView(APIView):
     """
     Cerebro del SEO: Resuelve la jerarquía de slugs y devuelve el detalle.
     URL: /api/products/resolve/?cat=...&brand=...&prod=...&spec=...
-    Acepta `?market=ES|UK` (o `?locale=es-es|en-gb`) y `?lang=es|en` para
+    Acepta `?market=ES|UK|FR` (o `?locale=es-es|en-gb|fr-fr`) y `?lang=es|en|fr` para
     resolver el Spec por el slug de ese idioma (ver api.i18n.SPEC_SLUG_FIELDS).
     """
     permission_classes = []  # Pública para SEO
@@ -623,7 +623,11 @@ def sitemap_data(request):
 
     # Solo specs con al menos una oferta en el mercado solicitado.
     market_offers = Offer.objects.filter(market_offer_q(market))
-    specs = Spec.objects.filter(offers__in=market_offers).distinct().select_related(
+    # Sin slug en el idioma del mercado no hay URL que publicar (ej. una spec
+    # nueva antes de pasar por `importar_variantes`).
+    specs = Spec.objects.filter(offers__in=market_offers).exclude(
+        **{f'{slug_field}__isnull': True}
+    ).distinct().select_related(
         'product', 'product__category', 'product__brand'
     ).values(
         'product__category__slug',
@@ -657,7 +661,11 @@ def top_specs_for_build(request):
     slug_field = i18n.spec_slug_field(market.language)
 
     market_offers = Offer.objects.filter(market_offer_q(market))
-    specs = Spec.objects.filter(offers__in=market_offers).distinct().select_related(
+    # Sin slug en el idioma del mercado no hay URL que publicar (ej. una spec
+    # nueva antes de pasar por `importar_variantes`).
+    specs = Spec.objects.filter(offers__in=market_offers).exclude(
+        **{f'{slug_field}__isnull': True}
+    ).distinct().select_related(
         'product', 'product__category', 'product__brand'
     ).order_by('-last_updated')[:50].values(
         'product__category__slug',

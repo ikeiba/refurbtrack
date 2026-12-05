@@ -11,6 +11,7 @@
 import type { Locale } from "./i18n";
 import { locales } from "./i18n";
 import { translatePathname } from "./format";
+import { blogPostSlugsForLocale, hasBlogPosts } from "./blog";
 
 export type HreflangLanguages = Partial<Record<Locale, string>>;
 
@@ -31,7 +32,23 @@ export function hreflangLanguages(pathname: string, baseUrl?: string): HreflangL
   const base = baseUrl ? baseUrl.replace(/\/$/, "") : "";
   const result: HreflangLanguages = {};
   for (const locale of locales) {
-    result[locale] = `${base}${translatePathname(pathname, locale)}`;
+    const alternate = alternatePathname(pathname, locale);
+    if (alternate) result[locale] = `${base}${alternate}`;
   }
   return result;
+}
+
+/**
+ * Ruta equivalente de `pathname` en `locale`, o `null` si esa página no se
+ * publica en ese idioma. Hoy solo pasa en el blog: un artículo sin traducir
+ * (y el índice de un idioma sin artículos, que es noindex) no son alternativas.
+ */
+export function alternatePathname(pathname: string, locale: Locale): string | null {
+  const translated = translatePathname(pathname, locale);
+  const source = pathname.split("/").filter(Boolean);
+  if (source[1] !== "blog") return translated;
+  if (!hasBlogPosts(locale)) return null;
+  if (source.length === 2) return translated;
+  const slug = translated.split("/").filter(Boolean)[2];
+  return slug && blogPostSlugsForLocale(locale).includes(slug) ? translated : null;
 }

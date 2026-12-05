@@ -20,6 +20,7 @@ DEFAULT_LANGUAGE = 'es'
 SPEC_SLUG_FIELDS = {
     'es': 'slug',
     'en': 'slug_en',
+    'fr': 'slug_fr',
 }
 
 # Prefijo del slug de Spec: "{prefijo}-{storage}gb-{color}".
@@ -27,6 +28,7 @@ SPEC_SLUG_FIELDS = {
 SPEC_SLUG_PREFIX = {
     'es': 'reacondicionado',
     'en': 'refurbished',
+    'fr': 'reconditionne',  # slugify quita el acento de "reconditionné"
 }
 
 # Idioma en el que se guardan los colores en BD ("Space Gray", "Blue"...).
@@ -36,14 +38,17 @@ EMAIL_SUBJECTS = {
     'price_drop': {
         'es': '📉 ¡Bajada de precio! {product} a {price}{symbol}',
         'en': '📉 Price drop! {product} at {price}{symbol}',
+        'fr': '📉 Baisse de prix ! {product} à {price} {symbol}',
     },
     'alert_confirmation': {
         'es': '🔔 Alerta activada: {product}',
         'en': '🔔 Alert activated: {product}',
+        'fr': '🔔 Alerte activée : {product}',
     },
     'password_reset': {
         'es': '🔐 Recuperar contraseña - RefurbTrack',
         'en': '🔐 Reset password - RefurbTrack',
+        'fr': '🔐 Réinitialiser le mot de passe - RefurbTrack',
     },
 }
 

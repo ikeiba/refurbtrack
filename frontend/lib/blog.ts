@@ -4,7 +4,8 @@
 //   /en-gb/blog?category=tips   (no /en-gb/blog?category=Consejos)
 //   /en-gb/blog/savings-strategy-timing  (no /en-gb/blog/estrategia-ahorro-temporal)
 // Etiquetas y slugs van en `Record<Language, ...>`: añadir un idioma obliga a
-// traducirlos todos.
+// traducirlos todos. Un artículo aún sin traducir a un idioma lleva `null` en
+// ese idioma: no se publica allí (404, fuera del sitemap y del hreflang).
 
 import { getLanguage, languages, type Language } from "./i18n";
 
@@ -26,12 +27,12 @@ export interface BlogCategory {
 }
 
 export const BLOG_CATEGORIES: BlogCategory[] = [
-  { key: "Todas", labels: { es: "Todas", en: "All" }, slugs: { es: "Todas", en: "all" } },
-  { key: "Educación", labels: { es: "Educación", en: "Education" }, slugs: { es: "Educación", en: "education" } },
-  { key: "Sostenibilidad", labels: { es: "Sostenibilidad", en: "Sustainability" }, slugs: { es: "Sostenibilidad", en: "sustainability" } },
-  { key: "Comparativa", labels: { es: "Comparativa", en: "Comparison" }, slugs: { es: "Comparativa", en: "comparison" } },
-  { key: "Consejos", labels: { es: "Consejos", en: "Tips" }, slugs: { es: "Consejos", en: "tips" } },
-  { key: "Mercado", labels: { es: "Mercado", en: "Market" }, slugs: { es: "Mercado", en: "market" } },
+  { key: "Todas", labels: { es: "Todas", en: "All", fr: "Tous" }, slugs: { es: "Todas", en: "all", fr: "tous" } },
+  { key: "Educación", labels: { es: "Educación", en: "Education", fr: "Comprendre" }, slugs: { es: "Educación", en: "education", fr: "comprendre" } },
+  { key: "Sostenibilidad", labels: { es: "Sostenibilidad", en: "Sustainability", fr: "Durabilité" }, slugs: { es: "Sostenibilidad", en: "sustainability", fr: "durabilite" } },
+  { key: "Comparativa", labels: { es: "Comparativa", en: "Comparison", fr: "Comparatifs" }, slugs: { es: "Comparativa", en: "comparison", fr: "comparatifs" } },
+  { key: "Consejos", labels: { es: "Consejos", en: "Tips", fr: "Conseils" }, slugs: { es: "Consejos", en: "tips", fr: "conseils" } },
+  { key: "Mercado", labels: { es: "Mercado", en: "Market", fr: "Marché" }, slugs: { es: "Mercado", en: "market", fr: "marche" } },
 ];
 
 function normalizeCategorySlug(value: string): string {
@@ -79,41 +80,53 @@ export function blogCategoryLabel(key: BlogCategoryKey, locale: string): string 
 
 export interface BlogPostSlugs {
   slugES: string;
-  slugs: Record<Language, string>;
+  /** URL del artículo por idioma; `null` = aún no traducido a ese idioma. */
+  slugs: Record<Language, string | null>;
 }
 
-function post(es: string, en: string): BlogPostSlugs {
-  return { slugES: es, slugs: { es, en } };
+function post(es: string, en: string, fr: string | null): BlogPostSlugs {
+  return { slugES: es, slugs: { es, en, fr } };
 }
 
 export const BLOG_POST_SLUGS: BlogPostSlugs[] = [
-  post("guia-compradores-refurbished", "refurbished-buying-guide"),
-  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact"),
-  post("diferencias-entre-marketplaces", "marketplace-comparison"),
-  post("estrategia-ahorro-temporal", "savings-strategy-timing"),
-  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked"),
-  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026"),
-  post("es-fiable-back-market", "is-back-market-legit"),
-  post("estados-back-market", "back-market-grades-explained"),
-  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy"),
-  post("checklist-movil-reacondicionado", "refurbished-phone-checklist"),
+  post("guia-compradores-refurbished", "refurbished-buying-guide", "guide-achat-reconditionne"),
+  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact", "impact-environnemental-reconditionne"),
+  post("diferencias-entre-marketplaces", "marketplace-comparison", "comparatif-back-market-amazon-ebay"),
+  post("estrategia-ahorro-temporal", "savings-strategy-timing", "quand-acheter-reconditionne"),
+  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked", "idees-recues-reconditionne"),
+  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026", "tendances-marche-reconditionne-2026"),
+  post("es-fiable-back-market", "is-back-market-legit", "back-market-fiable"),
+  post("estados-back-market", "back-market-grades-explained", "etats-back-market"),
+  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy", "quel-iphone-reconditionne-acheter"),
+  post("checklist-movil-reacondicionado", "refurbished-phone-checklist", "checklist-telephone-reconditionne"),
 ];
 
 const POST_SLUG_MAP: Record<string, BlogPostSlugs> = {};
 for (const pair of BLOG_POST_SLUGS) {
-  for (const lang of languages) POST_SLUG_MAP[pair.slugs[lang]] = pair;
+  for (const lang of languages) {
+    const slug = pair.slugs[lang];
+    if (slug) POST_SLUG_MAP[slug] = pair;
+  }
 }
 
-/** Slugs de artículo válidos para el locale indicado. */
+/** Slugs de artículo publicados en el locale indicado. */
 export function blogPostSlugsForLocale(locale: string): string[] {
   const lang = getLanguage(locale);
-  return BLOG_POST_SLUGS.map((p) => p.slugs[lang]);
+  return BLOG_POST_SLUGS.flatMap((p) => (p.slugs[lang] ? [p.slugs[lang]] : []));
 }
 
-/** Slug del artículo para el locale indicado (a partir del slug ES canónico). */
-export function blogPostSlug(slugES: string, locale: string): string {
-  const pair = POST_SLUG_MAP[slugES];
-  if (!pair) return slugES;
+/** ¿Tiene el blog algún artículo publicado en el idioma del locale? */
+export function hasBlogPosts(locale: string): boolean {
+  return blogPostSlugsForLocale(locale).length > 0;
+}
+
+/**
+ * Slug del artículo para el locale indicado (a partir de cualquiera de sus
+ * slugs), o `null` si el artículo no está traducido a ese idioma.
+ */
+export function blogPostSlug(slug: string, locale: string): string | null {
+  const pair = POST_SLUG_MAP[slug];
+  if (!pair) return slug;
   return pair.slugs[getLanguage(locale)];
 }
 

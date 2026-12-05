@@ -5,6 +5,7 @@ import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { CookiesES } from "@/components/content/legal/CookiesES"
 import { CookiesEN } from "@/components/content/legal/CookiesEN"
+import { CookiesFR } from "@/components/content/legal/CookiesFR"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -32,6 +33,6 @@ export default async function CookiesPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: CookiesES, en: CookiesEN }, locale)
+  const Content = localized({ es: CookiesES, en: CookiesEN, fr: CookiesFR }, locale)
   return <Content locale={locale} />
 }
