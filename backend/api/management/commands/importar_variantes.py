@@ -29,12 +29,16 @@ class Command(BaseCommand):
         "iPhone 13 Pro": 1159.00,
         "iPhone 14": 739.00,
         "iPhone 14 Pro": 1319.00,
+        "iPhone 14 Pro Max": 1469.00,
         "iPhone 15": 959.00,
         "iPhone 15 Pro": 1219.00,
+        "iPhone 15 Pro Max": 1469.00,
         "iPhone 16": 859.00,
         "iPhone 16 Pro": 1219.00,
+        "iPhone 16 Pro Max": 1469.00,
         "iPhone 17": 959.00,
         "iPhone 17 Pro": 1319.00,
+        "iPhone 17 Pro Max": 1469.00,
         # Añade más según necesites
     }
 
@@ -49,12 +53,16 @@ class Command(BaseCommand):
         "iPhone 13 Pro": 949.00,
         "iPhone 14": 599.00,
         "iPhone 14 Pro": 1099.00,
+        "iPhone 14 Pro Max": 1199.00,
         "iPhone 15": 699.00,
         "iPhone 15 Pro": 999.00,
+        "iPhone 15 Pro Max": 1199.00,
         "iPhone 16": 699.00,
         "iPhone 16 Pro": 999.00,
+        "iPhone 16 Pro Max": 1199.00,
         "iPhone 17": 799.00,
         "iPhone 17 Pro": 1099.00,
+        "iPhone 17 Pro Max": 1199.00,
         # Añade más según necesites
     }
 
@@ -74,12 +82,16 @@ class Command(BaseCommand):
         "iPhone 13 Pro": 1149.00,
         "iPhone 14": 999.00,
         "iPhone 14 Pro": 1299.00,
+        "iPhone 14 Pro Max": 1449.00,
         "iPhone 15": 949.00,
         "iPhone 15 Pro": 1199.00,
+        "iPhone 15 Pro Max": 1449.00,
         "iPhone 16": 949.00,
         "iPhone 16 Pro": 1199.00,
+        "iPhone 16 Pro Max": 1449.00,
         "iPhone 17": 949.00,
         "iPhone 17 Pro": 1299.00,
+        "iPhone 17 Pro Max": 1449.00,
     }
 
     # MSRP para IT (EUR): precio de lanzamiento del modelo base en Apple
@@ -94,12 +106,16 @@ class Command(BaseCommand):
         "iPhone 13 Pro": 1189.00,
         "iPhone 14": 1029.00,
         "iPhone 14 Pro": 1339.00,
+        "iPhone 14 Pro Max": 1489.00,
         "iPhone 15": 979.00,
         "iPhone 15 Pro": 1239.00,
+        "iPhone 15 Pro Max": 1489.00,
         "iPhone 16": 979.00,
         "iPhone 16 Pro": 1239.00,
+        "iPhone 16 Pro Max": 1489.00,
         "iPhone 17": 979.00,
         "iPhone 17 Pro": 1339.00,
+        "iPhone 17 Pro Max": 1489.00,
     }
 
     COLOR_TO_ES = {
@@ -437,6 +453,25 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="caf90fc4-92bc-4bf4-a964-a50f1456dd18", storage="1000", color="Gold")
         self.insert_spec(product_id=id, uuid="516f1ace-8b02-4cc3-a3a6-15f59dc78e0e", storage="1000", color="Silver")
 
+        self.insert_product(name="iPhone 14 Pro Max", type="Smartphone", image_path="products/iphone-14-pro-max-deep-purple.avif")
+        id = self.get_product_by_name(name="iPhone 14 Pro Max")[0]
+        self.insert_spec(product_id=id, uuid="9180e46c-fa2b-4b67-a2b3-0f83e734cc34", storage="128",  color="Space Black")
+        self.insert_spec(product_id=id, uuid="34b272bf-41c8-4953-8998-4e360e49141a", storage="128",  color="Deep Purple")
+        self.insert_spec(product_id=id, uuid="bcb18b65-ff79-4256-9377-76dec5034e0a", storage="128",  color="Gold")
+        self.insert_spec(product_id=id, uuid="b614ec1b-0de9-4e23-9e1f-e6eb2deb68f8", storage="128",  color="Silver")
+        self.insert_spec(product_id=id, uuid="442c7b77-a047-4fc6-a1e7-c8590f8f7b57", storage="256",  color="Space Black")
+        self.insert_spec(product_id=id, uuid="80f7370a-7688-45cd-b775-0f816b81d4cc", storage="256",  color="Deep Purple")
+        self.insert_spec(product_id=id, uuid="dd8e9af8-901d-433d-afed-8232eae8054a", storage="256",  color="Gold")
+        self.insert_spec(product_id=id, uuid="43812ea8-2341-4999-b682-de4ab8a61fc9", storage="256",  color="Silver")
+        self.insert_spec(product_id=id, uuid="61d5382f-2fae-4a8b-aab1-067e7c0dafab", storage="512",  color="Space Black")
+        self.insert_spec(product_id=id, uuid="c0aed513-03f6-4fe8-b148-7f2b11eb0b0e", storage="512",  color="Deep Purple")
+        self.insert_spec(product_id=id, uuid="3d93d256-b7a0-4e1d-9937-49656e843860", storage="512",  color="Gold")
+        self.insert_spec(product_id=id, uuid="72e338df-5371-4ec1-961e-5c10859ceecb", storage="512",  color="Silver")
+        self.insert_spec(product_id=id, uuid="c30914ed-f685-4ca2-b22e-075225d24ef7", storage="1000", color="Space Black")
+        self.insert_spec(product_id=id, uuid="9018fd3d-4bdb-4a37-947c-26bc7ec7982a", storage="1000", color="Deep Purple")
+        self.insert_spec(product_id=id, uuid="928248d6-8099-438b-9f82-5553c30caf8f", storage="1000", color="Gold")
+        self.insert_spec(product_id=id, uuid="d41fbf49-2c14-4234-b4bc-87beb33a13cc", storage="1000", color="Silver")
+
         self.insert_product(name="iPhone 15", type="Smartphone", image_path="products/iphone-15-pink.avif")
         id = self.get_product_by_name(name="iPhone 15")[0]
         self.insert_spec(product_id=id, uuid="8debb43b-94ef-4ec4-8589-9520e9eaa983", storage="128", color="Black")
@@ -473,6 +508,21 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="0efd00f8-2aec-4bab-834e-6e031d58321a", storage="1000", color="Blue Titanium")
         self.insert_spec(product_id=id, uuid="0578ee4f-c5e0-4ac5-9359-9a7244971a67", storage="1000", color="Natural Titanium")
         self.insert_spec(product_id=id, uuid="fbd677c3-251b-4739-b9ae-d0857453472d", storage="1000", color="White Titanium")
+
+        self.insert_product(name="iPhone 15 Pro Max", type="Smartphone", image_path="products/iphone-15-pro-max-natural-titanium.avif")
+        id = self.get_product_by_name(name="iPhone 15 Pro Max")[0]
+        self.insert_spec(product_id=id, uuid="8dbb77f3-ed87-4726-bc72-3ad6c4c9074b", storage="256",  color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="050998bb-8ac0-4768-a92a-d6a433730248", storage="256",  color="Blue Titanium")
+        self.insert_spec(product_id=id, uuid="1fe8b32e-fd71-430a-b9fb-c991a7a81993", storage="256",  color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="d8daafce-700f-404d-8849-bf10687b5fc1", storage="256",  color="White Titanium")
+        self.insert_spec(product_id=id, uuid="56682152-4e1f-4636-ade9-8dba24a87f97", storage="512",  color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="f449e161-ad66-4e4f-9764-4dacb4cf9029", storage="512",  color="Blue Titanium")
+        self.insert_spec(product_id=id, uuid="60d237fa-0277-460d-99e0-c021c27d961f", storage="512",  color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="205dde48-a4bf-4626-8029-620baa84673d", storage="512",  color="White Titanium")
+        self.insert_spec(product_id=id, uuid="8d8c8b4b-a162-4b7d-98a3-f4e7f3c289a4", storage="1000", color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="dbc514fd-4ba5-40f6-a537-01a38afb123d", storage="1000", color="Blue Titanium")
+        self.insert_spec(product_id=id, uuid="96bcda54-2982-4c37-90ff-96482688dcd2", storage="1000", color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="55ded173-0ff0-44db-ba2c-70c6a87a79df", storage="1000", color="White Titanium")
 
         self.insert_product(name="iPhone 16", type="Smartphone", image_path="products/iphone-16-black.avif")
         id = self.get_product_by_name(name="iPhone 16")[0]
@@ -511,6 +561,21 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="1cbea442-dcaf-419f-b25d-1f90e5910d6f", storage="1000", color="Natural Titanium")
         self.insert_spec(product_id=id, uuid="e25ece40-59d5-4d51-9c46-44941f179c00", storage="1000", color="White Titanium")
 
+        self.insert_product(name="iPhone 16 Pro Max", type="Smartphone", image_path="products/iphone-16-pro-max-desert-titanium.avif")
+        id = self.get_product_by_name(name="iPhone 16 Pro Max")[0]
+        self.insert_spec(product_id=id, uuid="93cf8df0-767b-4323-a17d-0f01f5ce4b04", storage="256",  color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="c051905e-123a-4a2e-bb97-cc671411fbd3", storage="256",  color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="24622f52-7144-42bf-8017-3c84520f9b00", storage="256",  color="Desert Titanium")
+        self.insert_spec(product_id=id, uuid="c47a0e0e-c5be-4a29-b229-903f1714b9d1", storage="256",  color="White Titanium")
+        self.insert_spec(product_id=id, uuid="1d1df09a-b59c-4969-8307-8286a86c34c1", storage="512",  color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="4597ec0d-676b-4463-8651-e6c82e38bc1c", storage="512",  color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="e449cd42-bc80-4129-8b37-d25240a3f906", storage="512",  color="Desert Titanium")
+        self.insert_spec(product_id=id, uuid="d2974286-9d9e-4f2b-8faf-e04f2ed43cd1", storage="512",  color="White Titanium")
+        self.insert_spec(product_id=id, uuid="d734a3a5-a268-4e3d-878b-1b163b95b0f8", storage="1000", color="Black Titanium")
+        self.insert_spec(product_id=id, uuid="aa18f34e-b198-47f7-975c-a07f9dc95904", storage="1000", color="Natural Titanium")
+        self.insert_spec(product_id=id, uuid="d863c44c-fdf1-4e35-8796-dce4ec3c2b97", storage="1000", color="Desert Titanium")
+        self.insert_spec(product_id=id, uuid="454e6585-bcf9-466e-843b-c284a96ce61f", storage="1000", color="White Titanium")
+
         self.insert_product(name="iPhone 17", type="Smartphone", image_path="products/iphone-17-lavender.avif")
         id = self.get_product_by_name(name="iPhone 17")[0]
         self.insert_spec(product_id=id, uuid="16a5ed63-2eb5-46bd-8aef-89d749e7c971", storage="256", color="Black")
@@ -536,6 +601,20 @@ class Command(BaseCommand):
         self.insert_spec(product_id=id, uuid="75202d7e-a786-4f41-9df0-d51bb1fade20", storage="1000", color="Cosmic Orange")
         self.insert_spec(product_id=id, uuid="b4dbf5ef-7077-4156-a0a6-7ae6bb5b984a", storage="1000", color="Deep Blue")
         
+        # 17 Pro Max: sin 1 TB Plata ni 2 TB Azul Oscuro en Back Market (2026-12-05).
+        self.insert_product(name="iPhone 17 Pro Max", type="Smartphone", image_path="products/iphone-17-pro-max-cosmic-orange.avif")
+        id = self.get_product_by_name(name="iPhone 17 Pro Max")[0]
+        self.insert_spec(product_id=id, uuid="3b304814-4aaf-4164-b625-81e8fd90e4cd", storage="256",  color="Deep Blue")
+        self.insert_spec(product_id=id, uuid="d7b1c4db-bde5-4778-b2f5-bb938c3ece45", storage="256",  color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="ae458319-697e-45f0-8e32-ac483e6285b6", storage="256",  color="Silver")
+        self.insert_spec(product_id=id, uuid="fd94da0c-17ed-4d04-a053-3f5aec7893ab", storage="512",  color="Deep Blue")
+        self.insert_spec(product_id=id, uuid="ce15955f-ad9a-4893-8391-7762159b42bf", storage="512",  color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="65168f20-430a-4801-b85f-53e5547eb3f6", storage="512",  color="Silver")
+        self.insert_spec(product_id=id, uuid="b708772b-8d01-4bff-a75c-e1d50adb8fdd", storage="1000", color="Deep Blue")
+        self.insert_spec(product_id=id, uuid="e4ab60ca-bdd3-4faa-887c-6cfcdbd207e6", storage="1000", color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="17942454-4c3f-4ae4-997f-42d8c057e638", storage="2000", color="Cosmic Orange")
+        self.insert_spec(product_id=id, uuid="529cd0b8-3326-4a19-bbad-be3c60d72238", storage="2000", color="Silver")
+
         # --- FIN DEL BLOQUE ---
 
         self.stdout.write(self.style.SUCCESS(
