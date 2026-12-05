@@ -3,6 +3,10 @@
 Documento de traspaso para continuar en otra sesión. Resume lo decidido y hecho
 en la sesión del 2026-12-05 y lo que queda pendiente.
 
+**Estado:** Francia está en producción desde el 2026-12-05 (paso 3). Lo
+siguiente es **Alemania (`de-de`) e Italia (`it-it`)**: ver el paso 4 al
+final del documento.
+
 ## Contexto y objetivo
 
 - Tenemos afiliación de Back Market en Awin para **ES** (advertiser 25199) y
@@ -144,10 +148,21 @@ Estados en FR: État correct, Très bon état, Parfait état, Premium.
 
 ---
 
-## Pendiente — Paso 3: añadir Francia (`fr-fr`)
+## Hecho — Paso 3: añadir Francia (`fr-fr`)
 
-> **Estado (2026-12-05):** implementado en la rama `feat/fr-market`, sin
-> subir a `main`. Decisiones tomadas:
+> **Estado (2026-12-05):** desplegado en prod. La rama `feat/fr-market` se
+> fusionó en `dev` y se borró.
+>
+> | Commit | Qué |
+> |---|---|
+> | `eba0156` | Backend FR: `slug_fr` (0006), mercado FR con suelo 24h (0007), emails, colores, `ACTIVE_MARKETS`, spider |
+> | `b9234bd` | Frontend `fr-fr`: traducciones, legales, enlaces sin afiliar |
+> | `a8babff` | Los 10 artículos del blog en francés |
+> | `056562c` | `outboundRel(locale)`: sin `rel="sponsored"` en mercados sin afiliación |
+> | `567f719` | `formatStorage()`: unidad de almacenamiento por idioma (Go/To en FR, 1 TB) |
+> | `9aadabf` | JSON-LD de producto con descripción y colores traducidos |
+>
+> Decisiones:
 > - Mercado FR creado por la migración `0007_market_fr` con
 >   `min_scrape_interval_hours=24`; `'FR'` añadido a `ACTIVE_MARKETS` y el
 >   `entrypoint.sh` ejecuta `importar_variantes --market=FR` (crea 7 ofertas por
@@ -162,65 +177,67 @@ Estados en FR: État correct, Très bon état, Parfait état, Premium.
 > - Legal FR: autoridad de control CNIL; ley aplicable española sin perjuicio
 >   de las normas imperativas de consumo (revisar). Los textos de afiliación
 >   dicen "peuvent être des liens d'affiliation", válidos antes y después de Awin FR.
+>
+> La lista de abajo es la que se siguió para FR; se deja como referencia.
 
 Al terminar, hay que llevar las decisiones relevantes a `CONTEXT.md` si
 cambian alguna regla.
 
 ### Backend
 
-- [ ] **Mercado:**
+- [x] **Mercado:**
   - Añadir a `MARKET_SEED` (`backend/api/models.py`):
     `dict(code='FR', country_code='fr', currency='EUR', domain='backmarket.fr', language='fr', locale='fr-fr')`.
   - Crear el mercado en prod. `Market.seed()` usa `get_or_create`, así que
     hay que comprobar dónde se llama, o crearlo con una data migration.
   - Ponerle `min_scrape_interval_hours=24` hasta que aprueben la afiliación
     (en el admin o en la propia migración).
-- [ ] **Slug:**
+- [x] **Slug:**
   - Añadir la columna `Spec.slug_fr` (SlugField, `db_index`, null/blank,
     igual que `slug_en`). La migración será la `0006`, encima de
     `0005_search_query`.
   - En `backend/api/i18n.py`: añadir `'fr': 'slug_fr'` a
     `SPEC_SLUG_FIELDS` y `'fr': 'reconditionne'` a `SPEC_SLUG_PREFIX`.
     `slugify` quita el acento.
-- [ ] **Colores:**
+- [x] **Colores:**
   - En `backend/api/management/commands/importar_variantes.py`, crear
     `COLOR_TO_FR` (equivalente a `COLOR_TO_ES`, línea ~58) y añadirlo a
     `COLOR_NAMES`.
   - Volver a ejecutar el importador para rellenar `slug_fr`. En las specs
     existentes solo actualiza los slugs de idiomas que no son el por
     defecto.
-- [ ] **Ofertas FR:**
+- [x] **Ofertas FR:**
   - Comprobar cómo crea el importador las ofertas por mercado. Tienen que
     salir con URL `https://www.backmarket.fr/fr-fr/p/-/{uuid}`.
   - Puede que haya que pasarle el mercado como argumento.
-- [ ] **Emails:**
+- [x] **Emails:**
   - Añadir los asuntos `'fr'` en `EMAIL_SUBJECTS`.
   - Crear las plantillas `price_drop_fr.html`, `alert_confirmation_fr.html`,
     `password_reset_fr.html` y `contact_notification_fr.html` en
     `backend/api/templates/emails/`.
   - El test de `BackendI18nTests` comprueba que existe una plantilla por
     idioma.
-- [ ] **Afiliación:** no tocar `AWIN_ADVERTISER_IDS`
+- [x] **Afiliación:** no tocar `AWIN_ADVERTISER_IDS`
   (`backend/config/settings.py`). Si el mercado no tiene ID,
   `build_outbound_url` (`backend/api/services.py`) ya devuelve `offer.url`
   sin afiliar. Cuando aprueben FR, se añade
   `'FR': os.getenv('AWIN_MID_FR', '25197')`.
-- [ ] **Verificar:**
+- [x] **Verificar:**
   - Comprobar que `views.py` y `serializers.py` aceptan `?market=FR`: stats
     por mercado, sitemap, top_specs y la vista que resuelve slugs.
   - Ejecutar los tests y `makemigrations --check`.
 
 ### Frontend
 
-- [ ] **Locale:** añadir a `LOCALE_CONFIG` (`frontend/lib/i18n.ts`):
+- [x] **Locale:** añadir a `LOCALE_CONFIG` (`frontend/lib/i18n.ts`):
   `{ locale: "fr-fr", language: "fr", market: "FR", currency: "EUR", domain: "backmarket.fr", intl: "fr-FR", aliases: ["france"] }`.
-- [ ] **Slug:**
+- [x] **Slug:**
   - Añadir `fr: "slug_fr"` a `SPEC_SLUG_FIELD`.
   - Añadir `fr: "reconditionne"` a `SPEC_SLUG_PREFIX`
     (`frontend/lib/format.ts`).
   - Añadir los colores FR a los mapas de color.
   - Comprobar que la API expone `slug_fr` en los serializers.
-- [ ] **Traducción guiada por el compilador:** ejecutar `tsc` y traducir
+- [x] **Traducción guiada por el compilador:** ejecutar `tsc` y traducir
   cada error (unos 82):
   - Diccionario (`frontend/lib/translations.ts`) y `YES_NO`.
   - `seo-content.ts`, `faq-data.ts` y `seo-utils.ts`.
@@ -231,25 +248,25 @@ cambian alguna regla.
   - `BackMarketLink` y `BlogPostShell`.
   - Ojo: los `tsc` de base ya daban 43 errores previos. Lo que cuenta son
     los nuevos.
-- [ ] **Blog:** los artículos pueden quedarse sin versión FR al principio.
+- [x] **Blog:** los artículos pueden quedarse sin versión FR al principio.
   Decidir si el blog FR muestra lista vacía, oculta la sección o enlaza a
   EN, y que no salgan en el sitemap/hreflang de FR.
-- [ ] **Afiliación** (`frontend/lib/affiliate.ts`):
+- [x] **Afiliación** (`frontend/lib/affiliate.ts`):
   - `AWIN_ADVERTISER_IDS` es `Record<MarketCode, string>`. Pasarlo a
     `Partial<Record<…>>` y hacer que `backMarketAffiliateUrl` devuelva
     `backMarketUrl(locale, path)` sin afiliar si el mercado no tiene ID.
   - Debe coincidir con el comportamiento del backend.
-- [ ] **Textos de marca:** respetar los términos de Back Market en FR
+- [x] **Textos de marca:** respetar los términos de Back Market en FR
   (commit `d0ee4f1`): nada de "certifié", "comme neuf" ni lenguaje de
   descuentos.
-- [ ] **SEO:** después de `next build`, revisar:
+- [x] **SEO:** después de `next build`, revisar:
   - El sitemap incluye `/fr-fr/...`.
   - hreflang `fr-FR` en todas las páginas, canonical e `inLanguage`.
   - `robots`, y la redirección de `/` según `Accept-Language` en el proxy.
 
 ### Despliegue y seguimiento
 
-- [ ] Probar en dev (home server, `~/projects/personal/refurbtrack`, vía
+- [x] Probar en dev (home server, `~/projects/personal/refurbtrack`, vía
   tailscale :8444) antes de subir a `main`.
 - [ ] Después del deploy, vigilar las primeras ejecuciones del scraper FR:
   - Volumen de `sin_oferta` / `MISMATCH`.
@@ -259,23 +276,210 @@ cambian alguna regla.
   Recuerda: cualquier cambio de configuración en GA4 requiere OK explícito
   del usuario.
 
-## Pendiente — Paso 4: después de Francia
+## Pendiente — Paso 4: añadir Alemania (`de-de`) e Italia (`it-it`)
 
-- [ ] **Alemania (`de-de`) y/o Italia (`it-it`):**
-  - Con el paso 3 hecho, es casi todo traducción más la entrada en
-    `LOCALE_CONFIG` y `MARKET_SEED`, el slug, los colores y los emails.
-  - El spider ya funciona: probado en DE e IT.
-  - Mismo esquema de afiliación: sin afiliar y con suelo de 24h hasta que
-    aprueben el programa.
-- [ ] **Al aprobarse cada programa de Awin:**
-  - Añadir su advertiser ID en `settings.py` (env `AWIN_MID_XX`) y en
-    `frontend/lib/affiliate.ts`.
-  - Bajar `min_scrape_interval_hours` del mercado a 0.
-  - Comprobar en Awin que los clics registran el `clickref`.
-- [ ] **Ampliar el catálogo (más adelante):**
-  - iPad y MacBook requieren cambios de modelo: specs distintas a
-    storage/color (chip, RAM, tamaño de pantalla, conectividad), slugs y
-    filtros.
-  - Android, si se hace, empezar por pocos modelos de gama alta.
-  - Al añadir productos, revisar su `scrape_interval_hours`: los modelos
-    antiguos o de poca rotación, a 24h.
+Mismo patrón que Francia (paso 3). Los dos mercados empiezan **sin afiliación**
+y con suelo de scraping de **24h**, hasta que Awin apruebe sus programas.
+Todo lo que FR tuvo que generalizar ya está hecho, así que ahora es sobre todo
+configuración y traducción.
+
+### Cómo organizarlo
+
+- **Un mercado cada vez:** primero DE, después IT. Cada uno en su rama
+  (`feat/de-market`, `feat/it-market`) a partir de `dev`.
+- **No en paralelo:** los dos tocan los mismos archivos (`translations.ts`,
+  `models.py`, `i18n.py`, `importar_variantes.py`, las páginas del footer…),
+  así que dos sesiones a la vez chocarían.
+- Cada paso de abajo vale igual para DE e IT; donde cambia algo se indica
+  con **DE:** / **IT:**.
+
+### Reglas que no cambian (ver `CONTEXT.md`)
+
+- **Push a `main` = deploy a prod.** Probar antes en dev y subir solo con
+  OK del usuario.
+- No poner `current_price` a null cuando no hay stock.
+- Enlaces a la ficha del producto, nunca a la portada.
+- **Términos de marca de Back Market** (regla 8 de `CONTEXT.md`): nada de
+  "certificado", "como nuevo" ni lenguaje de descuentos. Ampliar la regla
+  con los equivalentes:
+  - **DE:** "zertifiziert", "wie neu", "Rabatt", "Sale", "Gutschein".
+  - **IT:** "certificato", "come nuovo", "sconto", "saldi", "promo".
+  - Comparar con el precio nuevo sí está permitido.
+- Cualquier cambio de configuración en GA4 necesita OK explícito del usuario.
+- No tocar `AWIN_ADVERTISER_IDS` hasta que se apruebe el programa del país.
+
+### Antes de empezar: datos a confirmar en la web de Back Market
+
+No inventarlos: mirarlos en backmarket.de / backmarket.it (ficha de un
+iPhone, picker de estados en `__NUXT_DATA__` o la propia página).
+
+- [ ] **Nombres de los 4 estados** en cada idioma (los de FR son État
+  correct, Très bon état, Parfait état, Premium). Van al diccionario del
+  frontend (claves `Fair`, `Good`, `Excellent`, `Premium`) y a los artículos
+  del blog que los citan.
+- [ ] **Garantía y periodo de devolución** que anuncia cada web (FR: al
+  menos 12 meses y 30 días). Se citan en el CTA del blog
+  (`BackMarketLink.tsx`), en las FAQs y en los artículos.
+- [ ] **Nombres de colores de Apple** en cada idioma (Apple DE/IT, p. ej.
+  "Mitternacht", "Polarstern"; "Mezzanotte", "Galassia"), para
+  `COLOR_TO_DE` / `COLOR_TO_IT`.
+- [ ] **Precio oficial (MSRP) de Apple** en DE e IT. FR usa el de ES
+  (`OFFICIAL_MSRP_FR = OFFICIAL_MSRP`), pero los precios de Apple en DE/IT
+  no son iguales a los de ES: mejor tener la tabla correcta.
+- [ ] **Slug del prefijo** "reacondicionado" en cada idioma. Propuesta:
+  **DE:** `generalueberholt` (de "generalüberholt"; ojo, `slugify` de
+  Django daría `generaluberholt`: elegir uno y usar el mismo en backend y
+  frontend). **IT:** `ricondizionato`.
+
+### Backend
+
+- [ ] **Mercado** (`backend/api/models.py`, `MARKET_SEED`):
+  - **DE:** `dict(code='DE', country_code='de', currency='EUR', domain='backmarket.de', language='de', locale='de-de', min_scrape_interval_hours=24)`
+  - **IT:** `dict(code='IT', country_code='it', currency='EUR', domain='backmarket.it', language='it', locale='it-it', min_scrape_interval_hours=24)`
+  - Data migration que lo crea con `get_or_create` y datos congelados,
+    igual que `0007_market_fr.py` (reverse = noop).
+- [ ] **Slug:** `Spec.slug_de` / `Spec.slug_it` (SlugField, `db_index`,
+  null/blank, como `slug_fr`). Migraciones siguientes a la `0007`
+  (comprobar el último número con `ls backend/api/migrations/`).
+  - Ojo: `makemigrations` dentro del contenedor crea el archivo como root.
+    Copiarlo y volverlo a escribir con el usuario normal antes de commitear.
+- [ ] **`backend/api/i18n.py`:** añadir el idioma a `SPEC_SLUG_FIELDS`,
+  `SPEC_SLUG_PREFIX` y `EMAIL_SUBJECTS` (bajada de precio, alerta activada,
+  restablecer contraseña). El docstring del módulo lista los pasos.
+- [ ] **Emails:** plantillas `price_drop_XX.html`, `alert_confirmation_XX.html`,
+  `password_reset_XX.html` y `contact_notification_XX.html` en
+  `backend/api/templates/emails/`, con `<html lang="XX">`.
+  `BackendI18nTests` comprueba que existen.
+- [ ] **Importador** (`backend/api/management/commands/importar_variantes.py`):
+  - `COLOR_TO_DE` / `COLOR_TO_IT` y su entrada en `COLOR_NAMES`.
+  - `OFFICIAL_MSRP_DE` / `OFFICIAL_MSRP_IT` y su uso en `sync_market_msrp`.
+  - Crea 7 ofertas por spec con URL `https://www.backmarket.XX/XX-xx/p/-/{uuid}`.
+- [ ] **`backend/entrypoint.sh`:** añadir
+  `python manage.py importar_variantes --market=DE` (e IT) como la línea de FR.
+- [ ] **Serializers / API:** añadir `slug_de` (o `slug_it`) a
+  `SpecSerializer` y `spec_slug_de` al serializer de ofertas; `"slug_de"` en
+  el payload del hub (`services.py`); el campo en `admin.py`
+  (`list_display`, `search_fields`).
+- [ ] **`views.py`:** el sitemap y `top_specs_for_build` ya excluyen specs sin
+  slug en el idioma del mercado; solo comprobar que `?market=DE` funciona y
+  actualizar el docstring.
+- [ ] **`backend/config/settings.py`:** añadir el código a `ACTIVE_MARKETS`.
+  **No** tocar `AWIN_ADVERTISER_IDS`.
+- [ ] **Spider** (`scraper/scraper/spiders/backmarket.py`): añadir
+  `ACCEPT_LANGUAGE` (**DE:** `'de-DE,de;q=0.9'`, **IT:** `'it-IT,it;q=0.9'`).
+  EUR ya existe. El esquema de UUIDs ya se probó en DE e IT (sección 4).
+- [ ] **Tests** (`backend/api/tests.py`): copiar `FrenchMarketTests` y el test
+  de oferta sin programa Awin, adaptados al mercado. Ejecutar toda la suite y
+  `makemigrations --check`.
+
+### Frontend
+
+- [ ] **Locale** (`frontend/lib/i18n.ts`, `LOCALE_CONFIG`):
+  - **DE:** `{ locale: "de-de", language: "de", market: "DE", currency: "EUR", domain: "backmarket.de", intl: "de-DE", aliases: ["germany", "deutschland"] }`
+  - **IT:** `{ locale: "it-it", language: "it", market: "IT", currency: "EUR", domain: "backmarket.it", intl: "it-IT", aliases: ["italy", "italia"] }`
+  - Más `SPEC_SLUG_FIELD` (`de: "slug_de"`), `SPEC_SLUG_PREFIX`
+    (`frontend/lib/format.ts`) y los tipos en `lib/types.ts`
+    (`slug_de`, `spec_slug_de`).
+- [ ] **Traducción guiada por el compilador:** con la entrada en
+  `LOCALE_CONFIG`, `tsc` marca cada `Record<Language, …>` sin el idioma
+  nuevo. Esa es la lista de tareas. Incluye, entre otros:
+  - Diccionario completo (`lib/translations.ts`), `YES_NO`, nombres de
+    estados y colores. Verificar paridad de claves con ES/EN/FR.
+  - `seo-content.ts`, `faq-data.ts` (`faqDataDE`, `getFaqsDE`), `seo-utils.ts`.
+  - `date-locale.ts` (`date-fns/locale/de` / `it`).
+  - `STORAGE_UNITS` en `format.ts` (**DE** e **IT** usan GB/TB).
+  - Categorías del blog (`lib/blog.ts`), CTA de `BackMarketLink.tsx`,
+    autor y "Sigue leyendo" de `BlogPostShell.tsx`.
+  - Páginas del footer con componentes `XxxDE` / `XxxIT`: about, contact,
+    how-it-works, cookies, privacy, terms y blog (índice).
+  - **Cómo ejecutar `tsc`:** el host no tiene `node_modules`; usar
+    `docker compose exec -T frontend sh -c "cd /app && npx tsc --noEmit"`.
+    La base actual son **41 errores previos**; solo cuentan los nuevos.
+- [ ] **Blog:** traducir los 10 artículos (componentes `XxxDE` / `XxxIT`,
+  slug del idioma en `BLOG_POST_SLUGS` y la entrada en `CONTENT` de
+  `blog/[slug]/page.tsx`).
+  - Partir de la versión ES (mercado en euros) y adaptar al país: garantía
+    y devolución de Back Market en ese país, plataformas locales (p. ej.
+    **DE:** Kleinanzeigen en vez de Wallapop/Leboncoin; **IT:** Subito),
+    vías de reclamación del país.
+  - Los datos de precios de los artículos de noviembre son de Back Market
+    España: decirlo en el texto, como en FR.
+  - Si algún artículo no se traduce todavía, poner `null` en su slug: da
+    404 en ese idioma y sale del sitemap y del hreflang (regla 7 de
+    `CONTEXT.md`).
+- [ ] **Legales** (`components/content/legal/` y `company/`):
+  - Privacidad: autoridad de control (**IT:** Garante per la protezione dei
+    dati personali; **DE:** la autoridad de protección de datos del Land
+    correspondiente / BfDI, revisar).
+  - **DE:** comprobar si hace falta un **Impressum** (aviso legal obligatorio
+    en webs dirigidas a Alemania). Decisión del usuario.
+  - Términos: misma fórmula que FR (ley española sin perjuicio de las normas
+    imperativas de consumo del país). Revisión del usuario.
+  - Textos de afiliación en condicional ("können Affiliate-Links sein" /
+    "possono essere link di affiliazione"), válidos antes y después de Awin.
+- [ ] **Header:** añadir el país a la lista de `lib/mock-data.ts`
+  (`{ code: "DE", name: "Deutschland", flag: "🇩🇪" }` /
+  `{ code: "IT", name: "Italia", flag: "🇮🇹" }`).
+- [ ] **Afiliación:** nada que tocar. `AWIN_ADVERTISER_IDS` es `Partial`;
+  sin ID, `backMarketAffiliateUrl` enlaza directo y `outboundRel` quita
+  `sponsored`.
+- [ ] **`next build`** (en el contenedor o con `node_modules` instalados) y
+  revisar: sitemap con `/de-de/...`, hreflang `de-DE` en todas las páginas,
+  canonical, `inLanguage`, y que `/` redirige a `/de-de` con
+  `Accept-Language: de` (`frontend/proxy.ts`).
+
+### Probar en dev (home server)
+
+- [ ] Fusionar la rama en `dev` (solo con OK del usuario) y reiniciar
+  backend y worker: `docker compose restart web celery_worker`. Eso aplica
+  las migraciones.
+- [ ] **Importar a mano:** el `entrypoint.sh` va copiado dentro de la imagen,
+  así que en dev un reinicio **no** ejecuta la línea nueva del importador:
+  `docker compose exec -T web python manage.py importar_variantes --market=DE`.
+  En prod sí corre solo, porque el deploy reconstruye la imagen.
+- [ ] Comprobar en la shell de Django: mercado con suelo 24, 1491 ofertas,
+  ninguna spec con `slug_de` null, URL de oferta correcta.
+- [ ] Scrapear un producto para ver precios (tarda varios minutos, lanzarlo
+  en segundo plano):
+  `docker compose exec -T -w /app/scraper celery_worker scrapy crawl backmarket -a market=DE -a product_id=5`.
+- [ ] Revisar en https://home-server.tailc5f144.ts.net:8444/de-de/ :
+  - Ficha de modelo y de configuración con precios, todo en el idioma, sin
+    claves crudas, sin términos vetados, unidades de almacenamiento bien.
+  - El botón de ver oferta → `/api/out/<uuid>/` → 302 a backmarket.de
+    sin afiliar y con `rel="nofollow noopener"` (sin `sponsored`).
+  - Blog: índice y los 10 artículos con 200, enlaces internos bien.
+  - Ojo: la ficha de modelo cachea la API 10 minutos
+    (`getModelHub`, `revalidate: 600`). Si se ve sin precios justo después
+    de scrapear, esperar.
+
+### Desplegar y seguir
+
+- [ ] Push de `dev` y fast-forward de `main` (deploy) solo con OK del usuario.
+- [ ] Vigilar las primeras pasadas del scraper en el nuevo mercado: volumen
+  de `sin_oferta` / `MISMATCH`, que se respete el suelo de 24h y las
+  primeras ofertas en el admin.
+- [ ] GSC/GA4 si hace falta (con OK explícito del usuario).
+- [ ] Llevar a `CONTEXT.md` las decisiones que cambien reglas (términos de
+  marca DE/IT, glosario de mercados y locales).
+- [ ] Actualizar este documento con el estado de cada mercado.
+
+### Al aprobarse cada programa de Awin (FR, DE, IT)
+
+- [ ] Añadir el advertiser ID en `backend/config/settings.py`
+  (`'XX': os.getenv('AWIN_MID_XX', '<id>')`) y en `frontend/lib/affiliate.ts`.
+  FR es el 25197 (ya comentado en `affiliate.ts`); los de DE e IT se sabrán
+  al solicitarlos.
+- [ ] Bajar `min_scrape_interval_hours` del mercado a 0 (admin).
+- [ ] Comprobar en Awin que los clics registran el `clickref`.
+- [ ] Revisar los legales del país si hace falta.
+
+## Más adelante: ampliar el catálogo
+
+- iPad y MacBook requieren cambios de modelo: specs distintas a
+  storage/color (chip, RAM, tamaño de pantalla, conectividad), slugs y
+  filtros.
+- Android, si se hace, empezar por pocos modelos de gama alta.
+- Al añadir productos, revisar su `scrape_interval_hours`: los modelos
+  antiguos o de poca rotación, a 24h.
+- Ojo con la elisión francesa "l’{name}" en `translations.ts`: funciona con
+  "iPhone", no con marcas que empiezan por consonante.
