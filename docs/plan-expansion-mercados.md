@@ -154,9 +154,11 @@ Estados en FR: État correct, Très bon état, Parfait état, Premium.
 >   spec y rellena `slug_fr`). MSRP FR = el de ES hasta verificarlo.
 > - Afiliación FR: sin entrada en `AWIN_ADVERTISER_IDS` (backend y frontend):
 >   enlace directo a la ficha de backmarket.fr, sin `rel="sponsored"`.
-> - Blog FR: ningún artículo traducido (`null` en `BLOG_POST_SLUGS`). `/fr-fr/blog`
->   es un aviso `noindex` que enlaza a los blogs EN/ES; los artículos dan 404 en
->   FR y no salen en el sitemap ni en el hreflang.
+> - Blog FR: los 10 artículos traducidos (componentes `XxxFR`, slugs FR en
+>   `BLOG_POST_SLUGS`). Los datos de precios de los artículos de noviembre son
+>   de Back Market España y así se indica en el texto. Se mantiene el mecanismo
+>   genérico: un artículo con `null` en un idioma da 404 allí y sale del sitemap
+>   y del hreflang (para mercados futuros).
 > - Legal FR: autoridad de control CNIL; ley aplicable española sin perjuicio
 >   de las normas imperativas de consumo (revisar). Los textos de afiliación
 >   dicen "peuvent être des liens d'affiliation", válidos antes y después de Awin FR.

@@ -88,19 +88,17 @@ function post(es: string, en: string, fr: string | null): BlogPostSlugs {
   return { slugES: es, slugs: { es, en, fr } };
 }
 
-// FR: ningún artículo traducido todavía. El blog FR muestra un aviso (noindex)
-// que enlaza al blog en inglés y en español.
 export const BLOG_POST_SLUGS: BlogPostSlugs[] = [
-  post("guia-compradores-refurbished", "refurbished-buying-guide", null),
-  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact", null),
-  post("diferencias-entre-marketplaces", "marketplace-comparison", null),
-  post("estrategia-ahorro-temporal", "savings-strategy-timing", null),
-  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked", null),
-  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026", null),
-  post("es-fiable-back-market", "is-back-market-legit", null),
-  post("estados-back-market", "back-market-grades-explained", null),
-  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy", null),
-  post("checklist-movil-reacondicionado", "refurbished-phone-checklist", null),
+  post("guia-compradores-refurbished", "refurbished-buying-guide", "guide-achat-reconditionne"),
+  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact", "impact-environnemental-reconditionne"),
+  post("diferencias-entre-marketplaces", "marketplace-comparison", "comparatif-back-market-amazon-ebay"),
+  post("estrategia-ahorro-temporal", "savings-strategy-timing", "quand-acheter-reconditionne"),
+  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked", "idees-recues-reconditionne"),
+  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026", "tendances-marche-reconditionne-2026"),
+  post("es-fiable-back-market", "is-back-market-legit", "back-market-fiable"),
+  post("estados-back-market", "back-market-grades-explained", "etats-back-market"),
+  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy", "quel-iphone-reconditionne-acheter"),
+  post("checklist-movil-reacondicionado", "refurbished-phone-checklist", "checklist-telephone-reconditionne"),
 ];
 
 const POST_SLUG_MAP: Record<string, BlogPostSlugs> = {};
