@@ -15,6 +15,7 @@ from api.scrape_scheduling import due_scrape_batches, mark_scraped
 MAX_CONCURRENT_PROCESSES = 2   # Concurrencia DENTRO de un mismo mercado
 COOLDOWN_BETWEEN_MARKETS = 30  # Segundos de descanso antes de cambiar de mercado
 LAUNCH_PAUSE = 2               # Pausa entre arranques de spiders
+POLL_INTERVAL = 2              # Cada cuánto se mira si ha terminado algún spider
 
 # Evita que dos ticks se solapen (el worker tiene concurrency=2 y un tick puede
 # durar más de una hora). Si el worker muere, el lock caduca solo.
@@ -48,6 +49,22 @@ def _finish(job, market):
               f"terminó con código {process.returncode}; se reintentará en el próximo tick.")
 
 
+def _finish_any(running, market):
+    """
+    Espera a que termine CUALQUIERA de los spiders en marcha y lo saca de `running`.
+
+    No vale esperar al más antiguo: si el segundo (un producto con menos specs)
+    acaba antes, su hueco quedaría vacío hasta que terminase el primero.
+    """
+    while True:
+        for job in running:
+            if job[0].poll() is not None:
+                running.remove(job)
+                _finish(job, market)
+                return
+        time.sleep(POLL_INTERVAL)
+
+
 def _run_market_batch(batch, scraper_dir):
     """Scrapea los productos pendientes de UN mercado, con concurrencia limitada."""
     market = batch.market
@@ -56,9 +73,9 @@ def _run_market_batch(batch, scraper_dir):
 
     running = []
     for product_id in batch.product_ids:
-        running.append((_launch_spider(product_id, market, scraper_dir), product_id, timezone.now()))
         if len(running) >= MAX_CONCURRENT_PROCESSES:
-            _finish(running.pop(0), market)
+            _finish_any(running, market)
+        running.append((_launch_spider(product_id, market, scraper_dir), product_id, timezone.now()))
         time.sleep(LAUNCH_PAUSE)
 
     for job in running:

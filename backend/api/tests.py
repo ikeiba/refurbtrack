@@ -528,6 +528,7 @@ class RunSpidersManagerTests(TestCase):
         lock = mock.Mock()
         lock.acquire.return_value = lock_acquired
         process = mock.Mock()
+        process.poll.return_value = returncode
         process.wait.return_value = returncode
         process.returncode = returncode
         with mock.patch.object(tasks, '_tick_lock', return_value=lock), \
@@ -558,6 +559,48 @@ class RunSpidersManagerTests(TestCase):
         self.assertTrue(result.startswith("Skipped"))
         popen.assert_not_called()
         lock.release.assert_not_called()
+
+    def test_fills_freed_slot_without_waiting_for_oldest_spider(self):
+        """Si el 2º spider acaba antes que el 1º, el 3º arranca ya, sin esperar al 1º."""
+        from unittest import mock
+        from . import tasks
+        from .models import ProductScrapeState
+        from .scrape_scheduling import MarketBatch
+
+        second = Product.objects.create(
+            category=self.product.category, brand=self.product.brand,
+            name="iPhone 16 Pro", slug="iphone-16-pro",
+        )
+        third = Product.objects.create(
+            category=self.product.category, brand=self.product.brand,
+            name="iPhone 17", slug="iphone-17",
+        )
+
+        def proc(polls_until_done):
+            p = mock.Mock(returncode=0)
+            p.wait.return_value = 0
+            p.poll.side_effect = [None] * polls_until_done + [0] * 100
+            return p
+
+        slow, fast, last = proc(polls_until_done=50), proc(0), proc(0)
+        launched = []
+
+        def popen(cmd, cwd):
+            launched.append(cmd[4])  # 'product_id=<id>'
+            if len(launched) == 3:
+                # El lento no ha terminado: solo se le ha preguntado alguna vez.
+                self.assertFalse(slow.wait.called)
+            return [slow, fast, last][len(launched) - 1]
+
+        batch = MarketBatch(market=self.es, product_ids=[self.product.id, second.id, third.id])
+        with mock.patch.object(tasks.subprocess, 'Popen', side_effect=popen), \
+             mock.patch.object(tasks.time, 'sleep'):
+            tasks._run_market_batch(batch, '/tmp')
+
+        self.assertEqual(
+            launched, [f'product_id={pid}' for pid in (self.product.id, second.id, third.id)]
+        )
+        self.assertEqual(ProductScrapeState.objects.filter(market=self.es).count(), 3)
 
 
 # --- SCRAPER: lectura validada de la ficha de Back Market ---
