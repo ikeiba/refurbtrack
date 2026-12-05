@@ -310,8 +310,21 @@ configuración y traducción.
 
 ### Antes de empezar: datos a confirmar en la web de Back Market
 
-No inventarlos: mirarlos en backmarket.de / backmarket.it (ficha de un
-iPhone, picker de estados en `__NUXT_DATA__` o la propia página).
+**Lo comprueba el agente que implemente el mercado, en la web de Back
+Market, antes de escribir código.** No inventarlos ni sacarlos de memoria, y
+no pedírselos al usuario: abrir backmarket.de / backmarket.it y leerlos.
+
+- **Cómo:** con Playwright (o el navegador disponible) abrir la ficha de
+  un iPhone, p. ej. `https://www.backmarket.de/de-de/p/-/{uuid}` con un
+  `uuid` de una oferta existente, y leer el selector de estados, la
+  garantía y el texto de devolución. Para los estados también vale el
+  picker `grades` de `__NUXT_DATA__` (lo lee
+  `scraper/scraper/offer_page.py`). La web de Apple del país sirve para
+  colores y precios oficiales.
+- **Apuntar lo encontrado** en este documento (con la URL de donde sale)
+  antes de usarlo en el código.
+- Si algo no se puede confirmar en la web, dejarlo marcado como pendiente
+  aquí y avisar al usuario, en vez de adivinarlo.
 
 - [ ] **Nombres de los 4 estados** en cada idioma (los de FR son État
   correct, Très bon état, Parfait état, Premium). Van al diccionario del
