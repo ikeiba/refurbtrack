@@ -7,6 +7,7 @@ import { CookiesES } from "@/components/content/legal/CookiesES"
 import { CookiesEN } from "@/components/content/legal/CookiesEN"
 import { CookiesFR } from "@/components/content/legal/CookiesFR"
 import { CookiesDE } from "@/components/content/legal/CookiesDE"
+import { CookiesIT } from "@/components/content/legal/CookiesIT"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -34,6 +35,6 @@ export default async function CookiesPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: CookiesES, en: CookiesEN, fr: CookiesFR, de: CookiesDE }, locale)
+  const Content = localized({ es: CookiesES, en: CookiesEN, fr: CookiesFR, de: CookiesDE, it: CookiesIT }, locale)
   return <Content locale={locale} />
 }

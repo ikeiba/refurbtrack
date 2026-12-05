@@ -47,6 +47,7 @@ const STORAGE_UNITS: Record<Language, { gb: string; tb: string }> = {
   en: { gb: "GB", tb: "TB" },
   fr: { gb: "Go", tb: "To" },
   de: { gb: "GB", tb: "TB" },
+  it: { gb: "GB", tb: "TB" },
 };
 
 /**
@@ -126,6 +127,7 @@ export function formatDateEs(iso: string | null | undefined): string {
 //   EN: /en-gb/smartphone/apple/iphone-11-pro/refurbished-64gb-gold
 //   FR: /fr-fr/smartphone/apple/iphone-11-pro/reconditionne-64gb-or
 //   DE: /de-de/smartphone/apple/iphone-11-pro/generalueberholt-64gb-gold
+//   IT: /it-it/smartphone/apple/iphone-11-pro/ricondizionato-64gb-oro
 //
 // Formato del slug de spec: {prefijo del idioma}-{storage}gb-{color en ese idioma}
 // El color puede ser de una o varias palabras (ej. "gris-espacial" / "space-gray").
@@ -138,6 +140,7 @@ export const SPEC_SLUG_PREFIX: Record<Language, string> = {
   en: "refurbished",
   fr: "reconditionne", // "reconditionné" sin acento, igual que slugify en el backend
   de: "generalueberholt", // "generalüberholt" transliterado, igual que en el backend
+  it: "ricondizionato",
 };
 
 // Letras que se transliteran antes de quitar acentos, igual que

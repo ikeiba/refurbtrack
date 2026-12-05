@@ -3,11 +3,11 @@
 //
 // Hay dos familias de FAQs:
 //  1. Landing "historial de precios de Back Market": textos estáticos
-//     (faqDataES / faqDataEN / faqDataFR / faqDataDE).
+//     (faqDataES / faqDataEN / faqDataFR / faqDataDE / faqDataIT).
 //  2. Hub de modelo: dependen del productName y de datos dinámicos del hub
 //     (precio mínimo, mínimo histórico, capacidad más barata) →
 //     getFaqsES(productName) / getFaqsEN(productName) / getFaqsFR(productName) /
-//     getFaqsDE(productName).
+//     getFaqsDE(productName) / getFaqsIT(productName).
 //
 // El mismo array se usa para dos propósitos:
 //  1. Poblar el acordeón visual de la FAQ (components/faq.tsx).
@@ -151,9 +151,42 @@ export const faqDataDE: FaqItem[] = [
   },
 ];
 
-/** Devuelve el array de FAQ según el idioma ('es' | 'en' | 'fr' | 'de'). */
+export const faqDataIT: FaqItem[] = [
+  {
+    question: "Cos'è un tracker dei prezzi per Back Market?",
+    answer:
+      "Uno strumento che registra e conserva periodicamente i prezzi dei prodotti ricondizionati venduti su Back Market per mostrarne l'andamento. Su RefurbTrack lo usiamo per calcolare minimo, media e massimo di ogni configurazione e aiutarti a trovare il momento giusto per acquistare.",
+  },
+  {
+    question: "Come posso vedere lo storico dei prezzi di Back Market?",
+    answer:
+      "Scegli un modello (ad esempio l'iPhone 15), apri la sua pagina e seleziona la configurazione che ti interessa. Lì trovi il grafico dell'andamento del prezzo, il minimo e il massimo degli ultimi 30 giorni e il link all'offerta su Back Market.",
+  },
+  {
+    question: "Come capisco se un prezzo di Back Market è buono?",
+    answer:
+      "Confronta il prezzo attuale con il suo minimo e la sua media degli ultimi 30 giorni. Se è vicino al minimo recente o sotto la media, di solito è un buon segnale. RefurbTrack ti mostra questi dati per farti un'idea da solo, senza fare calcoli.",
+  },
+  {
+    question: "Back Market mostra lo storico dei prezzi?",
+    answer:
+      "Back Market non offre uno storico dei prezzi completo e consultabile per ogni prodotto. RefurbTrack ricostruisce questo andamento registrando periodicamente i prezzi e mostrandoteli in grafici e tabelle.",
+  },
+  {
+    question: "Come funziona il monitoraggio dei prezzi?",
+    answer:
+      "RefurbTrack registra i prezzi delle configurazioni su Back Market, ne conserva l'andamento, calcola le statistiche e ti permette di verificare nello storico se il prezzo attuale è davvero conveniente.",
+  },
+  {
+    question: "Quando conviene comprare un telefono ricondizionato?",
+    answer:
+      "Non c'è una regola fissa, ma spesso è un buon momento quando il prezzo della configurazione che cerchi è vicino al suo minimo recente e sotto la media dei 30 giorni. Nello storico di RefurbTrack vedi a che punto si trova.",
+  },
+];
+
+/** Devuelve el array de FAQ según el idioma ('es' | 'en' | 'fr' | 'de' | 'it'). */
 export function getFaqData(language: string | undefined | null): FaqItem[] {
-  return localized({ es: faqDataES, en: faqDataEN, fr: faqDataFR, de: faqDataDE }, language);
+  return localized({ es: faqDataES, en: faqDataEN, fr: faqDataFR, de: faqDataDE, it: faqDataIT }, language);
 }
 
 // ============================================================================
@@ -335,6 +368,48 @@ export function getFaqsDE(
   return items
 }
 
+/** FAQs del Hub de modelo en italiano. */
+export function getFaqsIT(
+  productName: string,
+  data: HubFaqData = { lowest: null, histMin: null, cheapestStorage: null },
+  currency: Currency = "EUR"
+): FaqItem[] {
+  const items: FaqItem[] = []
+
+  if (data.lowest !== null) {
+    items.push({
+      question: `Quanto costa l'${productName} ricondizionato?`,
+      answer: `Il prezzo più basso disponibile in questo momento per l'${productName} ricondizionato su Back Market è di ${formatCurrency(data.lowest, currency, "it")}. I prezzi variano in base a memoria, colore e condizione del dispositivo, quindi conviene confrontare tutte le configurazioni prima di decidere.`,
+    })
+  } else {
+    items.push({
+      question: `Quanto costa l'${productName} ricondizionato?`,
+      answer: `Non abbiamo ancora abbastanza rilevazioni di prezzo per l'${productName} ricondizionato. Appena il nostro tracker avrà registrato il suo andamento, qui mostreremo il prezzo più basso e lo storico.`,
+    })
+  }
+
+  if (data.histMin !== null) {
+    items.push({
+      question: `Qual è il prezzo più basso dell'${productName}?`,
+      answer: `Il prezzo più basso mai rilevato per l'${productName} è di ${formatCurrency(data.histMin, currency, "it")}. È stato raggiunto in un momento preciso; il prezzo attuale può essere diverso.`,
+    })
+  }
+
+  if (data.cheapestStorage) {
+    items.push({
+      question: `Qual è la memoria più economica dell'${productName}?`,
+      answer: `Al momento la configurazione da ${formatStorage(data.cheapestStorage, "it")} è la più economica che abbiamo rilevato per l'${productName}. Guarda i suoi colori e le sue condizioni per trovare l'offerta giusta.`,
+    })
+  }
+
+  items.push({
+    question: `Com'è cambiato il prezzo dell'${productName}?`,
+    answer: `RefurbTrack registra periodicamente i prezzi dell'${productName} su Back Market e calcola minimo, media e massimo di ogni configurazione. In questa pagina trovi lo storico di ogni memoria e colore.`,
+  })
+
+  return items
+}
+
 /** Conveniencia: devuelve las FAQs del Hub según el idioma del mercado. */
 export function getHubFaqs(
   language: Language | string,
@@ -343,6 +418,6 @@ export function getHubFaqs(
   currency?: Currency
 ): FaqItem[] {
   const resolvedCurrency: Currency = currency ?? getCurrency(language)
-  const build = localized({ es: getFaqsES, en: getFaqsEN, fr: getFaqsFR, de: getFaqsDE }, language)
+  const build = localized({ es: getFaqsES, en: getFaqsEN, fr: getFaqsFR, de: getFaqsDE, it: getFaqsIT }, language)
   return build(productName, data, resolvedCurrency)
 }

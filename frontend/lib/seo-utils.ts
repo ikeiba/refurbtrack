@@ -30,6 +30,7 @@ export function generateCategoryCopy(
       en: `Discover our selection of refurbished ${categoryName}. Compare prices and save.`,
       fr: `Découvrez notre sélection de ${categoryName} reconditionnés. Comparez les prix et économisez.`,
       de: `Entdecke unsere Auswahl erneuerter ${categoryName}. Vergleiche die Preise und spare.`,
+      it: `Scopri la nostra selezione di ${categoryName} ricondizionati. Confronta i prezzi e risparmia.`,
     }, language);
   }
 
@@ -76,6 +77,10 @@ export function generateCategoryCopy(
   Finde die besten Preise für Marken wie ${brandList} und spare Geld und CO2-Emissionen.
   Aktuell bekommst du ein Gerät mit 12 Monaten Garantie schon ab ${formattedLowest}.
   Wir verfolgen die Preise jeden Tag, damit du weißt, wann sie am niedrigsten sind.`,
+    it: `Confrontiamo i prezzi di ${count} diversi modelli di ${categoryName} ricondizionati.
+  Trova i prezzi migliori per marchi come ${brandList} e risparmia denaro ed emissioni di CO2.
+  Al momento puoi avere un dispositivo con 12 mesi di garanzia a partire da soli ${formattedLowest}.
+  Seguiamo i prezzi ogni giorno, così sai quando sono al minimo.`,
   }, language);
 }
 
@@ -93,6 +98,7 @@ export function generateBrandCopy(
       en: `Find the best deals on guaranteed refurbished ${categoryName} ${brandName}.`,
       fr: `Trouvez les meilleurs prix sur les ${categoryName} ${brandName} reconditionnés et garantis.`,
       de: `Finde die besten Preise für erneuerte ${categoryName} von ${brandName} mit Garantie.`,
+      it: `Trova i prezzi migliori per ${categoryName} ${brandName} ricondizionati con garanzia.`,
     }, language);
   }
 
@@ -117,5 +123,8 @@ export function generateBrandCopy(
     de: `Entdecke unsere Auswahl erneuerter ${categoryName} von ${brandName}.
   Wir verfolgen die Preise von ${count} ${brandName}-Modellen mit Garantie, damit du zum besten Preis kaufst.
   Hol dir dein Gerät ab ${formattedLowest} und steig auf nachhaltigere Technik um, ohne auf Qualität zu verzichten.`,
+    it: `Scopri la nostra selezione di ${categoryName} ${brandName} ricondizionati.
+  Seguiamo i prezzi di ${count} modelli ${brandName} con garanzia per aiutarti ad acquistare al prezzo migliore.
+  Acquista il tuo dispositivo a partire da ${formattedLowest} e passa a una tecnologia più sostenibile, senza rinunciare alla qualità.`,
   }, language);
 }

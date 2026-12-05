@@ -6,6 +6,7 @@ export const countries: Country[] = [
   { code: "UK", name: "United Kingdom", flag: "🇬🇧" },
   { code: "FR", name: "France", flag: "🇫🇷" },
   { code: "DE", name: "Deutschland", flag: "🇩🇪" },
+  { code: "IT", name: "Italia", flag: "🇮🇹" },
 ]
 
 export const models = [

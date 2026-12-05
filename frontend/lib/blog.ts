@@ -27,12 +27,12 @@ export interface BlogCategory {
 }
 
 export const BLOG_CATEGORIES: BlogCategory[] = [
-  { key: "Todas", labels: { es: "Todas", en: "All", fr: "Tous", de: "Alle" }, slugs: { es: "Todas", en: "all", fr: "tous", de: "alle" } },
-  { key: "Educación", labels: { es: "Educación", en: "Education", fr: "Comprendre", de: "Wissen" }, slugs: { es: "Educación", en: "education", fr: "comprendre", de: "wissen" } },
-  { key: "Sostenibilidad", labels: { es: "Sostenibilidad", en: "Sustainability", fr: "Durabilité", de: "Nachhaltigkeit" }, slugs: { es: "Sostenibilidad", en: "sustainability", fr: "durabilite", de: "nachhaltigkeit" } },
-  { key: "Comparativa", labels: { es: "Comparativa", en: "Comparison", fr: "Comparatifs", de: "Vergleiche" }, slugs: { es: "Comparativa", en: "comparison", fr: "comparatifs", de: "vergleiche" } },
-  { key: "Consejos", labels: { es: "Consejos", en: "Tips", fr: "Conseils", de: "Tipps" }, slugs: { es: "Consejos", en: "tips", fr: "conseils", de: "tipps" } },
-  { key: "Mercado", labels: { es: "Mercado", en: "Market", fr: "Marché", de: "Markt" }, slugs: { es: "Mercado", en: "market", fr: "marche", de: "markt" } },
+  { key: "Todas", labels: { es: "Todas", en: "All", fr: "Tous", de: "Alle", it: "Tutti" }, slugs: { es: "Todas", en: "all", fr: "tous", de: "alle", it: "tutti" } },
+  { key: "Educación", labels: { es: "Educación", en: "Education", fr: "Comprendre", de: "Wissen", it: "Guide" }, slugs: { es: "Educación", en: "education", fr: "comprendre", de: "wissen", it: "guide" } },
+  { key: "Sostenibilidad", labels: { es: "Sostenibilidad", en: "Sustainability", fr: "Durabilité", de: "Nachhaltigkeit", it: "Sostenibilità" }, slugs: { es: "Sostenibilidad", en: "sustainability", fr: "durabilite", de: "nachhaltigkeit", it: "sostenibilita" } },
+  { key: "Comparativa", labels: { es: "Comparativa", en: "Comparison", fr: "Comparatifs", de: "Vergleiche", it: "Confronti" }, slugs: { es: "Comparativa", en: "comparison", fr: "comparatifs", de: "vergleiche", it: "confronti" } },
+  { key: "Consejos", labels: { es: "Consejos", en: "Tips", fr: "Conseils", de: "Tipps", it: "Consigli" }, slugs: { es: "Consejos", en: "tips", fr: "conseils", de: "tipps", it: "consigli" } },
+  { key: "Mercado", labels: { es: "Mercado", en: "Market", fr: "Marché", de: "Markt", it: "Mercato" }, slugs: { es: "Mercado", en: "market", fr: "marche", de: "markt", it: "mercato" } },
 ];
 
 function normalizeCategorySlug(value: string): string {
@@ -84,21 +84,21 @@ export interface BlogPostSlugs {
   slugs: Record<Language, string | null>;
 }
 
-function post(es: string, en: string, fr: string | null, de: string | null): BlogPostSlugs {
-  return { slugES: es, slugs: { es, en, fr, de } };
+function post(es: string, en: string, fr: string | null, de: string | null, it: string | null): BlogPostSlugs {
+  return { slugES: es, slugs: { es, en, fr, de, it } };
 }
 
 export const BLOG_POST_SLUGS: BlogPostSlugs[] = [
-  post("guia-compradores-refurbished", "refurbished-buying-guide", "guide-achat-reconditionne", "ratgeber-erneuerte-geraete-kaufen"),
-  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact", "impact-environnemental-reconditionne", "umweltbilanz-erneuerte-technik"),
-  post("diferencias-entre-marketplaces", "marketplace-comparison", "comparatif-back-market-amazon-ebay", "vergleich-back-market-amazon-ebay"),
-  post("estrategia-ahorro-temporal", "savings-strategy-timing", "quand-acheter-reconditionne", "wann-erneuert-kaufen"),
-  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked", "idees-recues-reconditionne", "mythen-erneuerte-technik"),
-  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026", "tendances-marche-reconditionne-2026", "markttrends-erneuerte-technik-2026"),
-  post("es-fiable-back-market", "is-back-market-legit", "back-market-fiable", "ist-back-market-serioes"),
-  post("estados-back-market", "back-market-grades-explained", "etats-back-market", "back-market-zustaende"),
-  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy", "quel-iphone-reconditionne-acheter", "welches-erneuerte-iphone-kaufen"),
-  post("checklist-movil-reacondicionado", "refurbished-phone-checklist", "checklist-telephone-reconditionne", "checkliste-erneuertes-handy"),
+  post("guia-compradores-refurbished", "refurbished-buying-guide", "guide-achat-reconditionne", "ratgeber-erneuerte-geraete-kaufen", "guida-acquisto-ricondizionato"),
+  post("impacto-ambiental-reacondicionado", "refurbished-environmental-impact", "impact-environnemental-reconditionne", "umweltbilanz-erneuerte-technik", "impatto-ambientale-ricondizionato"),
+  post("diferencias-entre-marketplaces", "marketplace-comparison", "comparatif-back-market-amazon-ebay", "vergleich-back-market-amazon-ebay", "confronto-back-market-amazon-ebay"),
+  post("estrategia-ahorro-temporal", "savings-strategy-timing", "quand-acheter-reconditionne", "wann-erneuert-kaufen", "quando-comprare-ricondizionato"),
+  post("falsos-mitos-reacondicionados", "refurbished-myths-debunked", "idees-recues-reconditionne", "mythen-erneuerte-technik", "falsi-miti-ricondizionato"),
+  post("tendencias-mercado-refurbished-2026", "refurbished-market-trends-2026", "tendances-marche-reconditionne-2026", "markttrends-erneuerte-technik-2026", "tendenze-mercato-ricondizionato-2026"),
+  post("es-fiable-back-market", "is-back-market-legit", "back-market-fiable", "ist-back-market-serioes", "back-market-e-affidabile"),
+  post("estados-back-market", "back-market-grades-explained", "etats-back-market", "back-market-zustaende", "condizioni-back-market"),
+  post("que-iphone-reacondicionado-comprar", "best-refurbished-iphone-to-buy", "quel-iphone-reconditionne-acheter", "welches-erneuerte-iphone-kaufen", "quale-iphone-ricondizionato-comprare"),
+  post("checklist-movil-reacondicionado", "refurbished-phone-checklist", "checklist-telephone-reconditionne", "checkliste-erneuertes-handy", "checklist-telefono-ricondizionato"),
 ];
 
 const POST_SLUG_MAP: Record<string, BlogPostSlugs> = {};

@@ -43,6 +43,7 @@ export interface Spec {
   slug_en?: string;
   slug_fr?: string;
   slug_de?: string;
+  slug_it?: string;
   market?: string;
   currency?: string;
 }
@@ -111,6 +112,7 @@ export interface OfferSummary {
   spec_slug_en?: string;
   spec_slug_fr?: string;
   spec_slug_de?: string;
+  spec_slug_it?: string;
   market?: string;
   currency?: string;
 }
@@ -162,6 +164,7 @@ export interface HubSpec {
   slug_en?: string
   slug_fr?: string
   slug_de?: string
+  slug_it?: string
   storage: string
   color: string
   image: string | null

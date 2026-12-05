@@ -1958,6 +1958,487 @@ const DE: Record<string, string> = {
   contact_send_error: "Die Nachricht konnte nicht gesendet werden",
 };
 
+const IT: Record<string, string> = {
+  // ==================== DATOS DE LA BASE DE DATOS ====================
+
+  // --- ESTADOS (nombres de Back Market IT) ---
+  Fair: "Buono",
+  Good: "Ottimo",
+  Excellent: "Eccellente",
+  Premium: "Premium",
+
+  // --- BATERÍA ---
+  new: "Nuova",
+  standard: "Standard",
+
+  // --- COLORES (nombres oficiales de Apple en Italia) ---
+  Black: "Nero",
+  White: "Bianco",
+  Red: "Rosso",
+  Blue: "Blu",
+  Green: "Verde",
+  Yellow: "Giallo",
+  Purple: "Viola",
+  Pink: "Rosa",
+  Gold: "Oro",
+  Silver: "Argento",
+  "Space Gray": "Grigio siderale",
+  Midnight: "Mezzanotte",
+  "Midnight Green": "Verde notte",
+  "Pacific Blue": "Blu Pacifico",
+  Graphite: "Grafite",
+  "Alpine Green": "Verde alpino",
+  "Sierra Blue": "Azzurro Sierra",
+  Starlight: "Galassia",
+  "Deep Purple": "Viola scuro",
+  "Space Black": "Nero siderale",
+  "Black Titanium": "Titanio nero",
+  "Blue Titanium": "Titanio blu",
+  "Natural Titanium": "Titanio naturale",
+  "White Titanium": "Titanio bianco",
+  "Desert Titanium": "Titanio sabbia",
+  Teal: "Verde acqua",
+  Ultramarine: "Blu oltremare",
+  "Mist Blue": "Azzurro nebbia",
+  Sage: "Salvia",
+  Lavender: "Lavanda",
+  "Cosmic Orange": "Arancione cosmico",
+  "Deep Blue": "Blu profondo",
+
+  // ==================== TEXTO DE INTERFAZ (UI) ====================
+
+  // --- COMÚN ---
+  home: "Home",
+  cancel: "Annulla",
+  error: "Errore",
+  loading: "Caricamento...",
+  from: "Da",
+  alert: "Avviso",
+  any: "Tutti",
+  storage: "Memoria",
+  color: "Colore",
+  condition: "Condizione",
+  battery: "Batteria",
+  view_history: "Vedi lo storico",
+  history: "Storico",
+  price_history_title: "Storico dei prezzi",
+  price_evolution: "Andamento del prezzo",
+  see_offer: "Vedi l'offerta",
+  buy: "Acquista",
+  not_available: "Non disponibile",
+  back_home: "Torna alla home",
+  refurbished: "Ricondizionato",
+  now: "ora",
+  min_abbr: "Min.",
+  product_not_found: "Prodotto non trovato",
+  model_not_found: "Modello non trovato",
+
+  // --- NAVEGACIÓN / HEADER ---
+  search_placeholder: "Cerca prodotti...",
+  toggle_theme: "Cambia tema",
+  user_menu: "Menu utente",
+  logo_alt: "Logo di RefurbTrack",
+  my_account: "Il mio account",
+  my_panel: "La mia area",
+  my_dashboard: "La mia dashboard",
+  logout: "Esci",
+  user_access: "Area utenti",
+  login: "Accedi",
+  register: "Registrati",
+  market_switch_title: "Cambiare mercato?",
+  market_switch_message:
+    "Se cambi mercato, non cambia solo la lingua ma anche il negozio Back Market che seguiamo (prezzi e modelli sono diversi).",
+  confirm: "Conferma",
+
+  // --- FOOTER ---
+  footer_tagline:
+    "Sosteniamo il passaggio all'economia circolare con prezzi trasparenti sulla tecnologia ricondizionata.",
+  footer_products: "Prodotti",
+  footer_iphones: "iPhone",
+  footer_coming_soon: "Prossimamente...",
+  footer_company: "Azienda",
+  about_us: "Chi siamo",
+  how_it_works: "Come funziona",
+  blog: "Blog",
+  contact: "Contatti",
+  footer_legal: "Note legali",
+  privacy: "Privacy",
+  terms: "Termini di utilizzo",
+  cookies: "Cookie",
+  footer_copyright: "© 2026 RefurbTrack. Tutti i diritti riservati.",
+  affiliate_disclosure:
+    "Potremmo ricevere una commissione se acquisti tramite i nostri link. Clicca ",
+  affiliate_disclosure_after:
+    " per saperne di più sul nostro modello di business.",
+  footer_here: "qui",
+
+  // --- BREADCRUMBS ---
+  breadcrumb: "Percorso di navigazione",
+
+  // --- HOME / HERO ---
+  conscious_consumption: "Consumo consapevole: risparmia CO2 e denaro",
+  hero_title_1: "iPhone ricondizionati:",
+  hero_title_2: "confronta i prezzi e risparmia",
+  hero_subtitle:
+    "Guarda lo storico dei prezzi degli iPhone ricondizionati su Back Market con grafici interattivi. Crea avvisi di prezzo e acquista al momento giusto.",
+  choose_your_model: "Scegli il tuo modello",
+  out_of_stock: "Esaurito",
+  vs_new: "invece di {price} da nuovo",
+  reference_source: "Fonte di riferimento: Back Market.",
+  why_refurbished_title: "Perché comprare ricondizionato?",
+  why_refurbished_text:
+    "Per produrre un telefono nuovo bisogna estrarre 200 kg di materie prime. Se scegli un dispositivo ricondizionato eviti il 90% di questo impatto e allunghi la vita di un prodotto perfettamente funzionante.",
+
+  // --- VISTA DE PRODUCTO ---
+  view_comparison_table: "Vedi la tabella di confronto",
+  selected_configuration: "Configurazione selezionata",
+  recorded_on: "Rilevato il {date}",
+  view_offer_on: "Vedi l'offerta su Back Market",
+  view_offer_short: "Vedi l'offerta",
+  available_in: "Disponibile in",
+  select_alternative: "Scegli questa",
+  verdict_lowest: "Prezzo più basso degli ultimi 30 giorni: {pct}% sotto il massimo",
+  verdict_good: "Buon prezzo: {pct}% sotto il massimo dei 30 giorni",
+  chart_click_hint: "Clicca sul grafico per vedere l'offerta su Back Market",
+  chart_cta_today: "Prezzo attuale su Back Market:",
+  out_of_stock_combination: "Esaurito per questa combinazione",
+  last_record: "Ultima rilevazione",
+  min_30d: "Min. (30 gg)",
+  avg_30d: "Media (30 gg)",
+  max_30d: "Max. (30 gg)",
+  calculated_from_records: "Calcolato dalle rilevazioni",
+  no_history_for_config: "Non c'è ancora abbastanza storico per questa configurazione.",
+  no_price_records: "Non ci sono ancora abbastanza rilevazioni di prezzo per mostrare un andamento reale.",
+  also_interesting: "Potrebbe interessarti anche",
+  about_product: "Informazioni sull'{productName}",
+  new_battery: "Batteria nuova",
+  standard_battery: "Batteria standard",
+  view_model_in_color: "Vedi il modello in {color}",
+  remove_from_comparison: "Rimuovi dal confronto",
+
+  // --- COMPARADOR ---
+  add_comparison: "Aggiungi un confronto",
+  compare_prices: "Confronta i prezzi",
+  add_line_hint: "Aggiungi un'altra linea al grafico.",
+  model_label: "Modello",
+  select: "Seleziona",
+  loading_options: "Caricamento delle opzioni...",
+  capacity: "Capacità",
+  view_on_chart: "Vedi nel grafico",
+  combination_not_found: "Questa combinazione di colore e GB non esiste.",
+  no_data_combination: "Nessun dato per questa combinazione.",
+
+  // --- MODAL DE ALERTA ---
+  create_price_alert: "Crea un avviso di prezzo",
+  configure_prefs_hint: "Imposta le tue preferenze qui sotto",
+  current_price: "Prezzo attuale",
+  your_email: "La tua email",
+  notify_if_below: "Avvisami se il prezzo scende sotto",
+  any_storage: "Qualsiasi memoria",
+  any_color: "Qualsiasi colore",
+  any_condition: "Qualsiasi condizione",
+  any_battery: "Qualsiasi batteria",
+  selected_suffix: "Selezionati: {values}",
+  summary_label: "Riepilogo:",
+  notify_to: "Avvisa {email} quando {description} scende sotto {price}",
+  create_alert: "Crea l'avviso",
+  alert_created: "Avviso creato!",
+  alert_created_desc: "Ti avviseremo all'indirizzo {email} appena il prezzo scende.",
+  go_to_dashboard: "Vai alla mia dashboard",
+  missing_data: "Dati mancanti",
+  missing_data_desc: "Controlla di aver selezionato un valore in ogni campo.",
+  could_not_save_alert: "Non è stato possibile salvare l'avviso.",
+
+  // --- CARRUSEL DE MÍNIMOS ---
+  sustainable_lows: "Prezzi ai minimi",
+  sustainable_lows_desc:
+    "I prezzi più bassi del mese per prodotti che danno una seconda vita alla tecnologia.",
+  view_on_backmarket: "Vedi su Back Market",
+  no_link_available: "Nessun link disponibile",
+
+  // --- TABLA DE CONFIGURACIONES (HUB) ---
+  configuration: "Configurazione",
+  current_price_col: "Prezzo attuale",
+  min_30d_col: "Min. 30 gg",
+  max_30d_col: "Max. 30 gg",
+  price_table_title: "Prezzi dell'{productName} per condizione e batteria",
+  price_table_caption: "Prezzo attuale e intervallo dei 30 giorni per ogni combinazione di condizione e batteria su Back Market.",
+  price_table_cheapest: "Il più economico",
+  price_table_updated: "Prezzi aggiornati il {date}.",
+  avg_30d_col: "Media 30 gg",
+  condition_col: "Condizione",
+  alert_col: "Avviso",
+  backmarket_col: "Back Market",
+  history_col: "Storico",
+  create_alert_for: "Crea un avviso per {name}",
+
+  // --- HUB / MODELO ---
+  hub_title: "{productName} ricondizionato: prezzo e storico",
+  hub_subtitle:
+    "Guarda i prezzi e lo storico dell'{productName} ricondizionato su Back Market e confronta le sue configurazioni per acquistare al momento giusto.",
+  lowest_current: "Prezzo attuale più basso",
+  cheapest_now_hint: "Il più economico ora",
+  avg_current: "Prezzo medio attuale",
+  avg_configs_hint: "Media delle configurazioni",
+  historical_min: "Minimo storico",
+  cheapest_recorded_hint: "Prezzo più basso rilevato",
+  configurations: "Configurazioni",
+  updated_suffix: "Aggiornato: {date}",
+  best_price: "Qual è il prezzo migliore?",
+  view_price_history_of: "Vedi lo storico dei prezzi di {name} {storage} {color}",
+  explore_more: "Scopri di più",
+  view_bm_history: "Vedi lo storico dei prezzi di Back Market",
+  view_other_iphones: "Vedi altri modelli di iPhone",
+  seo_section_title: "Prezzo e storico dell'{productName}",
+  faq_title: "Domande frequenti",
+
+  // --- DASHBOARD ---
+  manage_alerts_for: "Gestisci i tuoi avvisi attivi, {user}",
+  no_active_alerts: "Non hai avvisi attivi",
+  no_active_alerts_desc:
+    "Trova un prodotto che ti piace e crea un avviso: ti avviseremo appena il prezzo scende.",
+  explore_products: "Esplora i prodotti",
+  active: "Attivo",
+  notify_drop_below: "Avvisami se il prezzo scende sotto {price}",
+  storage_suffix: "Memoria: {values}",
+  color_suffix: "Colore: {values}",
+  condition_suffix: "Condizione: {values}",
+  battery_suffix: "Batteria: {values}",
+  danger_zone: "Zona pericolosa",
+  stop_notifications: "Interrompi le notifiche",
+  stop_notifications_desc: "Elimina tutti i tuoi avvisi senza eliminare l'account.",
+  delete_alerts: "Elimina gli avvisi",
+  are_you_sure: "Sei sicuro?",
+  will_delete_n_alerts: "Verranno eliminati i tuoi {count} avvisi attivi.",
+  yes_delete: "Sì, elimina",
+  delete_account: "Elimina l'account",
+  delete_account_desc: "Elimina definitivamente il tuo account e tutti i tuoi dati.",
+  delete_account_confirm: "Eliminare l'account in modo definitivo?",
+  delete_account_confirm_desc:
+    "Verranno eliminati il tuo utente {user} e tutti i tuoi dati. L'operazione non può essere annullata.",
+  unsubscribe_completed: "Disiscrizione completata",
+  unsubscribed_all: "Non segui più nessun prodotto.",
+  could_not_process: "Non è stato possibile elaborare la disiscrizione",
+  alert_deleted: "Avviso eliminato",
+  could_not_delete: "Impossibile eliminare",
+  could_not_delete_account: "Non è stato possibile eliminare l'account",
+
+  // --- AUTENTICACIÓN ---
+  welcome_back: "Bentornato",
+  welcome_back_desc: "Inserisci le tue credenziali per accedere alla dashboard",
+  email: "Email",
+  email_placeholder: "tu@email.com",
+  password: "Password",
+  forgot_password: "Password dimenticata?",
+  connecting: "Accesso in corso...",
+  or_continue_with: "Oppure continua con",
+  dont_have_account: "Non hai un account?",
+  sign_up_free: "Registrati gratis",
+  login_error: "Errore di accesso",
+  google_connect_error: "Errore durante l'accesso con Google",
+  google_popup_error: "Errore nella finestra di Google",
+  create_account: "Crea il tuo account",
+  create_account_desc: "Registrati su RefurbTrack per gestire i tuoi avvisi e salvare i preferiti",
+  confirm_password: "Conferma la password",
+  passwords_mismatch: "Le password non coincidono",
+  password_too_short: "La password deve contenere almeno 6 caratteri",
+  creating_account: "Creazione dell'account...",
+  account_creation_error: "Errore durante la creazione dell'account",
+  already_have_account: "Hai già un account?",
+  sign_in: "Accedi",
+  recover_password: "Recupera la password",
+  recover_password_desc:
+    "Inserisci la tua email e ti invieremo un link per reimpostare la password",
+  sending: "Invio in corso...",
+  send_recovery_link: "Invia il link",
+  back_to_login: "Torna all'accesso",
+  email_sent: "✓ Email inviata",
+  email_sent_desc:
+    "Abbiamo inviato un link di recupero a {email}. Controlla la posta in arrivo (e la cartella spam) nei prossimi minuti.",
+  reset_password: "Reimposta la password",
+  enter_new_password: "Inserisci la nuova password",
+  new_password: "Nuova password",
+  password_updated: "Password aggiornata!",
+  redirecting_to_login: "Reindirizzamento all'accesso...",
+  go_to_login_now: "Vai all'accesso",
+  saving: "Salvataggio...",
+  change_password: "Cambia la password",
+
+  // --- BAJAS (UNSUBSCRIBE) ---
+  processing: "Elaborazione...",
+  alert_removed: "Avviso eliminato",
+  unsubscribe_success_desc:
+    "Non segui più questo prodotto e non riceverai più email al riguardo.",
+  unsubscribe_error_desc:
+    "Il link è scaduto o non è valido. Gestisci i tuoi avvisi dalla dashboard.",
+  unsubscribe_all_confirm: "Annullare tutte le iscrizioni?",
+  unsubscribe_all_loading: "Disiscrizione in corso...",
+  miss_you: "Ci mancherai",
+  unsubscribe_all_desc:
+    "Stai per eliminare tutti i tuoi avvisi e il tuo account di iscritto. Non riceverai più email da noi.",
+  unsubscribe_all_confirm_btn: "Sì, elimina tutti i miei avvisi",
+  cancel_back_home: "Annulla e torna alla home",
+  unsubscribe_all_success_desc:
+    "La disiscrizione è confermata. Tutti i tuoi avvisi sono stati eliminati dal nostro sistema.",
+
+  // --- COOKIES ---
+  cookie_banner_text:
+    "Usiamo cookie propri e di terze parti per analizzare il traffico e migliorare la tua esperienza. Alcuni link ai negozi sono link di affiliazione (Awin). Puoi accettare tutti i cookie, rifiutarli o configurare le tue preferenze. Maggiori informazioni nella nostra ",
+  cookie_policy_link: "Cookie policy",
+  configure: "Configura",
+  reject: "Rifiuta",
+  accept_all: "Accetta tutti",
+  cookie_config_title: "Impostazioni dei cookie",
+  cookie_config_desc: "Scegli quali tipi di cookie consenti nel tuo browser.",
+  technical_cookies: "Cookie tecnici (strettamente necessari)",
+  technical_cookies_desc: "Indispensabili per il funzionamento del sito. Non possono essere disattivati.",
+  analytics_cookies: "Cookie analitici",
+  analytics_cookies_desc:
+    "Ci aiutano a capire come usi il sito (Google Analytics, Clarity).",
+  marketing_cookies: "Cookie di marketing / affiliazione",
+  marketing_cookies_desc:
+    "Attivano lo script della nostra rete di affiliazione (Awin) su questo sito. Al momento i link a Back Market Italia non sono link di affiliazione.",
+  save_preferences: "Salva le preferenze",
+
+  // --- METADATA SEO CORTA ---
+  meta_default_title:
+    "RefurbTrack - Confronta i prezzi degli iPhone ricondizionati su Back Market",
+  meta_default_description:
+    "Confronta lo storico dei prezzi degli iPhone ricondizionati (refurbished) su Back Market e trova il momento giusto per acquistare tecnologia ricondizionata.",
+  meta_category_title: "Confronta {category} ricondizionati | RefurbTrack",
+  meta_category_description:
+    "Confronta lo storico dei prezzi di {category} ricondizionati su Back Market e trova il prezzo migliore.",
+  meta_brand_title:
+    "{brand} ricondizionati - Storico dei prezzi | RefurbTrack",
+  meta_brand_description:
+    "Confronta lo storico dei prezzi di {category} {brand} ricondizionati su Back Market e trova il prezzo migliore.",
+  category_heading: "{category} ricondizionati",
+  meta_history_title:
+    "Storico dei prezzi di Back Market e tracker dei prezzi | RefurbTrack",
+  meta_history_description:
+    "Guarda lo storico dei prezzi di Back Market e segui l'andamento dei prezzi dei telefoni ricondizionati. Prima di acquistare, verifica se il prezzo attuale è buono.",
+  history_landing_title: "Storico dei prezzi di Back Market",
+  view_price_history: "Vedi lo storico dei prezzi",
+  tracked_products: "I prodotti che seguiamo",
+  tracked_products_desc: "Questi sono i modelli di cui seguiamo i prezzi su Back Market.",
+  pending_price: "Prezzo non ancora rilevato",
+  configs_suffix: "{count} configurazioni",
+  how_tracker_works: "Come funziona il tracker dei prezzi",
+  real_history_example: "Esempio reale di storico dei prezzi",
+  current_price_stat: "Prezzo attuale",
+  min_30_days: "Min. 30 giorni",
+  avg_30_days: "Media 30 giorni",
+  max_30_days: "Max. 30 giorni",
+  good_time_buy: "È un buon momento per acquistare?",
+  history_by_model: "Storico dei prezzi per modello",
+  explore: "Esplora RefurbTrack",
+  smartphones_refurbished: "Smartphone ricondizionati",
+  price_of_refurbished: "Prezzo dell'{name} ricondizionato",
+  colors_count: "{count} colori",
+  from_lower: "da {price}",
+  hub_price_suffix: "{price} oggi",
+  hub_meta_title: "{name} ricondizionato: prezzo di oggi e storico",
+  spec_meta_title: "{name} ricondizionato: {price} oggi",
+  spec_meta_title_no_price: "{name} ricondizionato: storico dei prezzi",
+  spec_h1: "{name} ricondizionato",
+  spec_jsonld_description: "Confronta i prezzi su Back Market dell'{name} ricondizionato.",
+  spec_h1_subtitle: "Storico dei prezzi di Back Market",
+  configurations_of: "Configurazioni dell'{productName} ricondizionato",
+  hub_meta_desc_with:
+    "Prezzo e storico dell'{productName} ricondizionato su Back Market. Confronta le sue {count} configurazioni — {price} oggi{minPart}.",
+  hub_meta_desc_without:
+    "Prezzo e storico dell'{productName} ricondizionato su Back Market. Confronta le sue {count} configurazioni e l'andamento dei loro prezzi.",
+  hub_meta_min_part: ", minimo a 30 giorni {price}",
+  spec_meta_description:
+    "Storico dei prezzi dell'{productName} ricondizionato su Back Market{priceNow}{minPart}. Confronta le condizioni e acquista in tutta tranquillità.",
+
+  // --- LEGAL / COMPANY PAGES (SHORT SEO) ---
+  meta_privacy_title: "Informativa sulla privacy | RefurbTrack",
+  meta_privacy_description:
+    "Come RefurbTrack protegge i tuoi dati personali: quali dati raccogliamo, come li usiamo e i tuoi diritti secondo il GDPR.",
+  meta_terms_title: "Termini di utilizzo | RefurbTrack",
+  meta_terms_description:
+    "Termini di utilizzo di RefurbTrack: natura del servizio, rapporto con terze parti, responsabilità e limiti.",
+  meta_cookies_title: "Cookie policy | RefurbTrack",
+  meta_cookies_description:
+    "Quali cookie usa RefurbTrack, a cosa servono, come gestirli e perché sono importanti per il nostro modello di business.",
+  meta_about_title: "Chi siamo | RefurbTrack",
+  meta_about_description:
+    "RefurbTrack: tecnologia ricondizionata con uno scopo. Scopri la nostra missione, i nostri valori e il nostro impatto sull'ambiente.",
+  meta_how_it_works_title: "Come funziona RefurbTrack | RefurbTrack",
+  meta_how_it_works_description:
+    "Scopri in 5 passi come seguiamo i prezzi, analizziamo il loro storico e ti avvisiamo per acquistare al momento giusto.",
+  meta_contact_title: "Contatti | RefurbTrack",
+  meta_contact_description:
+    "Contatta il team di RefurbTrack: domande sulla piattaforma, errori nei dati o suggerimenti di miglioramento.",
+  meta_blog_title: "Blog di RefurbTrack | RefurbTrack",
+  meta_blog_description:
+    "Guide, analisi e consigli per acquistare tecnologia ricondizionata in modo intelligente e risparmiare.",
+
+  // --- BLOG POSTS (SHORT SEO) ---
+  meta_blog_guia_title: "Guida completa all'acquisto di dispositivi ricondizionati | RefurbTrack",
+  meta_blog_guia_description:
+    "Tutto quello che devi sapere prima di comprare un telefono, un tablet o un portatile ricondizionato: condizioni, garanzia, batteria e se conviene.",
+  meta_blog_impacto_title: "L'impatto ambientale del ricondizionato: quanto risparmi | RefurbTrack",
+  meta_blog_impacto_description:
+    "Analisi della CO2 evitata, dell'acqua risparmiata e dei rifiuti evitati per ogni dispositivo ricondizionato, con dati verificabili rispetto al nuovo.",
+  meta_blog_marketplaces_title: "Back Market vs Amazon Renewed vs eBay: il confronto completo | RefurbTrack",
+  meta_blog_marketplaces_description:
+    "Confronto tra le principali piattaforme di tecnologia ricondizionata: prezzi, garanzie, resi e quale scegliere in base alle tue esigenze.",
+  meta_blog_ahorro_title: "5 strategie per risparmiare: tempistiche e andamento dei prezzi | RefurbTrack",
+  meta_blog_ahorro_description:
+    "Scopri quando i dispositivi ricondizionati costano meno: stagionalità, Black Friday e lanci di Apple, per acquistare al momento ideale.",
+  meta_blog_mitos_title: "7 falsi miti sul ricondizionato smentiti dai dati | RefurbTrack",
+  meta_blog_mitos_description:
+    "Durano meno? Le batterie sono esaurite? Verifichiamo i miti più diffusi con dati reali.",
+  meta_blog_tendencias_title: "Tendenze 2026 del mercato del ricondizionato: crescita e opportunità | RefurbTrack",
+  meta_blog_tendencias_description:
+    "Analisi della crescita del mercato del ricondizionato, dei modelli più richiesti e delle previsioni per il 2026 con i dati di RefurbTrack.",
+
+  meta_blog_fiable_title: "Back Market è affidabile? Opinioni, garanzia e reclami (2026) | RefurbTrack",
+  meta_blog_fiable_description:
+    "È sicuro comprare su Back Market? Come funziona, cosa copre la garanzia, i rischi reali e come fare un reclamo passo dopo passo.",
+  meta_blog_estados_title: "Condizioni di Back Market spiegate: Buono, Ottimo, Eccellente, Premium | RefurbTrack",
+  meta_blog_estados_description:
+    "Cosa significa ogni condizione di Back Market e quale scegliere, con dati reali sui prezzi.",
+  meta_blog_iphone_title: "Quale iPhone ricondizionato comprare nel 2026: guida per budget | RefurbTrack",
+  meta_blog_iphone_description:
+    "Dall'iPhone 12 all'iPhone 16 Pro ricondizionato: prezzi reali su Back Market, anni di aggiornamenti rimanenti e quale scegliere in base al budget.",
+  meta_blog_checklist_title: "Checklist per il telefono ricondizionato: cosa controllare alla consegna | RefurbTrack",
+  meta_blog_checklist_description:
+    "Checklist passo dopo passo per il tuo iPhone o Android ricondizionato: stato della batteria, parti sconosciute, blocco attivazione, IMEI e altro.",
+
+  // --- BLOG UI (short) ---
+  back_to_blog: "Torna al blog",
+  read_more: "Continua a leggere",
+  read: "Leggi",
+  featured: "IN EVIDENZA",
+  no_posts_in_category: "Nessun articolo in questa categoria",
+  all_categories: "Tutti",
+
+  // --- CONTACT FORM (short) ---
+  contact_full_name: "Nome e cognome *",
+  contact_full_name_placeholder: "Il tuo nome",
+  contact_subject: "Oggetto *",
+  contact_subject_placeholder: "Scegli un oggetto",
+  contact_subject_suggestion: "💡 Suggerimento di miglioramento",
+  contact_subject_collab: "🤝 Proposta di collaborazione",
+  contact_subject_technical: "🔧 Problema tecnico",
+  contact_subject_other: "📩 Altro",
+  contact_message: "Messaggio *",
+  contact_message_placeholder:
+    "Descrivi la tua richiesta nel modo più preciso possibile. Se segnali un errore, indica l'URL del prodotto interessato.",
+  contact_consent: "Inviando questo modulo accetti la nostra ",
+  contact_privacy_link: "Informativa sulla privacy",
+  contact_consent_after: ". Useremo la tua email solo per rispondere alla tua richiesta.",
+  contact_send: "Invia il messaggio",
+  contact_sending: "Invio in corso...",
+  contact_sent_title: "✓ Messaggio inviato",
+  contact_sent_desc:
+    "Grazie per il tuo messaggio. Ti risponderemo entro 24-48 ore nei giorni lavorativi.",
+  contact_send_error: "Non è stato possibile inviare il messaggio",
+};
+
 // Mapa inverso ES → EN, útil para generar slugs o etiquetas en inglés.
 // Se limita a los datos de la base de datos (claves que son valores del backend)
 // para no mezclar UI con slugs.
@@ -1985,6 +2466,7 @@ export const dictionaries: Record<Language, Record<string, string>> = {
   en: EN,
   fr: FR,
   de: DE,
+  it: IT,
 };
 
 /** "Sí"/"No" de `t(true|false)` por idioma. */
@@ -1993,6 +2475,7 @@ const YES_NO: Record<Language, [string, string]> = {
   en: ["Yes", "No"],
   fr: ["Oui", "Non"],
   de: ["Ja", "Nein"],
+  it: ["Sì", "No"],
 };
 
 /** Interpola los placeholders `{clave}` de un texto traducido. */
