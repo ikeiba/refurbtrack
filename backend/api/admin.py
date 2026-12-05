@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 # ¡AÑADIDO ClickEvent a las importaciones!
-from .models import Subscriber, Product, Spec, Offer, PriceHistory, Alert, ClickEvent, Category, Brand, Market, ProductMarketStats, SpecMarketStats
+from .models import Subscriber, Product, Spec, Offer, PriceHistory, Alert, ClickEvent, Category, Brand, Market, ProductMarketStats, SpecMarketStats, ProductScrapeState
 from django.utils.html import format_html
 from django.urls import reverse
 
@@ -42,9 +42,18 @@ class BrandAdmin(admin.ModelAdmin):
 # --- MERCADOS (Internacionalización) ---
 @admin.register(Market)
 class MarketAdmin(admin.ModelAdmin):
-    list_display = ('code', 'country_code', 'currency', 'domain', 'language', 'locale')
-    list_editable = ('currency', 'domain', 'language', 'locale')
+    list_display = ('code', 'country_code', 'currency', 'domain', 'language', 'locale', 'min_scrape_interval_hours')
+    list_editable = ('currency', 'domain', 'language', 'locale', 'min_scrape_interval_hours')
     search_fields = ('code', 'domain', 'locale')
+
+# --- ESTADO DEL SCRAPER (solo lectura: lo escribe el orquestador) ---
+@admin.register(ProductScrapeState)
+class ProductScrapeStateAdmin(admin.ModelAdmin):
+    list_select_related = ('product', 'market')
+    list_display = ('product', 'market', 'last_scraped_at')
+    list_filter = ('market',)
+    ordering = ('last_scraped_at',)
+    readonly_fields = ('product', 'market', 'last_scraped_at')
 
 # --- STATS POR MERCADO (verificación del backfill) ---
 @admin.register(ProductMarketStats)
@@ -72,8 +81,10 @@ class ProductAdmin(admin.ModelAdmin):
         'category',   # <--- AÑADIDO
         'full_slug_path', # <--- AÑADIDO (Ver ruta SEO)
         'min_price_cached', 
-        'market_price'      
+        'market_price',
+        'scrape_interval_hours',
     )
+    list_editable = ('scrape_interval_hours',)
     search_fields = ('name', 'slug')
     list_filter = ('category', 'brand') # <--- ACTUALIZADO
     readonly_fields = ('last_updated', 'lowest_ever_price', 'lowest_ever_date')

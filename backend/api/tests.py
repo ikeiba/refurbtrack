@@ -431,3 +431,126 @@ class UserAgentReasonsTests(TestCase):
               "(KHTML, like Gecko) Mobile/15E148 [Pinterest/iOS]")
         self.assertFalse(is_bot_user_agent(ua))
         self.assertTrue(is_bot_user_agent("Mozilla/5.0 (compatible; Pinterestbot/1.0)"))
+
+
+class ScrapeSchedulingTests(TestCase):
+    def setUp(self):
+        from .scrape_scheduling import due_scrape_batches, mark_scraped
+        self.due = due_scrape_batches
+        self.mark = mark_scraped
+
+        markets = Market.seed()
+        self.es, self.uk = markets['ES'], markets['UK']
+        self.now = timezone.now()
+
+        category = Category.objects.create(name="Smartphone", slug="smartphone")
+        brand = Brand.objects.create(name="Apple", slug="apple")
+        self.new = Product.objects.create(
+            category=category, brand=brand, name="iPhone 16", slug="iphone-16",
+            scrape_interval_hours=12,
+        )
+        self.old = Product.objects.create(
+            category=category, brand=brand, name="iPhone 11", slug="iphone-11",
+            scrape_interval_hours=24,
+        )
+
+    def _as_dict(self, batches):
+        return {b.market.code: b.product_ids for b in batches}
+
+    def test_never_scraped_pairs_are_all_due_in_market_order(self):
+        batches = self.due([self.es, self.uk], now=self.now)
+        self.assertEqual([b.market.code for b in batches], ['ES', 'UK'])
+        self.assertEqual(self._as_dict(batches), {
+            'ES': [self.new.id, self.old.id], 'UK': [self.new.id, self.old.id],
+        })
+
+    def test_product_interval_decides_what_is_due(self):
+        thirteen_hours_ago = self.now - timedelta(hours=13)
+        for product in (self.new, self.old):
+            self.mark(product.id, self.es, thirteen_hours_ago)
+        batches = self.due([self.es], now=self.now)
+        self.assertEqual(self._as_dict(batches), {'ES': [self.new.id]})
+
+    def test_grace_absorbs_tick_drift(self):
+        # Lanzado hace 11h15m con intervalo de 12h: entra en este tick.
+        self.mark(self.new.id, self.es, self.now - timedelta(hours=11, minutes=15))
+        # Lanzado hace 10h: todavía no.
+        self.mark(self.old.id, self.es, self.now - timedelta(hours=10))
+        self.old.scrape_interval_hours = 12
+        self.old.save()
+        self.assertEqual(self._as_dict(self.due([self.es], now=self.now)), {'ES': [self.new.id]})
+
+    def test_market_floor_overrides_shorter_product_interval(self):
+        self.es.min_scrape_interval_hours = 24
+        self.es.save()
+        for product in (self.new, self.old):
+            self.mark(product.id, self.es, self.now - timedelta(hours=13))
+            self.mark(product.id, self.uk, self.now - timedelta(hours=13))
+        batches = self.due([self.es, self.uk], now=self.now)
+        self.assertEqual(self._as_dict(batches), {'UK': [self.new.id]})
+
+    def test_limit_prefers_never_scraped_then_oldest(self):
+        self.mark(self.new.id, self.es, self.now - timedelta(hours=30))
+        self.mark(self.old.id, self.es, self.now - timedelta(hours=50))
+        # UK nunca scrapeado → va primero; después lo más antiguo de ES.
+        batches = self.due([self.es, self.uk], now=self.now, limit=3)
+        self.assertEqual(self._as_dict(batches), {
+            'ES': [self.old.id], 'UK': [self.new.id, self.old.id],
+        })
+
+    def test_mark_scraped_upserts(self):
+        from .models import ProductScrapeState
+        self.mark(self.new.id, self.es, self.now - timedelta(hours=5))
+        self.mark(self.new.id, self.es, self.now)
+        state = ProductScrapeState.objects.get(product=self.new, market=self.es)
+        self.assertEqual(state.last_scraped_at, self.now)
+
+
+@override_settings(ACTIVE_MARKETS=['ES', 'UK'], SCRAPER_MAX_JOBS_PER_TICK=None)
+class RunSpidersManagerTests(TestCase):
+    def setUp(self):
+        markets = Market.seed()
+        self.es, self.uk = markets['ES'], markets['UK']
+        category = Category.objects.create(name="Smartphone", slug="smartphone")
+        brand = Brand.objects.create(name="Apple", slug="apple")
+        self.product = Product.objects.create(
+            category=category, brand=brand, name="iPhone 16", slug="iphone-16",
+        )
+
+    def _run(self, returncode=0, lock_acquired=True):
+        from unittest import mock
+        from . import tasks
+
+        lock = mock.Mock()
+        lock.acquire.return_value = lock_acquired
+        process = mock.Mock()
+        process.wait.return_value = returncode
+        process.returncode = returncode
+        with mock.patch.object(tasks, '_tick_lock', return_value=lock), \
+             mock.patch.object(tasks.subprocess, 'Popen', return_value=process) as popen, \
+             mock.patch.object(tasks.time, 'sleep'):
+            result = tasks.run_spiders_manager()
+        return result, popen, lock
+
+    def test_runs_markets_sequentially_and_records_state(self):
+        from .models import ProductScrapeState
+        result, popen, lock = self._run()
+        launched = [call.args[0][-1] for call in popen.call_args_list]
+        self.assertEqual(launched, ['market=ES', 'market=UK'])
+        self.assertEqual(ProductScrapeState.objects.filter(last_scraped_at__isnull=False).count(), 2)
+        lock.release.assert_called_once()
+        # Recién scrapeado: el siguiente tick no tiene nada que hacer.
+        result, popen, _ = self._run()
+        self.assertEqual(result, "Nothing due")
+        popen.assert_not_called()
+
+    def test_failed_spider_is_retried_next_tick(self):
+        from .models import ProductScrapeState
+        self._run(returncode=1)
+        self.assertFalse(ProductScrapeState.objects.exists())
+
+    def test_skips_when_previous_tick_holds_lock(self):
+        result, popen, lock = self._run(lock_acquired=False)
+        self.assertTrue(result.startswith("Skipped"))
+        popen.assert_not_called()
+        lock.release.assert_not_called()

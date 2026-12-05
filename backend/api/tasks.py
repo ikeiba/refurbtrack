@@ -1,93 +1,122 @@
 # backend/api/tasks.py
 
+import os
 import subprocess
 import time
-import os
+
+import redis
 from celery import shared_task
 from django.conf import settings
-from api.models import Product, Market
+from django.utils import timezone
+
+from api.models import Market
+from api.scrape_scheduling import due_scrape_batches, mark_scraped
+
+MAX_CONCURRENT_PROCESSES = 2   # Concurrencia DENTRO de un mismo mercado
+COOLDOWN_BETWEEN_MARKETS = 30  # Segundos de descanso antes de cambiar de mercado
+LAUNCH_PAUSE = 2               # Pausa entre arranques de spiders
+
+# Evita que dos ticks se solapen (el worker tiene concurrency=2 y un tick puede
+# durar más de una hora). Si el worker muere, el lock caduca solo.
+TICK_LOCK_NAME = 'scraper:tick-lock'
+TICK_LOCK_TIMEOUT = 6 * 60 * 60
+
+
+def _tick_lock():
+    client = redis.Redis.from_url(settings.CELERY_BROKER_URL)
+    return client.lock(TICK_LOCK_NAME, timeout=TICK_LOCK_TIMEOUT, blocking=False)
+
+
+def _launch_spider(product_id, market, scraper_dir):
+    """Lanza UN spider (producto + mercado). cwd=scraper_dir para que encuentre scrapy.cfg."""
+    cmd = [
+        'scrapy', 'crawl', 'backmarket',
+        '-a', f'product_id={product_id}',
+        '-a', f'market={market.code}',
+    ]
+    print(f"🚀 Celery: Lanzando spider producto {product_id} @ {market.code}...")
+    return subprocess.Popen(cmd, cwd=scraper_dir)
+
+
+def _finish(job, market):
+    """Espera a un spider y, si acaba bien, registra la hora a la que se lanzó."""
+    process, product_id, started_at = job
+    if process.wait() == 0:
+        mark_scraped(product_id, market, started_at)
+    else:
+        print(f"⚠️ Celery: Spider producto {product_id} @ {market.code} "
+              f"terminó con código {process.returncode}; se reintentará en el próximo tick.")
+
+
+def _run_market_batch(batch, scraper_dir):
+    """Scrapea los productos pendientes de UN mercado, con concurrencia limitada."""
+    market = batch.market
+    print(f"🌍 Celery: Procesando mercado {market.code} "
+          f"({market.currency}, {market.domain}): {len(batch.product_ids)} productos...")
+
+    running = []
+    for product_id in batch.product_ids:
+        running.append((_launch_spider(product_id, market, scraper_dir), product_id, timezone.now()))
+        if len(running) >= MAX_CONCURRENT_PROCESSES:
+            _finish(running.pop(0), market)
+        time.sleep(LAUNCH_PAUSE)
+
+    for job in running:
+        _finish(job, market)
+    print(f"✅ Celery: Mercado {market.code} completado.")
+
 
 @shared_task
 def run_spiders_manager():
     """
-    Orquestador de Spiders:
-    Lanza spiders individuales por (producto, mercado) controlando la concurrencia.
+    Tick horario del scraper: scrapea solo las parejas (producto, mercado) cuyo
+    intervalo ha vencido (ver `api.scrape_scheduling`), con un máximo de
+    `SCRAPER_MAX_JOBS_PER_TICK` parejas por tick.
 
     REGLA ESTRICTA DE RATE LIMITING:
     El firewall de Back Market es global por IP (no por dominio). Por tanto, los
-    mercados (ES, UK) se iteran SIEMPRE de forma SECUENCIAL: se lanza un mercado,
-    se espera a que terminen todos sus spiders y se aplica un cooldown antes de
-    lanzar el siguiente. NUNCA se lanzan ES y UK en paralelo (ni con un `group` de
-    Celery ni con subprocesos simultáneos), para no duplicar la tasa de peticiones.
+    mercados se iteran SIEMPRE de forma SECUENCIAL: se lanza un mercado, se espera
+    a que terminen todos sus spiders y se aplica un cooldown antes del siguiente.
+    NUNCA se lanzan dos mercados en paralelo, ni dos ticks a la vez (lock en Redis).
     """
-    
-    # 1. Obtenemos IDs de productos (Ya estamos en Django, es directo)
-    product_ids = list(Product.objects.values_list('id', flat=True))
-    
-    if not product_ids:
-        print("📭 No hay productos para scrapear.")
-        return "No products"
+    lock = _tick_lock()
+    if not lock.acquire():
+        print("⏭️ Celery: El tick anterior sigue en marcha. Saltando este tick.")
+        return "Skipped: previous tick still running"
 
-    # 2. Mercados activos (orden canónico: ES antes que UK)
-    active_codes = getattr(settings, 'ACTIVE_MARKETS', ['ES'])
-    markets = list(Market.objects.filter(code__in=active_codes).order_by('id'))
-    if not markets:
-        print(f"⚠️ No se encontraron mercados activos para {active_codes}. Saliendo.")
-        return "No markets"
+    try:
+        active_codes = getattr(settings, 'ACTIVE_MARKETS', ['ES'])
+        markets_by_code = {m.code: m for m in Market.objects.filter(code__in=active_codes)}
+        markets = [markets_by_code[c] for c in active_codes if c in markets_by_code]
+        if not markets:
+            print(f"⚠️ No se encontraron mercados activos para {active_codes}. Saliendo.")
+            return "No markets"
 
-    print(f"📦 Celery: Iniciando scraping para {len(product_ids)} productos "
-          f"en {len(markets)} mercados ({', '.join(m.code for m in markets)})...")
+        batches = due_scrape_batches(
+            markets, limit=getattr(settings, 'SCRAPER_MAX_JOBS_PER_TICK', None)
+        )
+        if not batches:
+            print("😴 Celery: Nada pendiente en este tick.")
+            return "Nothing due"
 
-    # IMPORTANTE: Ruta donde vive el scrapy.cfg dentro del futuro Docker
-    # Asumiremos que en Docker el proyecto estará en /app/scraper
-    SCRAPER_DIR = os.path.join(settings.BASE_DIR.parent, 'scraper')
+        total = sum(len(b.product_ids) for b in batches)
+        print(f"📦 Celery: {total} parejas (producto, mercado) pendientes en "
+              f"{', '.join(b.market.code for b in batches)}.")
 
-    MAX_CONCURRENT_PROCESSES = 2  # Concurrencia DENTRO de un mismo mercado
-    COOLDOWN_BETWEEN_MARKETS = 30  # Segundos de descanso antes de cambiar de mercado
+        scraper_dir = os.path.join(settings.BASE_DIR.parent, 'scraper')
+        for idx, batch in enumerate(batches):
+            _run_market_batch(batch, scraper_dir)
+            # Cooldown antes del siguiente mercado para que no se solapen
+            # peticiones residuales del anterior.
+            if idx < len(batches) - 1:
+                print(f"⏳ Celery: Cooldown de {COOLDOWN_BETWEEN_MARKETS}s antes del "
+                      f"siguiente mercado (regla de rate limiting)...")
+                time.sleep(COOLDOWN_BETWEEN_MARKETS)
 
-    # --- ITERACIÓN SECUENCIAL POR MERCADO (regla de rate limiting) ---
-    for idx, market in enumerate(markets):
-        print(f"🌍 Celery: Procesando mercado {market.code} "
-              f"({market.currency}, {market.domain})...")
-
-        processes = []
-
-        for pid in product_ids:
-            # Comando para lanzar UN spider (producto + mercado)
-            cmd = [
-                'scrapy', 'crawl', 'backmarket',
-                '-a', f'product_id={pid}',
-                '-a', f'market={market.code}',
-            ]
-
-            print(f"🚀 Celery: Lanzando spider producto {pid} @ {market.code}...")
-
-            # Ejecutamos el subproceso
-            # cwd=SCRAPER_DIR es vital para que encuentre scrapy.cfg
-            p = subprocess.Popen(cmd, cwd=SCRAPER_DIR)
-            processes.append(p)
-
-            # Semáforo de concurrencia DENTRO del mercado actual
-            if len(processes) >= MAX_CONCURRENT_PROCESSES:
-                print("⏳ Celery: Slot lleno, esperando liberación...")
-                processes[0].wait()
-                processes.pop(0)
-
-            # Pequeña pausa para no saturar arranque
-            time.sleep(2)
-
-        # Esperar a los rezagados finales del mercado actual
-        for p in processes:
-            p.wait()
-
-        print(f"✅ Celery: Mercado {market.code} completado.")
-
-        # Cooldown antes de pasar al siguiente mercado (salvo el último).
-        # Garantiza que no queden peticiones residuales del mercado anterior
-        # solapándose con el siguiente.
-        if idx < len(markets) - 1:
-            print(f"⏳ Celery: Cooldown de {COOLDOWN_BETWEEN_MARKETS}s antes del "
-                  f"siguiente mercado (regla de rate limiting)...")
-            time.sleep(COOLDOWN_BETWEEN_MARKETS)
-
-    return f"✅ Scraping finalizado para {len(product_ids)} productos en {len(markets)} mercados"
+        return f"✅ Scraping finalizado: {total} parejas en {len(batches)} mercados"
+    finally:
+        try:
+            lock.release()
+        except redis.exceptions.LockError:
+            # El lock caducó durante un tick larguísimo; no hay nada que liberar.
+            pass

@@ -48,6 +48,10 @@ class Market(models.Model):
     language = models.CharField(max_length=2, default='es')   # 'es' | 'en'
     locale = models.CharField(max_length=10)                  # 'es-es' | 'en-gb'
 
+    # Suelo de frecuencia del scraper para TODO el mercado (horas). 0 = sin suelo.
+    # Útil para mercados aún sin afiliación aprobada (ej: 24 = como mucho 1 vez/día).
+    min_scrape_interval_hours = models.PositiveSmallIntegerField(default=0)
+
     @classmethod
     def seed(cls):
         """Crea los mercados canónicos (ES/UK) si no existen. Devuelve {code: Market}."""
@@ -81,6 +85,10 @@ class Product(models.Model):
     name = models.CharField(max_length=255)
     type = models.CharField(max_length=50, choices=ProductType.choices, default=ProductType.OTHER)
     image = models.ImageField(upload_to='products/', null=True, blank=True)
+
+    # Cada cuántas horas se scrapea este producto en cada mercado.
+    # Ej: 12 = 2 veces/día (modelos recientes), 24 = 1 vez/día (modelos antiguos).
+    scrape_interval_hours = models.PositiveSmallIntegerField(default=12)
 
     # CACHÉ NIVEL 1: El precio más bajo absoluto de toda la familia.
     min_price_cached = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True) # Sirve para pintar la tarjeta de la Home: "iPhone 13 - Desde 300€"
@@ -125,6 +133,24 @@ class ProductMarketStats(models.Model):
 
     def __str__(self):
         return f"{self.product.name} @ {self.market.code}"
+
+# --- ESTADO DEL SCRAPER POR (PRODUCTO, MERCADO) ---
+class ProductScrapeState(models.Model):
+    """
+    Cuándo se lanzó por última vez con éxito el scraper de un Product en un Market.
+    El orquestador lo usa para decidir qué parejas (producto, mercado) tocan.
+    """
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='scrape_states')
+    market = models.ForeignKey(Market, on_delete=models.CASCADE, related_name='+')
+    last_scraped_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            UniqueConstraint(fields=['product', 'market'], name='unique_product_market_scrape_state')
+        ]
+
+    def __str__(self):
+        return f"{self.product.name} @ {self.market.code}: {self.last_scraped_at}"
 
 # --- NIVEL 2: LA ESPECIFICACIÓN TÉCNICA (Para el Configurador) ---
 class Spec(models.Model):

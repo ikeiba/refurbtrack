@@ -141,6 +141,11 @@ CELERY_TIMEZONE = "Europe/Madrid"
 # de peticiones simultáneas contra el firewall global de Back Market.
 ACTIVE_MARKETS = ['ES', 'UK']
 
+# Máximo de parejas (producto, mercado) que scrapea cada tick horario del
+# orquestador. Reparte el trabajo acumulado (p.ej. tras un despliegue) entre
+# varios ticks en vez de lanzarlo todo de golpe.
+SCRAPER_MAX_JOBS_PER_TICK = int(os.getenv('SCRAPER_MAX_JOBS_PER_TICK', '8'))
+
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware', # <--- AÑADIR ESTO PRIMERO
     'django.middleware.security.SecurityMiddleware',
