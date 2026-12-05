@@ -747,7 +747,7 @@ class BackMarketSpiderParseTests(TestCase):
         self.new = Offer.objects.create(spec=self.spec, condition="Good", battery_new=True, country="ES", market=self.es)
         self.spider = BackMarketSpider(market='ES')
 
-    def _parse(self, html, grade=11, **extra_meta):
+    def _parse(self, html, grade=11, response_url=None, **extra_meta):
         from scrapy.http import HtmlResponse, Request
         url = f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l={grade}"
         request = Request(url, meta={
@@ -755,7 +755,57 @@ class BackMarketSpiderParseTests(TestCase):
             'offer_ids': {False: self.std.id, True: self.new.id},
             **extra_meta,
         })
-        self.spider.parse(HtmlResponse(url=url, body=html, encoding='utf-8', request=request))
+        self.spider.parse(HtmlResponse(url=response_url or url, body=html, encoding='utf-8', request=request))
+
+    def _with_placeholder_urls(self):
+        base = f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l=11"
+        Offer.objects.filter(pk=self.std.pk).update(url=base)
+        Offer.objects.filter(pk=self.new.pk).update(url=base + "&offerType=7")
+
+    def test_learns_canonical_slug_after_redirect(self):
+        self._with_placeholder_urls()
+        canonical = f"https://www.backmarket.es/es-es/p/iphone-15-128-gb-negro-libre/{UUID_OWN}?l=11"
+        self._parse(
+            _page(_grades(12, selected_price="468.00")), response_url=canonical,
+            redirect_urls=[f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l=11"],
+        )
+        self.std.refresh_from_db()
+        self.new.refresh_from_db()
+        self.assertEqual(self.std.url, canonical)
+        self.assertEqual(self.new.url, canonical + "&offerType=7")
+        self.assertEqual((self.spider.redirigidas, self.spider.slugs_guardados), (1, 2))
+
+        # La siguiente pasada pide la canónica directamente.
+        spec = Spec.objects.prefetch_related('offers').get(pk=self.spec.pk)
+        self.assertEqual(self.spider._known_slug(spec, self.es), "iphone-15-128-gb-negro-libre")
+        uk = Market.objects.get(code='UK')
+        self.assertIsNone(self.spider._known_slug(spec, uk))  # El slug es por mercado
+
+    def test_ignores_redirect_to_another_product(self):
+        self._with_placeholder_urls()
+        other = "8debb43b-0000-4ec4-8589-9520e9eaa983"
+        self._parse(
+            _page(_grades(12, selected_price="468.00")),
+            response_url=f"https://www.backmarket.es/es-es/p/otro-movil/{other}?l=11",
+            redirect_urls=[f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l=11"],
+        )
+        self.std.refresh_from_db()
+        self.assertIn("/p/-/", self.std.url)
+        self.assertEqual(self.spider.slugs_guardados, 0)
+
+    def test_importer_keeps_learned_canonical_slug(self):
+        from .management.commands.importar_variantes import Command
+        importer = Command(stdout=StringIO())
+        importer.market = self.es
+        importer.insert_spec(self.spec.product_id, UUID_OWN, "128", "Black")
+        offer = Offer.objects.get(spec=self.spec, market=self.es, condition="Good", battery_new=True)
+        self.assertIn("/p/-/", offer.url)
+
+        canonical = offer.url.replace("/p/-/", "/p/iphone-15-128-gb-negro-libre/")
+        Offer.objects.filter(pk=offer.pk).update(url=canonical)
+        importer.insert_spec(self.spec.product_id, UUID_OWN, "128", "Black")
+        offer.refresh_from_db()
+        self.assertEqual(offer.url, canonical)
 
     def test_records_download_latency_and_reports_it_on_close(self):
         self._parse(_page(_grades(12, selected_price="468.00")), download_latency=14.5)

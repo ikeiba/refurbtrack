@@ -3,6 +3,7 @@ from api.models import Product, Spec, Offer, Category, Brand, Market, ProductMar
 from django.utils.text import slugify
 
 from api import i18n
+from api.backmarket_urls import known_slug, with_product_slug
 
 class Command(BaseCommand):
     help = 'Carga inicial de productos, specs y genera la matriz de ofertas vacías con imágenes'
@@ -591,6 +592,11 @@ class Command(BaseCommand):
                     
                     # IMPORTANTE: Si la oferta ya existía (created=False) pero no tenía URL
                     # o mercado (porque acabamos de añadir los campos), se los actualizamos ahora.
+                    # Conservamos el slug canónico que haya aprendido el scraper
+                    # (ver api/backmarket_urls.py): volver a `-` costaría un 301 por página.
+                    canonical = known_slug(offer.url, uuid) if not created else None
+                    if canonical:
+                        final_url = with_product_slug(final_url, canonical)
                     if not created and (offer.url != final_url or offer.market_id != self.market.id):
                         offer.url = final_url
                         offer.market = self.market

@@ -7,6 +7,7 @@ from scrapy.exceptions import IgnoreRequest
 from django.utils import timezone
 
 from api.services import check_alerts_for_product
+from api.backmarket_urls import PLACEHOLDER_SLUG, known_slug, product_slug, with_product_slug
 
 from scraper import offer_page
 from scraper.offer_page import read_grade_quote
@@ -22,6 +23,8 @@ class BackMarketSpider(scrapy.Spider):
         self.precios = 0       # Precios guardados
         self.sin_oferta = 0    # Ofertas sin precio válido (sin stock en ese estado/batería)
         self.latencias = []    # download_latency (s) de cada respuesta: cuánto tarda Back Market
+        self.redirigidas = 0   # Respuestas que llegaron tras un 301 (slug no canónico)
+        self.slugs_guardados = 0  # Ofertas a las que se les ha guardado el slug canónico
         self.start_time = None
 
         # --- PARÁMETRO DE MERCADO (-a market=UK) ---
@@ -123,7 +126,11 @@ class BackMarketSpider(scrapy.Spider):
         self.logger.warning(f"🚀 INICIANDO SCRAPER PARA {specs.count()} PRODUCTOS...")
         
         for spec in specs:
-            base_url = f"https://www.{market.domain}/{market.locale}/p/-/{spec.back_market_uuid}"
+            # Con el slug canónico Back Market sirve la ficha directamente; con el
+            # placeholder `-` responde 301 y cada página nos cuesta dos peticiones.
+            # El slug se aprende en `parse` la primera vez que nos redirigen.
+            slug = self._known_slug(spec, market) or PLACEHOLDER_SLUG
+            base_url = f"https://www.{market.domain}/{market.locale}/p/{slug}/{spec.back_market_uuid}"
 
             # UNA petición por ESTADO (no por oferta): la página `?l=<estado>`
             # trae el precio con batería estándar y con batería nueva, así que
@@ -149,16 +156,54 @@ class BackMarketSpider(scrapy.Spider):
                 )
 
     @staticmethod
-    def _offers_by_condition(spec, market):
-        """{condición: {battery_new: offer_id}} de las ofertas de `spec` en `market`."""
-        grouped = {}
+    def _market_offers(spec, market):
+        """Ofertas de `spec` en `market` (de las prefetcheadas)."""
         for offer in spec.offers.all():
-            # Solo las ofertas de ESTE mercado. Durante la transición (ofertas
-            # sin market backfilleado) hacemos fallback al country.
+            # Durante la transición (ofertas sin market backfilleado) hacemos
+            # fallback al country.
             if offer.market_id is not None and offer.market_id != market.id:
                 continue
             if offer.market_id is None and offer.country != market.code:
                 continue
+            yield offer
+
+    @classmethod
+    def _known_slug(cls, spec, market):
+        """Slug canónico ya aprendido para `spec` en `market`, o None."""
+        for offer in cls._market_offers(spec, market):
+            slug = known_slug(offer.url, spec.back_market_uuid)
+            if slug:
+                return slug
+        return None
+
+    def _learn_canonical_slug(self, response, offers):
+        """
+        Si Back Market nos ha redirigido a la ficha canónica, guarda su slug en las
+        URLs de estas ofertas para pedirla directamente en las próximas pasadas.
+        Si algún día cambia el slug, habrá otro 301 y se vuelve a aprender solo.
+        """
+        if not response.meta.get('redirect_urls'):
+            return
+        self.redirigidas += 1
+        slug = known_slug(response.url, response.meta['spec_uuid'])
+        if not slug:
+            return  # Redirección a otra cosa (otra ficha, una categoría...): no nos fiamos
+        changed = []
+        for offer in offers:
+            new_url = with_product_slug(offer.url, slug)
+            if new_url != offer.url:
+                offer.url = new_url
+                changed.append(offer)
+        if changed:
+            # bulk_update no dispara signals: solo cambia la URL, no el precio.
+            Offer.objects.bulk_update(changed, ['url'])
+            self.slugs_guardados += len(changed)
+
+    @classmethod
+    def _offers_by_condition(cls, spec, market):
+        """{condición: {battery_new: offer_id}} de las ofertas de `spec` en `market`."""
+        grouped = {}
+        for offer in cls._market_offers(spec, market):
             grouped.setdefault(offer.condition, {})[offer.battery_new] = offer.id
         return grouped
 
@@ -214,6 +259,7 @@ class BackMarketSpider(scrapy.Spider):
             self.logger.info(f"🚫 Sin stock en estado {grade} | {spec_str} | {self.market_code}")
 
         offers = Offer.objects.select_related('spec', 'spec__product').in_bulk(meta['offer_ids'].values())
+        self._learn_canonical_slug(response, offers.values())
         for battery_new, offer_id in meta['offer_ids'].items():
             offer = offers.get(offer_id)
             if offer is None:
@@ -306,4 +352,7 @@ class BackMarketSpider(scrapy.Spider):
                 f"🌐 Latencia de descarga: media {media:.2f}s · máx {max(self.latencias):.2f}s "
                 f"({len(self.latencias)} respuestas)"
             )
+        self.logger.warning(
+            f"↪️  Redirigidas (301): {self.redirigidas} · URLs canónicas guardadas: {self.slugs_guardados}"
+        )
         self.logger.warning("=" * 60)
