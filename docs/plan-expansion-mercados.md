@@ -312,8 +312,10 @@ cambian alguna regla.
 >   Codice privacy) y de `TermsIT.tsx` (ley española sin perjuicio de las
 >   normas imperativas de consumo; responsabilidad limitada salvo dolo o
 >   culpa grave, art. 1229 c.c.). Hasta entonces no se dan por buenos.
-> - **Pendiente menor:** la etiqueta literal del selector de estados y de la
->   batería nueva en la ficha de backmarket.it (403), como en DE.
+> - Etiquetas de la ficha confirmadas por el usuario (2026-12-05): los
+>   estados son Buono/Ottimo/Eccellente/Premium y las opciones de batería
+>   "standard" y "nuova". Coinciden con la UI ("Batteria standard" /
+>   "Batteria nuova").
 
 > **Estado DE (2026-12-05):** en producción (`b9cf048`). Toda la checklist de abajo está hecha para DE salvo lo
 > marcado como pendiente; las casillas se dejan sin marcar para IT.
@@ -342,9 +344,10 @@ cambian alguna regla.
 >   `PrivacyDE.tsx` remite al formulario de contacto, igual que en ES.
 > - **Pendiente del usuario:** autoridad de control en `PrivacyDE.tsx` (texto provisional: la del Land
 >   + lista de la BfDI) y revisión de `TermsDE.tsx`.
-> - **Pendiente menor:** la etiqueta literal del selector de estados y de la
->   batería nueva en la ficha de backmarket.de (403 al navegador
->   automatizado). No afecta al código: el spider lee el picker `grades` por
+> - Etiquetas de la ficha confirmadas por el usuario con captura de
+>   backmarket.de (2026-12-05): estados Gut/Sehr gut/Hervorragend/Premium y
+>   opciones de batería "Standard-Akku" y "Neuer Akku" (bajo "Wähle eine
+>   Akku-Option"). Coinciden con la UI. El spider lee el picker `grades` por
 >   `id`, no por texto.
 > - **Ojo con `next build` en el contenedor de dev:** hay que pasar
 >   `-e NODE_ENV=production` (con `development` el prerender falla con
@@ -479,9 +482,10 @@ alemán. El selector de la ficha se contrasta en el scrapeo de dev (picker
   "Ab 1.099 €" y iPhone 16 999 € (https://www.apple.com/de/shop/buy-iphone).
   Ojo: la tabla ES (`OFFICIAL_MSRP`) no sigue en todos los modelos el
   criterio de lanzamiento de su comentario (p. ej. iPhone 11 = 589 €).
-- **Pendiente:** la etiqueta literal del selector de estados en la ficha y la
-  de la opción de batería nueva (403). Se revisan en el scrapeo de dev; en la
-  UI usamos nuestro texto ("neuer Akku").
+- **Ficha (confirmado por el usuario con captura de backmarket.de,
+  2026-12-05):** el selector muestra Gut, Sehr gut, Hervorragend y Premium, y
+  la sección "Wähle eine Akku-Option" ofrece "Standard-Akku" y "Neuer Akku",
+  igual que nuestra UI.
 
 #### IT: datos confirmados (2026-12-05)
 
@@ -575,9 +579,9 @@ en italiano. El resto de páginas citadas dieron 200.
 
   La tienda (https://www.apple.com/it/shop/buy-iphone) no muestra precios en
   texto al descargarla, así que no hay referencia del precio actual.
-- **Pendiente:** la etiqueta literal del selector de estados y de la batería
-  nueva en la ficha (403), como en DE. En la UI usamos nuestro texto
-  ("batteria nuova").
+- **Ficha (confirmado por el usuario, 2026-12-05):** el selector muestra
+  Buono, Ottimo, Eccellente y Premium, y las opciones de batería son
+  "standard" y "nuova". En la UI: "Batteria standard" / "Batteria nuova".
 
 - [ ] **Nombres de los 4 estados** en cada idioma (los de FR son État
   correct, Très bon état, Parfait état, Premium). Van al diccionario del
