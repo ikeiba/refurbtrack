@@ -173,8 +173,10 @@ class Command(BaseCommand):
     "Deep Blue": "Bleu Intense",
     }
 
-    # Nombres oficiales de Apple en Alemania (fichas técnicas de support.apple.com/de-de;
-    # ver también COLOR_DE_MAP en el frontend). Red: Apple escribe "(PRODUCT)RED".
+    # Nombres oficiales de Apple en Alemania (fichas técnicas de support.apple.com/de-de).
+    # Deben coincidir con el diccionario `de` de frontend/lib/translations.ts: el
+    # selector de idioma y el hreflang traducen los slugs de color con él, y si
+    # no dan el mismo slug apuntan a URLs que no existen. Red: Apple escribe "(PRODUCT)RED".
     # Pink: "Pink" en el 15 y el 16 (el 13 lo llama "Rosé").
     COLOR_TO_DE = {
     "Black": "Schwarz",
@@ -211,8 +213,9 @@ class Command(BaseCommand):
     "Deep Blue": "Tiefblau",
     }
 
-    # Nombres oficiales de Apple en Italia (fichas técnicas de support.apple.com/it-it;
-    # ver también COLOR_IT_MAP en el frontend). Red: Apple escribe "(PRODUCT)RED".
+    # Nombres oficiales de Apple en Italia (fichas técnicas de support.apple.com/it-it).
+    # Deben coincidir con el diccionario `it` de frontend/lib/translations.ts (ver
+    # COLOR_TO_DE). Red: Apple escribe "(PRODUCT)RED".
     # Ningún color cambia de nombre según el modelo (solo las mayúsculas).
     COLOR_TO_IT = {
     "Black": "Nero",
