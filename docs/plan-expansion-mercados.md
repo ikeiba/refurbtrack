@@ -3,9 +3,11 @@
 Documento de traspaso para continuar en otra sesión. Resume lo decidido y hecho
 en la sesión del 2026-12-05 y lo que queda pendiente.
 
-**Estado:** Francia está en producción desde el 2026-12-05 (paso 3). Lo
-siguiente es **Alemania (`de-de`) e Italia (`it-it`)**: ver el paso 4 al
-final del documento.
+**Estado:** Francia está en producción desde el 2026-12-05 (paso 3).
+**Alemania (`de-de`)** está hecha y probada en dev en la rama
+`feat/de-market` (2026-12-05), pendiente del OK del usuario para fusionar y
+desplegar, y de sus decisiones sobre Impressum y autoridad de control. Lo
+siguiente es **Italia (`it-it`)**: ver el paso 4 al final del documento.
 
 ## Contexto y objetivo
 
@@ -276,7 +278,43 @@ cambian alguna regla.
   Recuerda: cualquier cambio de configuración en GA4 requiere OK explícito
   del usuario.
 
-## Pendiente — Paso 4: añadir Alemania (`de-de`) e Italia (`it-it`)
+## En curso — Paso 4: añadir Alemania (`de-de`) e Italia (`it-it`)
+
+> **Estado DE (2026-12-05):** implementado en `feat/de-market` (sin fusionar
+> en `dev` ni subir). Toda la checklist de abajo está hecha para DE salvo lo
+> marcado como pendiente; las casillas se dejan sin marcar para IT.
+> - Comprobado: 90 tests del backend OK, `makemigrations --check` sin
+>   cambios, `tsc` con los mismos 41 errores de base (diff idéntico) y
+>   `next build` OK (303 páginas).
+> - Dev: como el código va montado, la rama checkoutada ya corre en dev; se
+>   aplicaron las migraciones 0008/0009 y se importó DE a mano (suelo 24h,
+>   1491 ofertas, ningún `slug_de` null, MSRP DE correcto). El scrapeo de
+>   `product_id=5` (iPhone 13) trae precios en EUR; la oferta sale por
+>   `/api/out/<uuid>/` con 302 a backmarket.de sin Awin, con el slug canónico
+>   aprendido, y `rel="nofollow noopener"`. Las 10 entradas del blog, el
+>   índice, las páginas del footer y las fichas dan 200; `/` con
+>   `Accept-Language: de-DE` o `de-AT` redirige a `/de-de`; canonical,
+>   hreflang (`de-de`, en minúsculas como el resto de locales) y
+>   `inLanguage: de-DE` en el blog, bien.
+> - Además de la checklist: transliteración ä/ö/ü/ß → ae/oe/ue/ss en el slug
+>   (`SLUG_TRANSLITERATION` en `backend/api/i18n.py` y `lib/format.ts`; IT no
+>   la necesita), `Decimal(str(price))` en `sync_market_msrp` para que un
+>   MSRP con céntimos (876,30) no se reescriba en cada importación, y los
+>   comentarios de `lib/affiliate.ts` ("hoy FR y DE").
+> - Registro: "du", como Back Market DE. Término: "erneuert"
+>   ("generalüberholt"/"refurbished" solo en SEO).
+> - **Pendiente del usuario:** Impressum (decisión suya; ver abajo),
+>   autoridad de control en `PrivacyDE.tsx` (texto provisional: la del Land
+>   + lista de la BfDI) y revisión de `TermsDE.tsx`.
+> - **Pendiente menor:** la etiqueta literal del selector de estados y de la
+>   batería nueva en la ficha de backmarket.de (403 al navegador
+>   automatizado). No afecta al código: el spider lee el picker `grades` por
+>   `id`, no por texto.
+> - **Ojo con `next build` en el contenedor de dev:** hay que pasar
+>   `-e NODE_ENV=production` (con `development` el prerender falla con
+>   `useContext` de null) y, al terminar, `docker compose restart frontend`,
+>   porque el build reescribe manifests que el `next dev` lee y deja la web
+>   de dev con 500.
 
 Mismo patrón que Francia (paso 3). Los dos mercados empiezan **sin afiliación**
 y con suelo de scraping de **24h**, hasta que Awin apruebe sus programas.
@@ -325,6 +363,89 @@ no pedírselos al usuario: abrir backmarket.de / backmarket.it y leerlos.
   antes de usarlo en el código.
 - Si algo no se puede confirmar en la web, dejarlo marcado como pendiente
   aquí y avisar al usuario, en vez de adivinarlo.
+
+#### DE: datos confirmados (2026-12-05)
+
+La ficha de producto de backmarket.de (`/de-de/p/-/{uuid}`) y los listados
+devuelven **403** a un navegador automatizado (Playwright y WebFetch), así que
+los estados se han leído en el centro de ayuda oficial de Back Market en
+alemán. El selector de la ficha se contrasta en el scrapeo de dev (picker
+`grades`).
+
+- **Estados** (de menor a mayor): **Gut**, **Sehr gut**, **Hervorragend**,
+  **Premium** (Fair, Good, Excellent, Premium).
+  Fuente: https://help.backmarket.com/de-de/articles/844928-in-welchem-zustand-wird-mein-gerat-sein
+  ("Smartphones … gibt es in vier Zuständen: Premium, Hervorragend, Sehr gut,
+  Gut"). Descripciones: Premium "so gut wie keine Gebrauchsspuren … Akkus
+  mindestens 90 %", Hervorragend "Fast keine Gebrauchsspuren", Sehr gut
+  "Leichte Gebrauchsspuren", Gut "Gebrauchsspuren".
+- **Garantía:** 12 meses ("12 Monate Garantie", "12 Monate Händlergarantie").
+  Fuentes: https://www.backmarket.de/de-de/quality,
+  https://www.backmarket.de/de-de/legal/warranty.
+- **Devolución:** 30 días ("30 Tagen Geld zurück", "30 Tage Zeit, um sie …
+  zurückzusenden"; ampliada hasta el 31 de enero para compras entre Black
+  Friday y el 31 de diciembre). Fuentes: https://www.backmarket.de/de-de/quality,
+  https://help.backmarket.com/de-de/articles/845013-ruckgabe-und-ruckerstattungsrichtlinie.
+- **Batería:** todas con al menos 85 % de capacidad ("Mindestens 85 %
+  Akkukapazität", https://www.backmarket.de/de-de/quality).
+- **Término de la marca para "reacondicionado":** Back Market DE usa
+  **"erneuert"** ("Erneuerte Technik für den Planeten", "professionell
+  erneuerte Technik"); "generalüberholt" sale una vez (titular de prensa en
+  `/de-de/about-us`) y "refurbished" solo en la meta description de la portada.
+  Los textos usan "erneuert"; "generalüberholt" y "refurbished" solo como
+  términos de búsqueda en SEO.
+- **Prefijo del slug:** `generalueberholt` (propuesta del plan; es lo que se
+  busca en Alemania). Se translitera ä/ö/ü/ß → ae/oe/ue/ss antes de `slugify`
+  para no perder letras ("Weiß" daría `wei`).
+- **Colores de Apple DE** (fichas técnicas de support.apple.com/de-de):
+
+  | EN (BD) | DE | Fuente |
+  |---|---|---|
+  | Black / White | Schwarz / Weiß | https://support.apple.com/de-de/111865 |
+  | Red | Rot (Apple escribe "(PRODUCT)RED"; como ES "Rojo" y FR "Rouge") | https://support.apple.com/de-de/111865 |
+  | Blue / Green / Yellow | Blau / Grün / Gelb | https://support.apple.com/de-de/111831 |
+  | Purple | Violett (11, 12 y 14) | https://support.apple.com/de-de/111850 |
+  | Pink | Pink (15 y 16; el 13 lo llama "Rosé") | https://support.apple.com/de-de/111831, https://support.apple.com/de-de/111872 |
+  | Gold / Silver | Gold / Silber | https://support.apple.com/de-de/111879 |
+  | Space Gray / Midnight Green | Space Grau / Nachtgrün | https://support.apple.com/de-de/111879 |
+  | Graphite / Pacific Blue | Graphit / Pazifikblau | https://support.apple.com/de-de/111875 |
+  | Midnight / Starlight | Mitternacht / Polarstern | https://support.apple.com/de-de/111872 |
+  | Sierra Blue / Alpine Green | Sierrablau / Alpingrün | https://support.apple.com/de-de/111871 |
+  | Space Black / Deep Purple | Space Schwarz / Dunkellila | https://support.apple.com/de-de/111849 |
+  | Black/White/Blue/Natural Titanium | Titan Schwarz / Titan Weiß / Titan Blau / Titan Natur | https://support.apple.com/de-de/111829 |
+  | Desert Titanium | Titan Wüstensand | https://support.apple.com/de-de/121031 |
+  | Teal / Ultramarine | Blaugrün / Ultramarin | https://www.apple.com/de/iphone-16/specs/ |
+  | Mist Blue / Sage / Lavender | Nebelblau / Salbei / Lavendel | https://www.apple.com/de/iphone-17/specs/ |
+  | Cosmic Orange / Deep Blue | Cosmic Orange / Tiefblau | https://support.apple.com/de-de/125090 |
+
+- **MSRP DE** = precio de lanzamiento del modelo base en Apple Newsroom DE
+  (mismo criterio que el comentario de `OFFICIAL_MSRP`: "precios oficiales de
+  salida"):
+
+  | Modelo | Precio | Fuente (apple.com/de/newsroom/…) |
+  |---|---|---|
+  | iPhone 11 | 799 € | 2019/09/apple-introduces-dual-camera-iphone-11/ |
+  | iPhone 11 Pro | 1.149 € | 2019/09/iphone-11-pro-and-iphone-11-pro-max-the-most-powerful-and-advanced-smartphones/ |
+  | iPhone 12 | 876,30 € (IVA temporal del 16 % en 2020) | 2020/10/apple-announces-iphone-12-and-iphone-12-mini-a-new-era-for-iphone-with-5g/ |
+  | iPhone 12 Pro | 1.120 € (IVA 16 %) | 2020/10/apple-introduces-iphone-12-pro-and-iphone-12-pro-max-with-5g/ |
+  | iPhone 13 | 899 € | 2021/09/apple-introduces-iphone-13-and-iphone-13-mini/ |
+  | iPhone 13 Pro | 1.149 € | 2021/09/apple-unveils-iphone-13-pro-and-iphone-13-pro-max-more-pro-than-ever-before/ |
+  | iPhone 14 | 999 € | 2022/09/apple-introduces-iphone-14-and-iphone-14-plus/ |
+  | iPhone 14 Pro | 1.299 € | 2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/ |
+  | iPhone 15 | 949 € | 2023/09/apple-debuts-iphone-15-and-iphone-15-plus/ |
+  | iPhone 15 Pro | 1.199 € | 2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/ |
+  | iPhone 16 | 949 € | 2024/09/apple-introduces-iphone-16-iphone-16-plus/ |
+  | iPhone 16 Pro | 1.199 € | 2024/09/apple-debuts-iphone-16-pro-iphone-16-pro-max/ |
+  | iPhone 17 | 949 € | 2025/09/apple-introduces-iphone-17/ |
+  | iPhone 17 Pro | 1.299 € | 2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever/ |
+
+  Precio actual en la tienda (2026-12-05), solo como referencia: iPhone 17
+  "Ab 1.099 €" y iPhone 16 999 € (https://www.apple.com/de/shop/buy-iphone).
+  Ojo: la tabla ES (`OFFICIAL_MSRP`) no sigue en todos los modelos el
+  criterio de lanzamiento de su comentario (p. ej. iPhone 11 = 589 €).
+- **Pendiente:** la etiqueta literal del selector de estados en la ficha y la
+  de la opción de batería nueva (403). Se revisan en el scrapeo de dev; en la
+  UI usamos nuestro texto ("neuer Akku").
 
 - [ ] **Nombres de los 4 estados** en cada idioma (los de FR son État
   correct, Très bon état, Parfait état, Premium). Van al diccionario del
