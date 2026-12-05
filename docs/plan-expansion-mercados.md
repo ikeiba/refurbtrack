@@ -753,3 +753,63 @@ en italiano. El resto de páginas citadas dieron 200.
   antiguos o de poca rotación, a 24h.
 - Ojo con la elisión francesa "l’{name}" en `translations.ts`: funciona con
   "iPhone", no con marcas que empiezan por consonante.
+
+### iPhone 14, 15, 16 y 17 Pro Max (añadidos 2026-12-05, rama `feat/pro-max`)
+
+- **Catálogo** (`importar_variantes.py`, cada Pro Max justo después de su
+  Pro): 50 specs, 7 ofertas por spec y mercado en los cinco mercados.
+  `scrape_interval_hours` por defecto (12h).
+
+  | Modelo | Almacenamiento | Colores | Specs |
+  |---|---|---|---|
+  | 14 Pro Max | 128, 256, 512 GB, 1 TB | Space Black, Deep Purple, Gold, Silver | 16 |
+  | 15 Pro Max | 256, 512 GB, 1 TB | Black/Blue/Natural/White Titanium | 12 |
+  | 16 Pro Max | 256, 512 GB, 1 TB | Black/Natural/Desert/White Titanium | 12 |
+  | 17 Pro Max | 256, 512 GB, 1 TB, 2 TB | Deep Blue, Cosmic Orange, Silver | 10 |
+
+- **UUID de Back Market:** los facilitó el usuario el 2026-12-05,
+  copiando la URL de cada opción del selector de almacenamiento y color en
+  backmarket.es. Están en el importador, uno por spec. **No se han
+  verificado contra `__NUXT_DATA__`**: desde el servidor, backmarket.es
+  respondía con el challenge de Cloudflare (403, `testchallengepage`)
+  también tras cambiar la IP. La comprobación queda pendiente: pedir
+  `/es-es/p/-/{uuid}` (una página cada ≥5 s) y confirmar que el item
+  seleccionado de los pickers de almacenamiento y color es ese `productId`.
+- **Pendiente:** el 17 Pro Max no tenía en Back Market ES 1 TB Plata ni
+  2 TB Azul Oscuro (2026-12-05). Añadirlos cuando aparezcan. El 2 TB se
+  guarda como `storage="2000"` (slug `…-2000gb-…`, se muestra "2 TB").
+- **Colores:** los mismos que los de su Pro, todos ya en `COLOR_TO_*` y en
+  `translations.ts`; no hizo falta añadir ninguno.
+- **Imágenes:** copias de las del Pro del mismo color
+  (`iphone-14-pro-max-deep-purple.avif` = `iphone-14-pro-deep-purple.avif`):
+  el diseño es igual. Sustituir si algún día hay imágenes propias.
+- **MSRP** = precio de lanzamiento del modelo base en Apple Newsroom
+  (mismo criterio que las tablas DE e IT). FR usa el de ES.
+
+  | Modelo | ES | UK | DE | IT |
+  |---|---|---|---|---|
+  | 14 Pro Max | 1.469 € | £1,199 | 1.449 € | 1.489 € |
+  | 15 Pro Max | 1.469 € | £1,199 | 1.449 € | 1.489 € |
+  | 16 Pro Max | 1.469 € | £1,199 | 1.449 € | 1.489 € |
+  | 17 Pro Max | 1.469 € | £1,199 | 1.449 € | 1.489 € |
+
+  Fuentes (`apple.com/{es,uk,de,it}/newsroom/…`, la misma nota que el Pro):
+  - 14: `2022/09/apple-debuts-iphone-14-pro-and-iphone-14-pro-max/`. ES
+    "1.469 € sin renovación"; UK "£1199 before trade-in"; DE "1.449 Euro
+    inkl. MwSt. vor Inzahlungnahme"; IT "€1489 prima della permuta".
+  - 15: `2023/09/apple-unveils-iphone-15-pro-and-iphone-15-pro-max/`. ES
+    "desde 1.469 €"; UK "starts at £1,199"; DE "ab 1.449 Euro inkl. MwSt.";
+    IT "prezzo di partenza di €1.489 (IVA incl.)".
+  - 16: `2024/09/apple-debuts-iphone-16-pro-iphone-16-pro-max/` (ES, DE,
+    IT). En UK la URL es otra:
+    `apple.com/uk/newsroom/2024/09/apple-debuts-iphone-16-pro-and-iphone-16-pro-max/`.
+    ES "desde 1.469 €"; UK "starts at £1199"; DE "ab 1.449 Euro inkl.
+    MwSt."; IT "parte da € 1.489 (IVA incl.)".
+  - 17: `2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever/`.
+    ES "desde 1.469 €"; UK "starts at £1,199"; DE "ab 1.449 Euro inkl.
+    MwSt."; IT "parte da €1489".
+- **Listas escritas a mano:** fuera del blog no hay ninguna que dé de alta
+  modelos. `hero-section.tsx` (4 búsquedas de ejemplo), `next.config.ts`
+  (redirecciones antiguas) y `lib/mock-data.ts` (prototipo, ya incluye
+  "iPhone 14 Pro Max") se dejan como están.
+- **Test:** `ProMaxCatalogTests` en `backend/api/tests.py`.
