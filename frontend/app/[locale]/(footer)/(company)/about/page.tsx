@@ -6,6 +6,7 @@ import { t } from "@/lib/translations"
 import { AboutES } from "@/components/content/company/AboutES"
 import { AboutEN } from "@/components/content/company/AboutEN"
 import { AboutFR } from "@/components/content/company/AboutFR"
+import { AboutDE } from "@/components/content/company/AboutDE"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -33,6 +34,6 @@ export default async function AboutPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: AboutES, en: AboutEN, fr: AboutFR }, locale)
+  const Content = localized({ es: AboutES, en: AboutEN, fr: AboutFR, de: AboutDE }, locale)
   return <Content locale={locale} />
 }

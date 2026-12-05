@@ -46,6 +46,7 @@ const STORAGE_UNITS: Record<Language, { gb: string; tb: string }> = {
   es: { gb: "GB", tb: "TB" },
   en: { gb: "GB", tb: "TB" },
   fr: { gb: "Go", tb: "To" },
+  de: { gb: "GB", tb: "TB" },
 };
 
 /**
@@ -124,6 +125,7 @@ export function formatDateEs(iso: string | null | undefined): string {
 //   ES: /es-es/smartphone/apple/iphone-11-pro/reacondicionado-64gb-oro
 //   EN: /en-gb/smartphone/apple/iphone-11-pro/refurbished-64gb-gold
 //   FR: /fr-fr/smartphone/apple/iphone-11-pro/reconditionne-64gb-or
+//   DE: /de-de/smartphone/apple/iphone-11-pro/generalueberholt-64gb-gold
 //
 // Formato del slug de spec: {prefijo del idioma}-{storage}gb-{color en ese idioma}
 // El color puede ser de una o varias palabras (ej. "gris-espacial" / "space-gray").
@@ -135,11 +137,22 @@ export const SPEC_SLUG_PREFIX: Record<Language, string> = {
   es: "reacondicionado",
   en: "refurbished",
   fr: "reconditionne", // "reconditionné" sin acento, igual que slugify en el backend
+  de: "generalueberholt", // "generalüberholt" transliterado, igual que en el backend
+};
+
+// Letras que se transliteran antes de quitar acentos, igual que
+// SLUG_TRANSLITERATION en backend/api/i18n.py ("Weiß" → "weiss", "Grün" → "gruen").
+const SLUG_TRANSLITERATION: Partial<Record<Language, Record<string, string>>> = {
+  de: { ä: "ae", ö: "oe", ü: "ue", ß: "ss", Ä: "Ae", Ö: "Oe", Ü: "Ue" },
 };
 
 /** Normaliza un nombre de color a la forma de slug (sin acentos, minúsculas, guiones). */
-function slugify(value: string): string {
-  return value
+function slugify(value: string, language?: Language): string {
+  const transliteration = language ? SLUG_TRANSLITERATION[language] : undefined;
+  const raw = transliteration
+    ? value.replace(/[äöüßÄÖÜ]/g, (letter) => transliteration[letter] ?? letter)
+    : value;
+  return raw
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -160,7 +173,7 @@ function getColorMaps() {
   const keys = Object.keys(dictionaries.es).filter((k) => DB_KEYS.has(k));
   for (const key of keys) {
     for (const lang of languages) {
-      const slug = slugify(dictionaries[lang][key] ?? key);
+      const slug = slugify(dictionaries[lang][key] ?? key, lang);
       if (!(slug in toKey[lang])) toKey[lang][slug] = key;
       toSlug[lang][key] = slug;
     }

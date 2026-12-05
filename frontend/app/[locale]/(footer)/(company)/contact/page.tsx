@@ -6,6 +6,7 @@ import { t } from "@/lib/translations"
 import { ContactES } from "@/components/content/company/ContactES"
 import { ContactEN } from "@/components/content/company/ContactEN"
 import { ContactFR } from "@/components/content/company/ContactFR"
+import { ContactDE } from "@/components/content/company/ContactDE"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -33,6 +34,6 @@ export default async function ContactPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: ContactES, en: ContactEN, fr: ContactFR }, locale)
+  const Content = localized({ es: ContactES, en: ContactEN, fr: ContactFR, de: ContactDE }, locale)
   return <Content locale={locale} />
 }

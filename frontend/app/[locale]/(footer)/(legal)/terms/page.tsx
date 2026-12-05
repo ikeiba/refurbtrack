@@ -6,6 +6,7 @@ import { t } from "@/lib/translations"
 import { TermsES } from "@/components/content/legal/TermsES"
 import { TermsEN } from "@/components/content/legal/TermsEN"
 import { TermsFR } from "@/components/content/legal/TermsFR"
+import { TermsDE } from "@/components/content/legal/TermsDE"
 
 interface Props {
   params: Promise<{ locale: string }>
@@ -33,6 +34,6 @@ export default async function TermsPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  const Content = localized({ es: TermsES, en: TermsEN, fr: TermsFR }, locale)
+  const Content = localized({ es: TermsES, en: TermsEN, fr: TermsFR, de: TermsDE }, locale)
   return <Content locale={locale} />
 }

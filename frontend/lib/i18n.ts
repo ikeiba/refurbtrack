@@ -37,6 +37,15 @@ export const LOCALE_CONFIG = [
     intl: "fr-FR",
     aliases: ["france"],
   },
+  {
+    locale: "de-de",
+    language: "de",
+    market: "DE",
+    currency: "EUR",
+    domain: "backmarket.de",
+    intl: "de-DE",
+    aliases: ["germany", "deutschland"],
+  },
 ] as const;
 
 type LocaleConfig = (typeof LOCALE_CONFIG)[number];
@@ -141,6 +150,7 @@ export const SPEC_SLUG_FIELD = {
   es: "slug",
   en: "slug_en",
   fr: "slug_fr",
+  de: "slug_de",
 } as const satisfies Record<Language, string>;
 
 export type SpecSlugs = { [F in (typeof SPEC_SLUG_FIELD)[Language]]?: string | null };

@@ -29,6 +29,7 @@ export function generateCategoryCopy(
       es: `Descubre nuestra selección de ${categoryName} reacondicionados. Compara precios y ahorra.`,
       en: `Discover our selection of refurbished ${categoryName}. Compare prices and save.`,
       fr: `Découvrez notre sélection de ${categoryName} reconditionnés. Comparez les prix et économisez.`,
+      de: `Entdecke unsere Auswahl erneuerter ${categoryName}. Vergleiche die Preise und spare.`,
     }, language);
   }
 
@@ -71,6 +72,10 @@ export function generateCategoryCopy(
   Trouvez les meilleurs prix sur des marques comme ${brandList} et économisez de l’argent et des émissions de CO2.
   Actuellement, vous pouvez obtenir un appareil garanti à partir de seulement ${formattedLowest}.
   Nous suivons les prix chaque jour pour que vous sachiez quand ils sont au plus bas.`,
+    de: `Wir vergleichen die Preise von ${count} verschiedenen erneuerten ${categoryName}-Modellen.
+  Finde die besten Preise für Marken wie ${brandList} und spare Geld und CO2-Emissionen.
+  Aktuell bekommst du ein Gerät mit 12 Monaten Garantie schon ab ${formattedLowest}.
+  Wir verfolgen die Preise jeden Tag, damit du weißt, wann sie am niedrigsten sind.`,
   }, language);
 }
 
@@ -87,6 +92,7 @@ export function generateBrandCopy(
       es: `Encuentra las mejores ofertas en ${categoryName} ${brandName} reacondicionados con garantía.`,
       en: `Find the best deals on guaranteed refurbished ${categoryName} ${brandName}.`,
       fr: `Trouvez les meilleurs prix sur les ${categoryName} ${brandName} reconditionnés et garantis.`,
+      de: `Finde die besten Preise für erneuerte ${categoryName} von ${brandName} mit Garantie.`,
     }, language);
   }
 
@@ -108,5 +114,8 @@ export function generateBrandCopy(
     fr: `Découvrez notre sélection de ${categoryName} ${brandName} reconditionnés.
   Nous suivons les prix de ${count} modèles ${brandName} garantis pour vous aider à acheter au meilleur prix.
   Achetez votre appareil à partir de ${formattedLowest} et passez à une tech plus durable, sans renoncer à la qualité.`,
+    de: `Entdecke unsere Auswahl erneuerter ${categoryName} von ${brandName}.
+  Wir verfolgen die Preise von ${count} ${brandName}-Modellen mit Garantie, damit du zum besten Preis kaufst.
+  Hol dir dein Gerät ab ${formattedLowest} und steig auf nachhaltigere Technik um, ohne auf Qualität zu verzichten.`,
   }, language);
 }

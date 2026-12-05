@@ -1,14 +1,14 @@
 // lib/seo-content.ts
 // Párrafos SEO de longitud media que mezclan texto con datos dinámicos
 // (Patrón Data-Splitting). Cada bloque se resuelve con funciones por idioma
-// (ES/EN/FR) que aceptan las variables necesarias (productName, precios,
+// (ES/EN/FR/DE) que aceptan las variables necesarias (productName, precios,
 // contadores, configuraciones...).
 //
 // REGLAS:
 //  - Nada de este contenido vive en lib/translations.ts: son párrafos largos
 //    dependientes del backend, no claves de UI corta.
 //  - Los textos se devuelven ya formateados con la moneda del mercado.
-//  - El idioma se recibe como `Language` ('es' | 'en' | 'fr') y cada texto va en un
+//  - El idioma se recibe como `Language` ('es' | 'en' | 'fr' | 'de') y cada texto va en un
 //    `localized({ es, en }, language)`: añadir un idioma obliga a traducirlo.
 
 import { formatCurrency, formatShortDate, formatSignedPercent, formatStorage } from "./format";
@@ -39,6 +39,7 @@ export function getHubSeoParagraphs(
         es: `El precio más bajo disponible ahora mismo para un ${data.productName} reacondicionado es de ${formatCurrency(data.lowest, currency, language)}. Hemos analizado sus ${data.configCount} configuraciones entre capacidades, colores y estados.`,
         en: `The lowest price available right now for a refurbished ${data.productName} is ${formatCurrency(data.lowest, currency, language)}. We have analysed its ${data.configCount} configurations across capacities, colours and conditions.`,
         fr: `Le prix le plus bas disponible en ce moment pour un ${data.productName} reconditionné est de ${formatCurrency(data.lowest, currency, language)}. Nous avons analysé ses ${data.configCount} configurations (capacités, couleurs et états).`,
+        de: `Der niedrigste aktuell verfügbare Preis für ein erneuertes ${data.productName} liegt bei ${formatCurrency(data.lowest, currency, language)}. Wir haben seine ${data.configCount} Konfigurationen (Speicher, Farben und Zustände) ausgewertet.`,
       }, language)
     )
   } else {
@@ -47,19 +48,21 @@ export function getHubSeoParagraphs(
         es: `Estamos rastreando las ${data.configCount} configuraciones del ${data.productName} reacondicionado en Back Market. En cuanto haya registros de precios, podrás ver aquí su evolución completa.`,
         en: `We are tracking the ${data.configCount} configurations of the refurbished ${data.productName} on Back Market. As soon as there are price records, you will be able to see its full evolution here.`,
         fr: `Nous suivons les ${data.configCount} configurations de l’${data.productName} reconditionné sur Back Market. Dès que nous aurons des relevés de prix, vous pourrez voir ici toute leur évolution.`,
+        de: `Wir verfolgen die ${data.configCount} Konfigurationen des erneuerten ${data.productName} auf Back Market. Sobald es Preiserfassungen gibt, siehst du hier ihre gesamte Entwicklung.`,
       }, language)
     )
   }
 
   if (data.avg !== null && data.lowest !== null && data.lowest !== data.avg) {
     const aboveBelow = data.lowest < data.avg
-      ? localized({ es: "por debajo", en: "below", fr: "en dessous" }, language)
-      : localized({ es: "por encima", en: "above", fr: "au-dessus" }, language)
+      ? localized({ es: "por debajo", en: "below", fr: "en dessous", de: "unter" }, language)
+      : localized({ es: "por encima", en: "above", fr: "au-dessus", de: "über" }, language)
     paragraphs.push(
       localized({
         es: `El precio medio actual del ${data.productName} es de ${formatCurrency(data.avg, currency, language)}, y la opción más barata se sitúa ${aboveBelow} de esa media.`,
         en: `The current average price of the ${data.productName} is ${formatCurrency(data.avg, currency, language)}, and the cheapest option sits ${aboveBelow} that average.`,
         fr: `Le prix moyen actuel de l’${data.productName} est de ${formatCurrency(data.avg, currency, language)}, et l’option la moins chère se situe ${aboveBelow} de cette moyenne.`,
+        de: `Der aktuelle Durchschnittspreis des ${data.productName} liegt bei ${formatCurrency(data.avg, currency, language)}, und die günstigste Option liegt ${aboveBelow} diesem Durchschnitt.`,
       }, language)
     )
   }
@@ -70,6 +73,7 @@ export function getHubSeoParagraphs(
         es: `El mínimo histórico registrado para el ${data.productName} ha sido de ${formatCurrency(data.histMin, currency, language)}, aunque no siempre coincide con el precio más bajo disponible en este momento.`,
         en: `The lowest recorded price for the ${data.productName} has been ${formatCurrency(data.histMin, currency, language)}, although it does not always match the cheapest offer available right now.`,
         fr: `Le prix le plus bas relevé pour l’${data.productName} est de ${formatCurrency(data.histMin, currency, language)}, même s’il ne correspond pas toujours à l’offre la moins chère disponible en ce moment.`,
+        de: `Der niedrigste erfasste Preis für das ${data.productName} lag bei ${formatCurrency(data.histMin, currency, language)}, auch wenn er nicht immer dem günstigsten aktuell verfügbaren Angebot entspricht.`,
       }, language)
     )
   }
@@ -86,6 +90,7 @@ export function getHubEvolutionIntro(
     es: `Cada configuración del ${productName} (capacidad, color y estado) tiene su propia evolución de precios. Para evitar mezclar series incompatibles, el historial se consulta por configuración:`,
     en: `Each configuration of the ${productName} (capacity, colour and condition) has its own price evolution. To avoid mixing incompatible series, the history is shown per configuration:`,
     fr: `Chaque configuration de l’${productName} (capacité, couleur et état) a sa propre évolution de prix. Pour ne pas mélanger des séries incompatibles, l’historique se consulte par configuration :`,
+    de: `Jede Konfiguration des ${productName} (Speicher, Farbe und Zustand) hat ihre eigene Preisentwicklung. Damit keine unvergleichbaren Reihen vermischt werden, siehst du den Verlauf pro Konfiguration:`,
   }, language)
 }
 
@@ -108,6 +113,7 @@ export function getHubCheapestInsight(
     es: `La configuración más barata ahora mismo es el ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} a ${price}.`,
     en: `The cheapest configuration right now is the ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} at ${price}.`,
     fr: `La configuration la moins chère en ce moment est l’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} à ${price}.`,
+    de: `Die aktuell günstigste Konfiguration ist das ${data.productName} ${formatStorage(data.storage, "de")} ${data.color} für ${price}.`,
   }, language)
 }
 
@@ -121,6 +127,7 @@ export function getHubClosestMinInsight(
     es: `El ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} es la configuración más cercana a su mínimo reciente (está un ${pct} por encima de él).`,
     en: `The ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} is the configuration closest to its recent minimum (it sits ${pct} above it).`,
     fr: `L’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} est la configuration la plus proche de son minimum récent (elle se situe ${pct} au-dessus).`,
+    de: `Das ${data.productName} ${formatStorage(data.storage, "de")} ${data.color} ist die Konfiguration, die ihrem jüngsten Tiefstwert am nächsten ist (sie liegt ${pct} darüber).`,
   }, language)
 }
 
@@ -134,6 +141,7 @@ export function getHubBiggestDropInsight(
     es: `El ${data.productName} ${formatStorage(data.storage, "es")} ${data.color} es la configuración con mayor caída reciente, un ${pct} respecto a su máximo de los últimos 30 días.`,
     en: `The ${data.productName} ${formatStorage(data.storage, "en")} ${data.color} is the configuration with the biggest recent drop, ${pct} compared with its 30-day maximum.`,
     fr: `L’${data.productName} ${formatStorage(data.storage, "fr")} ${data.color} est la configuration dont le prix a le plus baissé récemment : ${pct} par rapport à son maximum sur 30 jours.`,
+    de: `Das ${data.productName} ${formatStorage(data.storage, "de")} ${data.color} ist die Konfiguration mit dem stärksten Preisrückgang zuletzt: ${pct} gegenüber ihrem 30-Tage-Höchstwert.`,
   }, language)
 }
 
@@ -146,6 +154,7 @@ export function getHubNoDataInsight(
     es: `Aún no hay suficientes datos de precios para calcular qué configuración del ${productName} es la más barata.`,
     en: `There is not enough price data yet to work out which configuration of the ${productName} is the cheapest.`,
     fr: `Il n’y a pas encore assez de données de prix pour déterminer quelle configuration de l’${productName} est la moins chère.`,
+    de: `Es gibt noch nicht genug Preisdaten, um zu ermitteln, welche Konfiguration des ${productName} am günstigsten ist.`,
   }, language)
 }
 
@@ -157,6 +166,7 @@ export function getLandingHeroParagraph(language: Language | string): string {
     es: "Consulta cómo evolucionan los precios de móviles reacondicionados en Back Market, sigue sus cambios con nuestro rastreador de precios y descubre si el precio actual es realmente una buena oferta.",
     en: "See how refurbished phone prices evolve on Back Market, follow the changes with our price tracker and find out whether the current price is really a good deal.",
     fr: "Découvrez comment évoluent les prix des téléphones reconditionnés sur Back Market, suivez leurs variations avec notre outil de suivi des prix et vérifiez si le prix actuel est vraiment intéressant.",
+    de: "Sieh dir an, wie sich die Preise erneuerter Handys auf Back Market entwickeln, verfolge die Änderungen mit unserem Preis-Tracker und finde heraus, ob der aktuelle Preis wirklich gut ist.",
   }, language)
 }
 
@@ -181,6 +191,12 @@ export function getTrackerSteps(language: Language | string): string[] {
       "Il calcule des statistiques (minimum, moyenne et maximum) à partir des relevés disponibles.",
       "Vous pouvez consulter l’historique pour juger si le prix actuel est intéressant.",
     ],
+    de: [
+      "RefurbTrack erfasst die Preise der auf Back Market verfügbaren Konfigurationen.",
+      "Es speichert die Entwicklung jeder Konfiguration im Zeitverlauf.",
+      "Es berechnet Kennzahlen (Minimum, Durchschnitt und Maximum) aus den verfügbaren Erfassungen.",
+      "Im Verlauf kannst du prüfen, ob der aktuelle Preis gut ist.",
+    ],
   }, language)
 }
 
@@ -204,11 +220,13 @@ export function getLandingVsAverage(
     es: `El precio actual del ${data.productName} (${formatStorage(data.storage, "es")} · ${data.color}) está un `,
     en: `The current price of the ${data.productName} (${formatStorage(data.storage, "en")} · ${data.color}) is `,
     fr: `Le prix actuel de l’${data.productName} (${formatStorage(data.storage, "fr")} · ${data.color}) est à `,
+    de: `Der aktuelle Preis des ${data.productName} (${formatStorage(data.storage, "de")} · ${data.color}) liegt `,
   }, language)
   const after = localized({
     es: ` respecto a la media de los últimos 30 días (${formatCurrency(data.avg, currency, language)}).`,
     en: ` compared to the 30-day average (${formatCurrency(data.avg, currency, language)}).`,
     fr: ` par rapport à la moyenne des 30 derniers jours (${formatCurrency(data.avg, currency, language)}).`,
+    de: ` im Vergleich zum 30-Tage-Durchschnitt (${formatCurrency(data.avg, currency, language)}).`,
   }, language)
   return { before, after }
 }
@@ -219,6 +237,7 @@ export function getLandingNoRecordsText(language: Language | string): string {
     es: "Todavía no hay registros de precios suficientes para mostrar una evolución real. En cuanto nuestro rastreador registre datos, aparecerán aquí automáticamente.",
     en: "There are not enough price records yet to show a real evolution. As soon as our tracker records data, it will appear here automatically.",
     fr: "Il n’y a pas encore assez de relevés de prix pour montrer une évolution réelle. Dès que notre outil enregistrera des données, elles apparaîtront ici automatiquement.",
+    de: "Es gibt noch nicht genug Preiserfassungen, um eine echte Entwicklung zu zeigen. Sobald unser Tracker Daten erfasst, erscheinen sie hier automatisch.",
   }, language)
 }
 
@@ -241,11 +260,13 @@ export function getLandingGoodTimeBuy(
       es: `Según los últimos registros, el precio actual del ${productName} se encuentra `,
       en: `According to the latest records, the current price of the ${productName} is `,
       fr: `D’après les derniers relevés, le prix actuel de l’${productName} est `,
+      de: `Laut den letzten Erfassungen liegt der aktuelle Preis des ${productName} `,
     }, language)
     const after = localized({
       es: `. Esta valoración se basa únicamente en su posición respecto al histórico disponible, no es una predicción de futuro.`,
       en: `. This assessment is based solely on its position within the available history; it is not a prediction of the future.`,
       fr: `. Cette évaluation repose uniquement sur sa position dans l’historique disponible ; ce n’est pas une prévision.`,
+      de: `. Diese Einschätzung beruht nur auf seiner Position im verfügbaren Verlauf; sie ist keine Prognose.`,
     }, language)
     return { before, strong: positionLabel, after }
   }
@@ -254,6 +275,7 @@ export function getLandingGoodTimeBuy(
       es: "No hay suficientes datos para determinar si ahora es un buen momento de compra. Consulta el historial de cada modelo para tomar una decisión informada.",
       en: "There is not enough data to determine whether now is a good time to buy. Check the history of each model to make an informed decision.",
       fr: "Il n’y a pas assez de données pour savoir si c’est le bon moment pour acheter. Consultez l’historique de chaque modèle pour décider en connaissance de cause.",
+      de: "Es gibt nicht genug Daten, um zu sagen, ob jetzt ein guter Zeitpunkt zum Kaufen ist. Sieh dir den Verlauf jedes Modells an, um eine fundierte Entscheidung zu treffen.",
     }, language),
   }
 }
@@ -264,6 +286,7 @@ export function getLandingHistoryIntro(language: Language | string): string {
     es: "Consulta el precio de cada iPhone reacondicionado, compara sus configuraciones y revisa su evolución en Back Market antes de comprar.",
     en: "Check the price of each refurbished iPhone, compare its configurations and review its evolution on Back Market before you buy.",
     fr: "Consultez le prix de chaque iPhone reconditionné, comparez ses configurations et vérifiez leur évolution sur Back Market avant d’acheter.",
+    de: "Sieh dir den Preis jedes erneuerten iPhones an, vergleiche seine Konfigurationen und prüfe die Entwicklung auf Back Market, bevor du kaufst.",
   }, language)
 }
 
@@ -314,6 +337,11 @@ export function getProductSeoParagraphs(
           { text: name, strong: true },
           { text: " reconditionné est l’un des choix les plus malins pour économiser et réduire les déchets électroniques. Ce modèle garde une très bonne valeur sur le marché du reconditionné." },
         ],
+      de: [
+          { text: "Ein erneuertes " },
+          { text: name, strong: true },
+          { text: " zu kaufen ist eine der klügsten Entscheidungen, um Geld zu sparen und Elektroschrott zu vermeiden. Dieses Modell behält auf dem Markt für erneuerte Technik einen sehr guten Wert." },
+        ],
     }, language)
   )
 
@@ -349,6 +377,15 @@ export function getProductSeoParagraphs(
             { text: avg, strong: true },
             { text: ", il reste nettement inférieur au prix d’un appareil neuf." },
           ],
+        de: [
+            { text: "Laut unserem Preisverlauf lag der " },
+            { text: "niedrigste erfasste Preis", strong: true },
+            { text: " für genau diese Konfiguration bei " },
+            { text: min, strong: true },
+            { text: ". Wir verfolgen die Preise bei Back Market jeden Tag, damit du nicht zu viel bezahlst. Liegt der aktuelle Preis um den Durchschnitt von " },
+            { text: avg, strong: true },
+            { text: ", ist er immer noch deutlich niedriger als der Preis eines Neugeräts." },
+          ],
       }, language)
     )
   }
@@ -379,6 +416,7 @@ function batteryLabel(batteryNew: boolean, language: Language): string {
     es: batteryNew ? "batería nueva" : "batería estándar",
     en: batteryNew ? "a new battery" : "a standard battery",
     fr: batteryNew ? "une batterie neuve" : "une batterie standard",
+    de: batteryNew ? "neuem Akku" : "Standard-Akku",
   }, language)
 }
 
@@ -402,6 +440,7 @@ export function getConditionTableParagraphs(
         es: `Ahora mismo no hay stock del ${productLabel} reacondicionado en ningún estado. Crea una alerta y te avisaremos cuando vuelva y a qué precio.`,
         en: `There is currently no stock of the refurbished ${productLabel} in any condition. Create an alert and we will let you know when it is back and at what price.`,
         fr: `Il n’y a actuellement aucun stock de l’${productLabel} reconditionné, quel que soit l’état. Créez une alerte et nous vous préviendrons de son retour et de son prix.`,
+        de: `Das erneuerte ${productLabel} ist derzeit in keinem Zustand vorrätig. Erstelle einen Preisalarm und wir sagen dir, wann es wieder da ist und zu welchem Preis.`,
       }, language),
     ]
   }
@@ -415,6 +454,7 @@ export function getConditionTableParagraphs(
     es: `Ahora mismo, la opción más barata del ${productLabel} reacondicionado es el estado ${conditionLabel(cheapest.condition, "es")} con ${batteryLabel(cheapest.batteryNew, "es")}, por ${money(cheapestPrice)}.`,
     en: `Right now the cheapest way to get a refurbished ${productLabel} is the ${conditionLabel(cheapest.condition, "en")} condition with ${batteryLabel(cheapest.batteryNew, "en")}, for ${money(cheapestPrice)}.`,
     fr: `En ce moment, l’option la moins chère pour l’${productLabel} reconditionné est la version ${conditionLabel(cheapest.condition, "fr")} avec ${batteryLabel(cheapest.batteryNew, "fr")}, à ${money(cheapestPrice)}.`,
+    de: `Aktuell ist die günstigste Option für das erneuerte ${productLabel} der Zustand ${conditionLabel(cheapest.condition, "de")} mit ${batteryLabel(cheapest.batteryNew, "de")}, für ${money(cheapestPrice)}.`,
   }, language)
 
   if (cheapest.min30 !== null && cheapest.min30 > 0) {
@@ -425,12 +465,14 @@ export function getConditionTableParagraphs(
         es: ` Está un ${pct} % por encima de su mínimo de los últimos 30 días (${money(cheapest.min30)}${date ? `, el ${date}` : ""}).`,
         en: ` That is ${pct}% above its lowest price of the last 30 days (${money(cheapest.min30)}${date ? `, on ${date}` : ""}).`,
         fr: ` C’est ${pct} % au-dessus de son prix le plus bas des 30 derniers jours (${money(cheapest.min30)}${date ? `, le ${date}` : ""}).`,
+        de: ` Das sind ${pct} % über dem niedrigsten Preis der letzten 30 Tage (${money(cheapest.min30)}${date ? `, am ${date}` : ""}).`,
       }, language)
     } else {
       first += localized({
         es: " Es el precio más bajo de esta opción en los últimos 30 días.",
         en: " It is the lowest price for this option in the last 30 days.",
         fr: " C’est le prix le plus bas de cette option sur les 30 derniers jours.",
+        de: " Das ist der niedrigste Preis dieser Option in den letzten 30 Tagen.",
       }, language)
     }
   }
@@ -455,6 +497,7 @@ export function getConditionTableParagraphs(
           es: `Elegir batería nueva cuesta de media ${money(avgAbs)} más (un ${avgPct} %) que el mismo estado con batería estándar.`,
           en: `Choosing a new battery adds ${money(avgAbs)} on average (${avgPct}%) compared with the same condition with a standard battery.`,
           fr: `Choisir une batterie neuve coûte en moyenne ${money(avgAbs)} de plus (${avgPct} %) que le même état avec une batterie standard.`,
+          de: `Ein neuer Akku kostet im Schnitt ${money(avgAbs)} mehr (${avgPct} %) als derselbe Zustand mit Standard-Akku.`,
         }, language)
       )
     } else {
@@ -463,6 +506,7 @@ export function getConditionTableParagraphs(
           es: "Ahora mismo la batería nueva no cuesta más que la estándar en el mismo estado, así que merece la pena elegirla.",
           en: "Right now a new battery does not cost more than a standard one in the same condition, so it is worth choosing it.",
           fr: "En ce moment, la batterie neuve ne coûte pas plus cher que la standard dans le même état : autant la choisir.",
+          de: "Aktuell kostet ein neuer Akku nicht mehr als ein Standard-Akku im selben Zustand – es lohnt sich also, ihn zu wählen.",
         }, language)
       )
     }
@@ -484,6 +528,7 @@ export function getConditionTableParagraphs(
           es: `Pasar del estado ${conditionLabel(low.condition, "es")} al ${conditionLabel(high.condition, "es")} cuesta ${money(gap)} más (de ${money(low.price)} a ${money(high.price)}).`,
           en: `Going from ${conditionLabel(low.condition, "en")} to ${conditionLabel(high.condition, "en")} condition costs ${money(gap)} more (from ${money(low.price)} to ${money(high.price)}).`,
           fr: `Passer de ${conditionLabel(low.condition, "fr")} à ${conditionLabel(high.condition, "fr")} coûte ${money(gap)} de plus (de ${money(low.price)} à ${money(high.price)}).`,
+          de: `Der Schritt von ${conditionLabel(low.condition, "de")} zu ${conditionLabel(high.condition, "de")} kostet ${money(gap)} mehr (von ${money(low.price)} auf ${money(high.price)}).`,
         }, language)
       )
     }

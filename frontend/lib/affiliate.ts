@@ -5,7 +5,7 @@
 //
 // Los IDs son públicos (aparecen en cualquier enlace de afiliado) y deben
 // coincidir con AWIN_PUBLISHER_ID / AWIN_ADVERTISER_IDS de backend/config/settings.py.
-// Un mercado sin programa aprobado en Awin (hoy FR) no tiene entrada: sus
+// Un mercado sin programa aprobado en Awin (hoy FR y DE) no tiene entrada: sus
 // enlaces van directos a Back Market, sin afiliar, igual que en el backend.
 import { getLocaleMeta, parseLocale, type MarketCode } from "@/lib/i18n"
 
@@ -15,6 +15,7 @@ const AWIN_ADVERTISER_IDS: Partial<Record<MarketCode, string>> = {
   ES: "25199", // Back Market ES
   UK: "25205", // Back Market UK
   // FR: "25197" cuando Awin apruebe el programa de Back Market FR.
+  // DE: cuando Awin apruebe el programa de Back Market DE.
 }
 
 /** ¿Tiene el mercado del locale programa de afiliación en Awin? */
@@ -24,7 +25,7 @@ export function hasAffiliateProgram(locale: string): boolean {
 
 /**
  * `rel` de los enlaces de salida a Back Market: `sponsored` solo en mercados
- * con programa de afiliación; sin él (hoy FR) el enlace no es patrocinado.
+ * con programa de afiliación; sin él (hoy FR y DE) el enlace no es patrocinado.
  */
 export function outboundRel(locale: string): string {
   return hasAffiliateProgram(locale) ? "sponsored nofollow noopener" : "nofollow noopener"
