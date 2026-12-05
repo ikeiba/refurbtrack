@@ -775,6 +775,10 @@ en italiano. El resto de páginas citadas dieron 200.
   también tras cambiar la IP. La comprobación queda pendiente: pedir
   `/es-es/p/-/{uuid}` (una página cada ≥5 s) y confirmar que el item
   seleccionado de los pickers de almacenamiento y color es ese `productId`.
+  Prueba en dev (scrapeo ES del 17 Pro Max, 2026-12-05): las 10 specs
+  tienen precio (62 de 70 ofertas, 0 errores), así que Back Market sirvió
+  en todas su propio `productId`. Eso no comprueba que el almacenamiento y
+  el color de cada UUID sean los esperados.
 - **Pendiente:** el 17 Pro Max no tenía en Back Market ES 1 TB Plata ni
   2 TB Azul Oscuro (2026-12-05). Añadirlos cuando aparezcan. El 2 TB se
   guarda como `storage="2000"` (slug `…-2000gb-…`, se muestra "2 TB").
