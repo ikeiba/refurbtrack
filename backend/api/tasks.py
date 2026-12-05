@@ -18,14 +18,43 @@ LAUNCH_PAUSE = 2               # Pausa entre arranques de spiders
 POLL_INTERVAL = 2              # Cada cuánto se mira si ha terminado algún spider
 
 # Evita que dos ticks se solapen (el worker tiene concurrency=2 y un tick puede
-# durar más de una hora). Si el worker muere, el lock caduca solo.
+# durar más que el intervalo entre ticks).
+#
+# El lock caduca a los 15 minutos y el tick lo renueva mientras sigue vivo. Si el
+# worker muere a mitad de tick (un deploy recrea el contenedor y lo mata con
+# SIGKILL, sin pasar por el `finally`), el lock caduca solo en menos de 15 minutos
+# en vez de bloquear el scraper durante horas.
 TICK_LOCK_NAME = 'scraper:tick-lock'
-TICK_LOCK_TIMEOUT = 6 * 60 * 60
+TICK_LOCK_TIMEOUT = 15 * 60
+LOCK_RENEW_EVERY = 60  # Segundos entre renovaciones (muy por debajo del timeout)
 
 
 def _tick_lock():
     client = redis.Redis.from_url(settings.CELERY_BROKER_URL)
     return client.lock(TICK_LOCK_NAME, timeout=TICK_LOCK_TIMEOUT, blocking=False)
+
+
+def _lock_heartbeat(lock):
+    """
+    Función que renueva el lock del tick hasta TICK_LOCK_TIMEOUT. Se puede llamar
+    en cada vuelta del bucle de espera: solo habla con Redis cada LOCK_RENEW_EVERY.
+    """
+    last_renewal = time.monotonic()
+
+    def beat():
+        nonlocal last_renewal
+        now = time.monotonic()
+        if now - last_renewal < LOCK_RENEW_EVERY:
+            return
+        last_renewal = now
+        try:
+            lock.reacquire()
+        except redis.exceptions.LockError:
+            # Solo pasa si el proceso estuvo parado más de TICK_LOCK_TIMEOUT y el
+            # lock caducó. Seguimos: cortar a medias dejaría spiders huérfanos.
+            print("⚠️ Celery: No se pudo renovar el lock del tick (había caducado).")
+
+    return beat
 
 
 def _launch_spider(product_id, market, scraper_dir):
@@ -49,12 +78,13 @@ def _finish(job, market):
               f"terminó con código {process.returncode}; se reintentará en el próximo tick.")
 
 
-def _finish_any(running, market):
+def _finish_any(running, market, heartbeat=None):
     """
     Espera a que termine CUALQUIERA de los spiders en marcha y lo saca de `running`.
 
     No vale esperar al más antiguo: si el segundo (un producto con menos specs)
     acaba antes, su hueco quedaría vacío hasta que terminase el primero.
+    Mientras espera, renueva el lock del tick con `heartbeat`.
     """
     while True:
         for job in running:
@@ -62,10 +92,12 @@ def _finish_any(running, market):
                 running.remove(job)
                 _finish(job, market)
                 return
+        if heartbeat:
+            heartbeat()
         time.sleep(POLL_INTERVAL)
 
 
-def _run_market_batch(batch, scraper_dir):
+def _run_market_batch(batch, scraper_dir, heartbeat=None):
     """Scrapea los productos pendientes de UN mercado, con concurrencia limitada."""
     market = batch.market
     print(f"🌍 Celery: Procesando mercado {market.code} "
@@ -74,12 +106,14 @@ def _run_market_batch(batch, scraper_dir):
     running = []
     for product_id in batch.product_ids:
         if len(running) >= MAX_CONCURRENT_PROCESSES:
-            _finish_any(running, market)
+            _finish_any(running, market, heartbeat)
         running.append((_launch_spider(product_id, market, scraper_dir), product_id, timezone.now()))
         time.sleep(LAUNCH_PAUSE)
 
-    for job in running:
-        _finish(job, market)
+    # Los últimos también se esperan sondeando (no con wait()), para seguir
+    # renovando el lock: un spider puede tardar más que TICK_LOCK_TIMEOUT.
+    while running:
+        _finish_any(running, market, heartbeat)
     print(f"✅ Celery: Mercado {market.code} completado.")
 
 
@@ -121,8 +155,9 @@ def run_spiders_manager():
               f"{', '.join(b.market.code for b in batches)}.")
 
         scraper_dir = os.path.join(settings.BASE_DIR.parent, 'scraper')
+        heartbeat = _lock_heartbeat(lock)
         for idx, batch in enumerate(batches):
-            _run_market_batch(batch, scraper_dir)
+            _run_market_batch(batch, scraper_dir, heartbeat)
             # Cooldown antes del siguiente mercado para que no se solapen
             # peticiones residuales del anterior.
             if idx < len(batches) - 1:
@@ -135,5 +170,6 @@ def run_spiders_manager():
         try:
             lock.release()
         except redis.exceptions.LockError:
-            # El lock caducó durante un tick larguísimo; no hay nada que liberar.
+            # El lock caducó (el proceso estuvo parado más de TICK_LOCK_TIMEOUT);
+            # no hay nada que liberar.
             pass

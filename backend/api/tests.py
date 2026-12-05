@@ -573,6 +573,40 @@ class RunSpidersManagerTests(TestCase):
         popen.assert_not_called()
         lock.release.assert_not_called()
 
+    def test_renews_tick_lock_while_waiting_for_spiders(self):
+        """Mientras hay spiders en marcha (también los últimos del mercado) se renueva el lock."""
+        from unittest import mock
+        from . import tasks
+        from .scrape_scheduling import MarketBatch
+
+        slow = mock.Mock(returncode=0)
+        slow.wait.return_value = 0
+        slow.poll.side_effect = [None] * 5 + [0] * 10
+        heartbeat = mock.Mock()
+        batch = MarketBatch(market=self.es, product_ids=[self.product.id])
+        with mock.patch.object(tasks.subprocess, 'Popen', return_value=slow), \
+             mock.patch.object(tasks.time, 'sleep'):
+            tasks._run_market_batch(batch, '/tmp', heartbeat)
+        self.assertEqual(heartbeat.call_count, 5)
+
+    def test_lock_heartbeat_is_throttled_and_survives_expired_lock(self):
+        import redis
+        from unittest import mock
+        from . import tasks
+
+        lock = mock.Mock()
+        clock = mock.Mock(side_effect=[0, 10, 61, 200])
+        with mock.patch.object(tasks.time, 'monotonic', clock):
+            beat = tasks._lock_heartbeat(lock)   # t=0
+            beat()                               # t=10: aún no toca
+            lock.reacquire.assert_not_called()
+            beat()                               # t=61: renueva
+            lock.reacquire.assert_called_once()
+            lock.reacquire.side_effect = redis.exceptions.LockNotOwnedError("caducado")
+            beat()                               # t=200: falla, pero no rompe el tick
+        self.assertEqual(lock.reacquire.call_count, 2)
+        self.assertLess(tasks.TICK_LOCK_TIMEOUT, 60 * 60)
+
     def test_fills_freed_slot_without_waiting_for_oldest_spider(self):
         """Si el 2º spider acaba antes que el 1º, el 3º arranca ya, sin esperar al 1º."""
         from unittest import mock
