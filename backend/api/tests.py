@@ -554,3 +554,165 @@ class RunSpidersManagerTests(TestCase):
         self.assertTrue(result.startswith("Skipped"))
         popen.assert_not_called()
         lock.release.assert_not_called()
+
+
+# --- SCRAPER: lectura validada de la ficha de Back Market ---
+# El paquete del scraper vive junto al backend (/app/scraper en Docker).
+import json as _json
+import sys as _sys
+from django.conf import settings as _settings
+
+_sys.path.insert(0, str(_settings.BASE_DIR.parent / 'scraper'))
+
+UUID_OWN = "8debb43b-94ef-4ec4-8589-9520e9eaa983"
+UUID_OTHER = "89697aa3-b29a-4e37-8a9e-178e2ff650dc"
+
+
+def _to_devalue(root):
+    """Codifica `root` como el array plano de devalue que usa __NUXT_DATA__."""
+    arr = []
+
+    def enc(value):
+        idx = len(arr)
+        arr.append(None)
+        if isinstance(value, dict):
+            arr[idx] = {k: enc(v) for k, v in value.items()}
+        elif isinstance(value, list):
+            arr[idx] = [enc(v) for v in value]
+        else:
+            arr[idx] = value
+        return idx
+
+    enc(None)  # Hueco para envolver la raíz como hace Nuxt: ["ShallowReactive", ref]
+    arr[0] = ["ShallowReactive", enc(root)]
+    return arr
+
+
+def _item(label, pid, grade, offer_type, price, selected=False, available=True):
+    return {
+        "label": label, "productId": pid, "available": available, "selected": selected,
+        "price": {"amount": price, "currency": "EUR"} if price else None,
+        "parameters": {"grade": {"name": label, "value": grade},
+                       "specialOfferType": {"name": "X", "value": offer_type}},
+    }
+
+
+def _page(grades, battery=None, with_payload=True):
+    pickers = [{"id": "grades", "label": "Estado", "items": grades}]
+    if battery is not None:
+        pickers.append({"id": "battery", "label": "Batería", "items": battery})
+    payload = _json.dumps(_to_devalue({"data": {"pickers": pickers}}))
+    script = (f'<script type="application/json" data-nuxt-data="nuxt-app" id="__NUXT_DATA__">{payload}</script>'
+              if with_payload else "")
+    ld = '<script type="application/ld+json">{"@type": "Product", "offers": {"price": "1.00"}}</script>'
+    return f"<html><head>{ld}</head><body>{'x' * 600}{script}</body></html>"
+
+
+def _grades(selected_grade, selected_pid=UUID_OWN, selected_price="494.00"):
+    """Selector de estado: el seleccionado + los demás apuntando a otro producto."""
+    items = []
+    for label, g in (("Correcto", 12), ("Muy bueno", 11), ("Excelente", 10), ("Prémium", 9)):
+        if g == selected_grade:
+            items.append(_item(label, selected_pid, g, 0, selected_price, selected=True))
+        else:
+            items.append(_item(label, UUID_OTHER, g, 0, "461.00"))
+    return items
+
+
+class OfferPageReaderTests(TestCase):
+    def setUp(self):
+        from scraper import offer_page
+        self.op = offer_page
+
+    def test_ok_reads_standard_and_new_battery_of_selected_grade(self):
+        html = _page(_grades(11), battery=[
+            _item("Batería estándar", UUID_OWN, 11, 0, "494.00", selected=True),
+            _item("Batería nueva", UUID_OWN, 11, 7, "504.00"),
+        ])
+        q = self.op.read_grade_quote(html, UUID_OWN, 11)
+        self.assertEqual(q.status, self.op.OK)
+        self.assertEqual((q.standard, q.new_battery), (Decimal("494.00"), Decimal("504.00")))
+
+    def test_other_grade_served_with_same_url_is_mismatch(self):
+        # Pedimos Prémium (9) y Back Market sirve Correcto (12) de nuestro producto.
+        html = _page(_grades(12, selected_price="468.00"))
+        q = self.op.read_grade_quote(html, UUID_OWN, 9)
+        self.assertEqual(q.status, self.op.MISMATCH)
+        self.assertIsNone(q.standard)
+        self.assertIn("estado 12", q.served)
+
+    def test_other_product_served_is_mismatch(self):
+        html = _page(_grades(11, selected_pid=UUID_OTHER))
+        q = self.op.read_grade_quote(html, UUID_OWN, 11)
+        self.assertEqual(q.status, self.op.MISMATCH)
+        self.assertIn(UUID_OTHER, q.served)
+
+    def test_new_battery_pointing_to_other_product_is_ignored(self):
+        html = _page(_grades(11), battery=[
+            _item("Batería estándar", UUID_OWN, 11, 0, "494.00", selected=True),
+            _item("Batería nueva", UUID_OTHER, 11, 7, "962.37"),
+        ])
+        q = self.op.read_grade_quote(html, UUID_OWN, 11)
+        self.assertEqual((q.status, q.standard, q.new_battery), (self.op.OK, Decimal("494.00"), None))
+
+    def test_unavailable_new_battery_is_ignored(self):
+        html = _page(_grades(11), battery=[
+            _item("Batería nueva", UUID_OWN, 11, 7, "504.00", available=False),
+        ])
+        self.assertIsNone(self.op.read_grade_quote(html, UUID_OWN, 11).new_battery)
+
+    def test_page_without_grade_picker_is_no_selection(self):
+        html = _page([])
+        self.assertEqual(self.op.read_grade_quote(html, UUID_OWN, 11).status, self.op.NO_SELECTION)
+
+    def test_page_without_payload_never_falls_back_to_json_ld(self):
+        html = _page(_grades(11), with_payload=False)
+        q = self.op.read_grade_quote(html, UUID_OWN, 11)
+        self.assertEqual((q.status, q.standard), (self.op.NO_PAYLOAD, None))
+
+
+class BackMarketSpiderParseTests(TestCase):
+    def setUp(self):
+        from scraper.spiders.backmarket import BackMarketSpider
+        markets = Market.seed()
+        self.es = markets['ES']
+        category = Category.objects.create(name="Smartphone", slug="smartphone")
+        brand = Brand.objects.create(name="Apple", slug="apple")
+        product = Product.objects.create(category=category, brand=brand, name="iPhone 15", slug="iphone-15")
+        self.spec = Spec.objects.create(
+            product=product, slug="reacondicionado-128gb-negro", back_market_uuid=UUID_OWN,
+            storage="128", color="Black",
+        )
+        self.std = Offer.objects.create(spec=self.spec, condition="Good", battery_new=False, country="ES", market=self.es)
+        self.new = Offer.objects.create(spec=self.spec, condition="Good", battery_new=True, country="ES", market=self.es)
+        self.spider = BackMarketSpider(market='ES')
+
+    def _parse(self, html, grade=11):
+        from scrapy.http import HtmlResponse, Request
+        url = f"https://www.backmarket.es/es-es/p/-/{UUID_OWN}?l={grade}"
+        request = Request(url, meta={
+            'spec_uuid': UUID_OWN, 'grade': grade, 'spec_str': 'iPhone 15 128 Black',
+            'offer_ids': {False: self.std.id, True: self.new.id},
+        })
+        self.spider.parse(HtmlResponse(url=url, body=html, encoding='utf-8', request=request))
+
+    def test_offers_by_condition_groups_one_request_per_grade(self):
+        Offer.objects.create(spec=self.spec, condition="Premium", battery_new=False, country="ES", market=self.es)
+        Offer.objects.create(spec=self.spec, condition="Good", battery_new=False, country="UK", market=Market.objects.get(code='UK'))
+        grouped = self.spider._offers_by_condition(self.spec, self.es)
+        self.assertEqual(grouped, {'Good': {False: self.std.id, True: self.new.id},
+                                   'Premium': {False: grouped['Premium'][False]}})
+
+    def test_one_page_records_both_battery_offers(self):
+        self._parse(_page(_grades(11), battery=[
+            _item("Batería estándar", UUID_OWN, 11, 0, "494.00", selected=True),
+            _item("Batería nueva", UUID_OWN, 11, 7, "504.00"),
+        ]))
+        self.assertEqual(list(PriceHistory.objects.filter(offer=self.std).values_list('price', flat=True)), [Decimal("494.00")])
+        self.assertEqual(list(PriceHistory.objects.filter(offer=self.new).values_list('price', flat=True)), [Decimal("504.00")])
+
+    def test_mismatch_records_nothing(self):
+        self._parse(_page(_grades(12, selected_price="468.00")))
+        self.assertFalse(PriceHistory.objects.exists())
+        self.assertEqual(self.spider.sin_oferta, 2)
+
