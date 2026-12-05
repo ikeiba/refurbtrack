@@ -60,6 +60,7 @@ class BackMarketSpider(scrapy.Spider):
         'UK': 'en-GB,en;q=0.9',
         'FR': 'fr-FR,fr;q=0.9',
         'DE': 'de-DE,de;q=0.9',
+        'IT': 'it-IT,it;q=0.9',
     }
 
     custom_settings = {

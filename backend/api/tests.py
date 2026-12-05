@@ -419,6 +419,19 @@ class OutboundAwinRedirectTests(TestCase):
         self.assertEqual(response["Location"], de_url)
         self.assertEqual(ClickEvent.objects.get().offer, offer_de)
 
+    def test_it_offer_without_awin_program_goes_direct_to_product_page(self):
+        """IT aún no tiene programa en Awin: enlace directo a la ficha (nunca a
+        la portada), pero el clic se sigue registrando."""
+        it_url = "https://www.backmarket.it/it-it/p/-/ef5660d2?l=11"
+        offer_it = Offer.objects.create(
+            spec=self.offer_es.spec, condition="Good", battery_new=False,
+            country="IT", market=Market.objects.get(code='IT'), url=it_url,
+        )
+        response = self._out(offer_it, **self.browser_headers(HTTP_CF_IPCOUNTRY="IT"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], it_url)
+        self.assertEqual(ClickEvent.objects.get().offer, offer_it)
+
 
 class UserAgentReasonsTests(TestCase):
     TODAY = date(2026, 11, 27)
@@ -1213,3 +1226,84 @@ class GermanMarketTests(TestCase):
             '🔔 Preisalarm aktiviert: iPhone 15',
         )
         self.assertEqual(i18n.email_template('emails/price_drop', 'de'), 'emails/price_drop_de.html')
+
+
+class ItalianMarketTests(TestCase):
+    """Mercado IT (it-it): sin afiliación, suelo de 24h y slugs `ricondizionato-…`."""
+
+    def setUp(self):
+        from .management.commands.importar_variantes import Command
+        self.importer = Command(stdout=StringIO())
+        self.it = Market.objects.get(code='IT')
+        self.importer.market = self.it
+
+    def _iphone_13(self):
+        self.importer.insert_product(name="iPhone 13", image_path="products/iphone-13-blue.avif")
+        return Product.objects.get(name="iPhone 13")
+
+    def test_data_migration_creates_it_market_with_daily_floor(self):
+        self.assertEqual(self.it.currency, 'EUR')
+        self.assertEqual(self.it.domain, 'backmarket.it')
+        self.assertEqual(self.it.locale, 'it-it')
+        self.assertEqual(self.it.language, 'it')
+        self.assertEqual(self.it.min_scrape_interval_hours, 24)
+        # El seed no duplica ni pisa el mercado creado por la migración.
+        self.assertEqual(Market.seed()['IT'].pk, self.it.pk)
+
+    def test_it_is_scraped_and_has_no_awin_program(self):
+        from django.conf import settings
+        self.assertIn('IT', settings.ACTIVE_MARKETS)
+        self.assertNotIn('IT', settings.AWIN_ADVERTISER_IDS)
+
+    def test_importer_creates_it_offers_slug_and_msrp(self):
+        product = self._iphone_13()
+        self.importer.insert_spec(product.id, "uuid-it-128", "128", "Space Gray")
+
+        spec = Spec.objects.get(back_market_uuid="uuid-it-128")
+        self.assertEqual(spec.slug_it, "ricondizionato-128gb-grigio-siderale")
+        self.assertEqual(spec.slug, "reacondicionado-128gb-gris-espacial")
+
+        offers = Offer.objects.filter(spec=spec, market=self.it)
+        self.assertEqual(offers.count(), 7)  # 4 estados + batería nueva salvo Premium
+        for offer in offers:
+            self.assertEqual(offer.country, 'IT')
+            self.assertTrue(offer.url.startswith("https://www.backmarket.it/it-it/p/-/uuid-it-128?l="), offer.url)
+        self.assertEqual(
+            ProductMarketStats.objects.get(product=product, market=self.it).market_price,
+            Decimal("939.00"),
+        )
+
+    def test_every_color_has_one_distinct_italian_name(self):
+        from . import i18n
+        from .management.commands.importar_variantes import Command
+        self.assertEqual(set(Command.COLOR_TO_IT), set(Command.COLOR_TO_ES))
+        slugs = {i18n.build_spec_slug('it', '128', color, Command.COLOR_NAMES) for color in Command.COLOR_TO_IT}
+        self.assertEqual(len(slugs), len(Command.COLOR_TO_IT))
+
+    def test_resolve_and_sitemap_use_it_slug(self):
+        product = self._iphone_13()
+        self.importer.insert_spec(product.id, "uuid-it-256", "256", "Starlight")
+
+        response = self.client.get(reverse('product-resolve'), {
+            'cat': product.category.slug, 'brand': product.brand.slug,
+            'prod': product.slug, 'spec': 'ricondizionato-256gb-galassia', 'market': 'IT',
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['market'], 'IT')
+
+        sitemap = self.client.get(reverse('sitemap_data'), {'market': 'IT'}).json()
+        self.assertEqual([row['slug'] for row in sitemap], ['ricondizionato-256gb-galassia'])
+
+    def test_sitemap_skips_specs_without_it_slug(self):
+        product = self._iphone_13()
+        self.importer.insert_spec(product.id, "uuid-it-512", "512", "Pink")
+        Spec.objects.filter(back_market_uuid="uuid-it-512").update(slug_it=None)
+        self.assertEqual(self.client.get(reverse('sitemap_data'), {'market': 'IT'}).json(), [])
+
+    def test_it_email_subjects(self):
+        from . import i18n
+        self.assertEqual(
+            i18n.email_subject('alert_confirmation', 'it', product='iPhone 15'),
+            '🔔 Avviso attivato: iPhone 15',
+        )
+        self.assertEqual(i18n.email_template('emails/price_drop', 'it'), 'emails/price_drop_it.html')

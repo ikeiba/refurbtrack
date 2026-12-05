@@ -56,6 +56,9 @@ if [ "$1" = "gunicorn" ] || { [ "$1" = "python" ] && [ "$2" = "manage.py" ] && [
     echo "    Loading initial data (Market: DE)..."
     python manage.py importar_variantes --market=DE || echo "⚠️ Advertencia: Error en DE."
 
+    echo "    Loading initial data (Market: IT)..."
+    python manage.py importar_variantes --market=IT || echo "⚠️ Advertencia: Error en IT."
+
     # -> NUEVO: Configurar el reloj de Celery
     echo "    Seeding Celery Beat schedule..."
     python manage.py seed_schedule || echo "⚠️ Advertencia: Error al crear el horario de Celery."

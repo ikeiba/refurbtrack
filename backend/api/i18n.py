@@ -23,6 +23,7 @@ SPEC_SLUG_FIELDS = {
     'en': 'slug_en',
     'fr': 'slug_fr',
     'de': 'slug_de',
+    'it': 'slug_it',
 }
 
 # Prefijo del slug de Spec: "{prefijo}-{storage}gb-{color}".
@@ -32,6 +33,7 @@ SPEC_SLUG_PREFIX = {
     'en': 'refurbished',
     'fr': 'reconditionne',  # slugify quita el acento de "reconditionné"
     'de': 'generalueberholt',  # "generalüberholt" transliterado (ver SLUG_TRANSLITERATION)
+    'it': 'ricondizionato',
 }
 
 # Letras que `slugify` perdería o empobrecería (quita la diéresis y borra la ß:
@@ -50,18 +52,21 @@ EMAIL_SUBJECTS = {
         'en': '📉 Price drop! {product} at {price}{symbol}',
         'fr': '📉 Baisse de prix ! {product} à {price} {symbol}',
         'de': '📉 Preis gesunken! {product} für {price} {symbol}',
+        'it': '📉 Prezzo in calo! {product} a {price} {symbol}',
     },
     'alert_confirmation': {
         'es': '🔔 Alerta activada: {product}',
         'en': '🔔 Alert activated: {product}',
         'fr': '🔔 Alerte activée : {product}',
         'de': '🔔 Preisalarm aktiviert: {product}',
+        'it': '🔔 Avviso attivato: {product}',
     },
     'password_reset': {
         'es': '🔐 Recuperar contraseña - RefurbTrack',
         'en': '🔐 Reset password - RefurbTrack',
         'fr': '🔐 Réinitialiser le mot de passe - RefurbTrack',
         'de': '🔐 Passwort zurücksetzen - RefurbTrack',
+        'it': '🔐 Reimposta la password - RefurbTrack',
     },
 }
 

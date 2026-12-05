@@ -82,6 +82,26 @@ class Command(BaseCommand):
         "iPhone 17 Pro": 1299.00,
     }
 
+    # MSRP para IT (EUR): precio de lanzamiento del modelo base en Apple
+    # Newsroom Italia, IVA del 22 % incluido (fuentes en
+    # docs/plan-expansion-mercados.md). El 17 y el 17 Pro parten de 256 GB.
+    OFFICIAL_MSRP_IT = {
+        "iPhone 11": 839.00,
+        "iPhone 11 Pro": 1189.00,
+        "iPhone 12": 939.00,
+        "iPhone 12 Pro": 1189.00,
+        "iPhone 13": 939.00,
+        "iPhone 13 Pro": 1189.00,
+        "iPhone 14": 1029.00,
+        "iPhone 14 Pro": 1339.00,
+        "iPhone 15": 979.00,
+        "iPhone 15 Pro": 1239.00,
+        "iPhone 16": 979.00,
+        "iPhone 16 Pro": 1239.00,
+        "iPhone 17": 979.00,
+        "iPhone 17 Pro": 1339.00,
+    }
+
     COLOR_TO_ES = {
     "Black": "Negro",
     "White": "Blanco",
@@ -191,12 +211,51 @@ class Command(BaseCommand):
     "Deep Blue": "Tiefblau",
     }
 
+    # Nombres oficiales de Apple en Italia (fichas técnicas de support.apple.com/it-it;
+    # ver también COLOR_IT_MAP en el frontend). Red: Apple escribe "(PRODUCT)RED".
+    # Ningún color cambia de nombre según el modelo (solo las mayúsculas).
+    COLOR_TO_IT = {
+    "Black": "Nero",
+    "White": "Bianco",
+    "Red": "Rosso",
+    "Blue": "Blu",
+    "Green": "Verde",
+    "Yellow": "Giallo",
+    "Purple": "Viola",
+    "Pink": "Rosa",
+    "Gold": "Oro",
+    "Silver": "Argento",
+    "Space Gray": "Grigio siderale",
+    "Midnight": "Mezzanotte",
+    "Midnight Green": "Verde notte",
+    "Pacific Blue": "Blu Pacifico",
+    "Graphite": "Grafite",
+    "Alpine Green": "Verde alpino",
+    "Sierra Blue": "Azzurro Sierra",
+    "Starlight": "Galassia",
+    "Deep Purple": "Viola scuro",
+    "Space Black": "Nero siderale",
+    "Black Titanium": "Titanio nero",
+    "Blue Titanium": "Titanio blu",
+    "Natural Titanium": "Titanio naturale",
+    "White Titanium": "Titanio bianco",
+    "Desert Titanium": "Titanio sabbia",
+    "Teal": "Verde acqua",
+    "Ultramarine": "Blu oltremare",
+    "Mist Blue": "Azzurro nebbia",
+    "Sage": "Salvia",
+    "Lavender": "Lavanda",
+    "Cosmic Orange": "Arancione cosmico",
+    "Deep Blue": "Blu profondo",
+    }
+
     # Nombre del color por idioma para los slugs (los colores en BD ya están en
     # inglés, ver api.i18n.COLOR_LANGUAGE). Un idioma nuevo añade aquí su mapa.
     COLOR_NAMES = {
         'es': COLOR_TO_ES,
         'fr': COLOR_TO_FR,
         'de': COLOR_TO_DE,
+        'it': COLOR_TO_IT,
     }
 
     def add_arguments(self, parser):
@@ -524,10 +583,11 @@ class Command(BaseCommand):
         self.stdout.write(f"Producto procesado: {name}")
 
     def sync_market_msrp(self, product, name):
-        """Upsert del market_price por mercado en ProductMarketStats (ES, UK, FR y DE)."""
+        """Upsert del market_price por mercado en ProductMarketStats (ES, UK, FR, DE e IT)."""
         msrp_by_code = {
             'ES': self.OFFICIAL_MSRP, 'UK': self.OFFICIAL_MSRP_UK,
             'FR': self.OFFICIAL_MSRP_FR, 'DE': self.OFFICIAL_MSRP_DE,
+            'IT': self.OFFICIAL_MSRP_IT,
         }
         for code, msrp_dict in msrp_by_code.items():
             market = Market.objects.filter(code=code).first()

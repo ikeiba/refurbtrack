@@ -300,6 +300,7 @@ def _spec_stats(spec, history_by_offer, market=None):
         "slug_en": spec.slug_en,
         "slug_fr": spec.slug_fr,
         "slug_de": spec.slug_de,
+        "slug_it": spec.slug_it,
         "storage": spec.storage,
         "color": spec.color,
         "image": str(spec.image) if spec.image else None,

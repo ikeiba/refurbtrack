@@ -538,7 +538,7 @@ class ProductResolveBySlugView(APIView):
     """
     Cerebro del SEO: Resuelve la jerarquía de slugs y devuelve el detalle.
     URL: /api/products/resolve/?cat=...&brand=...&prod=...&spec=...
-    Acepta `?market=ES|UK|FR|DE` (o `?locale=es-es|en-gb|fr-fr|de-de`) y `?lang=es|en|fr|de` para
+    Acepta `?market=ES|UK|FR|DE|IT` (o `?locale=es-es|en-gb|fr-fr|de-de|it-it`) y `?lang=es|en|fr|de|it` para
     resolver el Spec por el slug de ese idioma (ver api.i18n.SPEC_SLUG_FIELDS).
     """
     permission_classes = []  # Pública para SEO
