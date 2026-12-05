@@ -13,6 +13,7 @@ import { CookieBanner } from "@/components/CookieBanner"
 import { AnalyticsScripts } from "@/components/AnalyticsScripts"
 import { NavigationProgress } from "@/components/navigation-progress"
 import { locales, getLanguage, parseLocale } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 
 const _inter = Inter({ subsets: ["latin"] })
@@ -29,10 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("meta_default_description", language),
     alternates: {
       canonical: `/${locale}`,
-      languages: {
-        "es-es": "/es-es",
-        "en-gb": "/en-gb",
-      },
+      languages: hreflangLanguages(`/${parseLocale(locale)}`),
     },
     manifest: "/site.webmanifest",
     verification: {

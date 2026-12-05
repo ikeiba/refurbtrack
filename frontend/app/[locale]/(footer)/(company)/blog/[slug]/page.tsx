@@ -4,7 +4,7 @@
 // mercado (/en-gb/blog/savings-strategy-timing, no /en-gb/blog/estrategia-...).
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, locales, type Language } from "@/lib/i18n"
 import { t } from "@/lib/translations"
 import { absoluteUrl, blogPostPath } from "@/lib/urls"
 import { blogPostBySlug, blogPostSlug, blogPostSlugsForLocale } from "@/lib/blog"
@@ -37,7 +37,7 @@ interface Props {
 
 const CONTENT: Record<
   string,
-  { es: (p: { locale: string }) => React.ReactElement; en: (p: { locale: string }) => React.ReactElement; title: string; description: string }
+  { [L in Language]: (p: { locale: string }) => React.ReactElement } & { title: string; description: string }
 > = {
   "guia-compradores-refurbished": {
     es: (p) => <GuiaCompradoresES {...p} />,
@@ -102,7 +102,7 @@ const CONTENT: Record<
 }
 
 export function generateStaticParams() {
-  return ["es-es", "en-gb"].flatMap((locale) =>
+  return locales.flatMap((locale) =>
     blogPostSlugsForLocale(locale).map((slug) => ({ locale, slug }))
   )
 }
@@ -141,6 +141,6 @@ export default async function BlogPostPage({ params }: Props) {
   const content = CONTENT[pair.slugES]
   if (!content) notFound()
 
-  const component = locale === "en-gb" ? content.en : content.es
+  const component = content[getLanguage(locale)]
   return component({ locale })
 }

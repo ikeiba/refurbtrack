@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(legal)/cookies/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { CookiesES } from "@/components/content/legal/CookiesES"
 import { CookiesEN } from "@/components/content/legal/CookiesEN"
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/cookies`,
-      languages: { "es-es": "/es-es/cookies", "en-gb": "/en-gb/cookies" },
+      languages: hreflangLanguages(`/${locale}/cookies`),
     },
     openGraph: { title, description },
   }
@@ -31,7 +32,6 @@ export default async function CookiesPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  return locale === "en-gb"
-    ? <CookiesEN locale={locale} />
-    : <CookiesES locale={locale} />
+  const Content = localized({ es: CookiesES, en: CookiesEN }, locale)
+  return <Content locale={locale} />
 }

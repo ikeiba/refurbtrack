@@ -27,6 +27,7 @@ from .serializers import (
     UserRegistrationSerializer,
     ContactMessageSerializer
 )
+from . import i18n
 from .services import send_contact_email, build_model_hub, get_featured_history, market_offer_q, market_language, email_template, build_outbound_url, record_click
 from .bot_detection import is_bot_user_agent
 
@@ -427,10 +428,7 @@ class PasswordResetRequestView(APIView):
                 'reset_link': reset_link
             }
             template = email_template('emails/password_reset', market)
-            if market_language(market) == 'en':
-                subject = '🔐 Reset password - RefurbTrack'
-            else:
-                subject = '🔐 Recuperar contraseña - RefurbTrack'
+            subject = i18n.email_subject('password_reset', market_language(market))
             html_msg = render_to_string(template, context)
             plain_msg = strip_tags(html_msg)
             
@@ -539,7 +537,7 @@ class ProductResolveBySlugView(APIView):
     Cerebro del SEO: Resuelve la jerarquía de slugs y devuelve el detalle.
     URL: /api/products/resolve/?cat=...&brand=...&prod=...&spec=...
     Acepta `?market=ES|UK` (o `?locale=es-es|en-gb`) y `?lang=es|en` para
-    resolver el Spec por `slug` (ES) o `slug_en` (EN).
+    resolver el Spec por el slug de ese idioma (ver api.i18n.SPEC_SLUG_FIELDS).
     """
     permission_classes = []  # Pública para SEO
 
@@ -551,7 +549,7 @@ class ProductResolveBySlugView(APIView):
         spec_slug = request.query_params.get('spec')
         lang = request.query_params.get('lang') or market.language
 
-        slug_filter = {'slug': spec_slug} if lang == 'es' else {'slug_en': spec_slug}
+        slug_filter = {i18n.spec_slug_field(lang): spec_slug}
 
         spec = get_object_or_404(
             Spec.objects.select_related(
@@ -619,7 +617,7 @@ class FeaturedHistoryView(APIView):
 @api_view(['GET'])
 def sitemap_data(request):
     market = resolve_market(request)
-    slug_field = 'slug' if market.language == 'es' else 'slug_en'
+    slug_field = i18n.spec_slug_field(market.language)
 
     # Solo specs con al menos una oferta en el mercado solicitado.
     market_offers = Offer.objects.filter(market_offer_q(market))
@@ -654,7 +652,7 @@ def top_specs_for_build(request):
     Devuelve solo los slugs de las 50 especificaciones más relevantes.
     """
     market = resolve_market(request)
-    slug_field = 'slug' if market.language == 'es' else 'slug_en'
+    slug_field = i18n.spec_slug_field(market.language)
 
     market_offers = Offer.objects.filter(market_offer_q(market))
     specs = Spec.objects.filter(offers__in=market_offers).distinct().select_related(

@@ -14,7 +14,7 @@
 //  - Los textos con variables se expresan con placeholders {nombre} y se
 //    interpola con `t('clave', language, { nombre: 'valor' })`.
 
-import type { Language } from "./i18n";
+import { getLanguage, type Language } from "./i18n";
 
 // Diccionario Español (clave EN → valor ES)
 const ES: Record<string, string> = {
@@ -991,7 +991,7 @@ const ES_TO_EN: Record<string, string> = {};
 
 // Rellenamos ES_TO_EN solo con los datos normalizados del backend
 // (estados, batería y colores), nunca con claves de UI.
-const DB_KEYS = new Set([
+export const DB_KEYS = new Set([
   "Fair", "Good", "Excellent", "Premium",
   "new", "standard",
   "Black", "White", "Red", "Blue", "Green", "Yellow", "Purple", "Pink",
@@ -1011,9 +1011,11 @@ export const dictionaries: Record<Language, Record<string, string>> = {
   en: EN,
 };
 
-export function isEnglish(language: string | undefined | null): boolean {
-  return !!language && language.toLowerCase().startsWith("en");
-}
+/** "Sí"/"No" de `t(true|false)` por idioma. */
+const YES_NO: Record<Language, [string, string]> = {
+  es: ["Sí", "No"],
+  en: ["Yes", "No"],
+};
 
 /** Interpola los placeholders `{clave}` de un texto traducido. */
 function interpolate(
@@ -1041,11 +1043,10 @@ export function t(
   vars?: Record<string, string | number | undefined | null>
 ): string {
   if (key === null || key === undefined) return "";
-  if (typeof key === "boolean") return key ? (isEnglish(language) ? "Yes" : "Sí") : (isEnglish(language) ? "No" : "No");
+  const lang = getLanguage(language);
+  if (typeof key === "boolean") return YES_NO[lang][key ? 0 : 1];
 
-  const lang: Language = isEnglish(language) ? "en" : "es";
-  const dict = dictionaries[lang];
-  const value = dict[key] ?? key;
+  const value = dictionaries[lang][key] ?? key;
   return interpolate(value, vars);
 }
 

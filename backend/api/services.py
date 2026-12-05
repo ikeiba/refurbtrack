@@ -9,6 +9,7 @@ import hashlib
 import hmac
 from django.db.models import Avg, Min, Max, Count, Q, Prefetch
 from django.core.signing import TimestampSigner
+from . import i18n
 from .models import (
     Alert, Offer, Product, PriceHistory, Spec, Market,
     ProductMarketStats, SpecMarketStats, ClickEvent,
@@ -35,22 +36,18 @@ def market_locale(market):
 
 
 def market_language(market):
-    """Devuelve el código de idioma ('es'|'en') de un Market (fallback 'es')."""
+    """Devuelve el código de idioma ('es'|'en') de un Market (fallback al idioma por defecto)."""
     if market is None or not market.language:
-        return 'es'
+        return i18n.DEFAULT_LANGUAGE
     return market.language
 
 
 def email_template(base_name, market):
     """
-    Selecciona la plantilla de email según el idioma del Market.
-    Los mercados en inglés usan el sufijo `_en`; el resto usan la plantilla
-    en español (por defecto). `base_name` es la ruta sin sufijo de locale,
-    ej. 'emails/price_drop'.
+    Plantilla de email según el idioma del Market (ver api.i18n.email_template).
+    `base_name` es la ruta sin sufijo de idioma, ej. 'emails/price_drop'.
     """
-    if market_language(market) == 'en':
-        return f'{base_name}_en.html'
-    return f'{base_name}.html'
+    return i18n.email_template(base_name, market_language(market))
 
 
 def market_offer_q(market, prefix=''):
@@ -638,10 +635,10 @@ def send_alert_email(alert, offer):
 
         # Idioma de la plantilla y del asunto según el mercado de la oferta.
         template = email_template('emails/price_drop', market)
-        if market_language(market) == 'en':
-            subject = f'📉 Price drop! {alert.product.name} at {offer.current_price}{symbol}'
-        else:
-            subject = f'📉 ¡Bajada de precio! {alert.product.name} a {offer.current_price}{symbol}'
+        subject = i18n.email_subject(
+            'price_drop', market_language(market),
+            product=alert.product.name, price=offer.current_price, symbol=symbol,
+        )
 
         html_msg = render_to_string(template, context)
         plain_msg = strip_tags(html_msg)

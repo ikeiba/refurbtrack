@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(company)/contact/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { ContactES } from "@/components/content/company/ContactES"
 import { ContactEN } from "@/components/content/company/ContactEN"
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/contact`,
-      languages: { "es-es": "/es-es/contact", "en-gb": "/en-gb/contact" },
+      languages: hreflangLanguages(`/${locale}/contact`),
     },
     openGraph: { title, description },
   }
@@ -31,7 +32,6 @@ export default async function ContactPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  return locale === "en-gb"
-    ? <ContactEN locale={locale} />
-    : <ContactES locale={locale} />
+  const Content = localized({ es: ContactES, en: ContactEN }, locale)
+  return <Content locale={locale} />
 }

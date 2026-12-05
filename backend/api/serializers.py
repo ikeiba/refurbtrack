@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from . import i18n
 from .models import Alert, Product, Spec, Offer, PriceHistory, Subscriber, Market
 from .services import market_offer_q, offer_market, market_symbol, market_stat_value, market_locale, market_language, email_template
 from django.contrib.auth.models import User
@@ -186,9 +187,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         spec = match or (specs[0] if specs else None)
         if spec is None:
             return None
-        if market is not None and market.language == 'en' and spec.slug_en:
-            return spec.slug_en
-        return spec.slug
+        return i18n.spec_slug(spec, market_language(market))
 
     def get_available_colors(self, obj):
         return sorted({s.color for s in obj.specs.all() if s.color})
@@ -286,7 +285,7 @@ class AlertSerializer(serializers.ModelSerializer):
     
     def get_target_path(self, obj):
         market = self._market(obj)
-        lang = market.language if market else 'es'
+        lang = market_language(market)
 
         is_specific = (
             len(obj.target_storages or []) == 1 and 
@@ -309,7 +308,7 @@ class AlertSerializer(serializers.ModelSerializer):
             ) if specs else None
 
         if spec:
-            spec_slug = spec.slug_en if (lang == 'en' and spec.slug_en) else spec.slug
+            spec_slug = i18n.spec_slug(spec, lang)
             path = f"/{obj.product.category.slug}/{obj.product.brand.slug}/{obj.product.slug}/{spec_slug}"
             params = []
             if len(obj.target_conditions or []) == 1:
@@ -442,10 +441,7 @@ class AlertSerializer(serializers.ModelSerializer):
 
             # B. Renderizamos el HTML (idioma según el mercado de la alerta)
             template = email_template('emails/alert_confirmation', market)
-            if market_language(market) == 'en':
-                subject = f'🔔 Alert activated: {product.name}'
-            else:
-                subject = f'🔔 Alerta activada: {product.name}'
+            subject = i18n.email_subject('alert_confirmation', market_language(market), product=product.name)
             html_message = render_to_string(template, context)
             
             # C. Creamos la versión de texto plano (quitando etiquetas HTML)

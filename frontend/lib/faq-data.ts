@@ -16,7 +16,7 @@
 
 import type { FaqItem } from "@/components/faq";
 import { formatCurrency } from "./format";
-import type { Currency, Language } from "./i18n";
+import { getCurrency, localized, type Currency, type Language } from "./i18n";
 
 export const faqDataES: FaqItem[] = [
   {
@@ -86,7 +86,7 @@ export const faqDataEN: FaqItem[] = [
 
 /** Devuelve el array de FAQ según el idioma ('es' | 'en'). */
 export function getFaqData(language: string | undefined | null): FaqItem[] {
-  return language === "en" ? faqDataEN : faqDataES;
+  return localized({ es: faqDataES, en: faqDataEN }, language);
 }
 
 // ============================================================================
@@ -191,8 +191,7 @@ export function getHubFaqs(
   data?: HubFaqData,
   currency?: Currency
 ): FaqItem[] {
-  const resolvedCurrency: Currency = currency ?? (language === "en" ? "GBP" : "EUR")
-  return language === "en"
-    ? getFaqsEN(productName, data, resolvedCurrency)
-    : getFaqsES(productName, data, resolvedCurrency)
+  const resolvedCurrency: Currency = currency ?? getCurrency(language)
+  const build = localized({ es: getFaqsES, en: getFaqsEN }, language)
+  return build(productName, data, resolvedCurrency)
 }

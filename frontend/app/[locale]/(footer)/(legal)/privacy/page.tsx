@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(legal)/privacy/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { PrivacyES } from "@/components/content/legal/PrivacyES"
 import { PrivacyEN } from "@/components/content/legal/PrivacyEN"
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/privacy`,
-      languages: { "es-es": "/es-es/privacy", "en-gb": "/en-gb/privacy" },
+      languages: hreflangLanguages(`/${locale}/privacy`),
     },
     openGraph: { title, description },
   }
@@ -31,7 +32,6 @@ export default async function PrivacyPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  return locale === "en-gb"
-    ? <PrivacyEN locale={locale} />
-    : <PrivacyES locale={locale} />
+  const Content = localized({ es: PrivacyES, en: PrivacyEN }, locale)
+  return <Content locale={locale} />
 }

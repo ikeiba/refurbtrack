@@ -3,6 +3,7 @@ import { getProducts, getHistoricalLowOffers } from "@/services/api"
 import HomePageClient from "@/components/home-page-client"
 import { Metadata } from "next"
 import { parseLocale } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 
 // Añade esta línea mágica para activar el ISR
 // export const revalidate = 600;
@@ -20,10 +21,7 @@ export async function generateMetadata({
     // La Home oficial SIEMPRE apunta al locale correcto
     alternates: {
       canonical: `/${locale}`,
-      languages: {
-        "es-es": "/es-es",
-        "en-gb": "/en-gb",
-      },
+      languages: hreflangLanguages(`/${parseLocale(locale)}`),
     }
   }
 }

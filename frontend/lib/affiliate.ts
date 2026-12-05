@@ -5,7 +5,7 @@
 //
 // Los IDs son públicos (aparecen en cualquier enlace de afiliado) y deben
 // coincidir con AWIN_PUBLISHER_ID / AWIN_ADVERTISER_IDS de backend/config/settings.py.
-import { getLocaleMeta, type MarketCode } from "@/lib/i18n"
+import { getLocaleMeta, parseLocale, type MarketCode } from "@/lib/i18n"
 
 const AWIN_CLICK_URL = "https://www.awin1.com/cread.php"
 const AWIN_PUBLISHER_ID = "2838864"
@@ -16,9 +16,8 @@ const AWIN_ADVERTISER_IDS: Record<MarketCode, string> = {
 
 /** URL de Back Market (sin afiliar) del mercado del locale. `path` va tras /es-es o /en-gb. */
 export function backMarketUrl(locale: string, path = ""): string {
-  const meta = getLocaleMeta(locale)
-  const prefix = meta.region === "UK" ? "en-gb" : "es-es"
-  return `https://www.${meta.domain}/${prefix}${path}`
+  // El prefijo de Back Market coincide con nuestro locale (es-es, en-gb...).
+  return `https://www.${getLocaleMeta(locale).domain}/${parseLocale(locale)}${path}`
 }
 
 /** URL de búsqueda de Back Market para una consulta (p. ej. "iPhone 15"). */

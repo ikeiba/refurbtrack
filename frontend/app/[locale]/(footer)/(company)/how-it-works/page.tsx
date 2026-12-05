@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(company)/how-it-works/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { HowItWorksES } from "@/components/content/company/HowItWorksES"
 import { HowItWorksEN } from "@/components/content/company/HowItWorksEN"
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/how-it-works`,
-      languages: { "es-es": "/es-es/how-it-works", "en-gb": "/en-gb/how-it-works" },
+      languages: hreflangLanguages(`/${locale}/how-it-works`),
     },
     openGraph: { title, description },
   }
@@ -31,7 +32,6 @@ export default async function HowItWorksPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  return locale === "en-gb"
-    ? <HowItWorksEN locale={locale} />
-    : <HowItWorksES locale={locale} />
+  const Content = localized({ es: HowItWorksES, en: HowItWorksEN }, locale)
+  return <Content locale={locale} />
 }

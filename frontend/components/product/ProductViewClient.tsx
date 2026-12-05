@@ -7,7 +7,7 @@ import { getOfferHistory } from "@/services/api"
 import { cn, getColorHex, CHART_COLORS } from "@/lib/utils"
 import { t } from "@/lib/translations"
 import { format, roundToNearestMinutes } from "date-fns"
-import { es, enGB } from "date-fns/locale"
+import { dateFnsLocale } from "@/lib/date-locale"
 import { parseLocale, getLanguage, getCurrency, getSpecSlug } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/format"
 import { getProductSeoParagraphs } from "@/lib/seo-content"
@@ -104,7 +104,7 @@ export default function ProductViewClient({ initialProduct, initialHotOffers, lo
 
   const language = getLanguage(locale)
   const currency = getCurrency(locale)
-  const dateLocale = language === "en" ? enGB : es
+  const dateLocale = dateFnsLocale(language)
 
   // ─── SPEC ACTIVA (por slug de URL) ───────────────────────────────────────
   const activeSpec = useMemo(() => {

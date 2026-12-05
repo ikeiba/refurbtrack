@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(legal)/terms/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { TermsES } from "@/components/content/legal/TermsES"
 import { TermsEN } from "@/components/content/legal/TermsEN"
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/terms`,
-      languages: { "es-es": "/es-es/terms", "en-gb": "/en-gb/terms" },
+      languages: hreflangLanguages(`/${locale}/terms`),
     },
     openGraph: { title, description },
   }
@@ -31,7 +32,6 @@ export default async function TermsPage({ params }: Props) {
   const { locale: raw } = await params
   const locale = parseLocale(raw)
 
-  return locale === "en-gb"
-    ? <TermsEN locale={locale} />
-    : <TermsES locale={locale} />
+  const Content = localized({ es: TermsES, en: TermsEN }, locale)
+  return <Content locale={locale} />
 }

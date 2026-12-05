@@ -716,3 +716,44 @@ class BackMarketSpiderParseTests(TestCase):
         self.assertFalse(PriceHistory.objects.exists())
         self.assertEqual(self.spider.sin_oferta, 2)
 
+
+class BackendI18nTests(TestCase):
+    def setUp(self):
+        from . import i18n
+        self.i18n = i18n
+
+    def test_spec_slug_field_and_fallback_language(self):
+        self.assertEqual(self.i18n.spec_slug_field('es'), 'slug')
+        self.assertEqual(self.i18n.spec_slug_field('en'), 'slug_en')
+        self.assertEqual(self.i18n.spec_slug_field('xx'), 'slug')  # idioma desconocido → por defecto
+
+    def test_spec_slug_falls_back_to_default_language(self):
+        spec = Spec(slug="reacondicionado-64gb-oro", slug_en=None)
+        self.assertEqual(self.i18n.spec_slug(spec, 'en'), "reacondicionado-64gb-oro")
+        spec.slug_en = "refurbished-64gb-gold"
+        self.assertEqual(self.i18n.spec_slug(spec, 'en'), "refurbished-64gb-gold")
+
+    def test_build_spec_slug_per_language(self):
+        names = {'es': {'Space Gray': 'Gris Espacial'}}
+        self.assertEqual(self.i18n.build_spec_slug('es', '64', 'Space Gray', names), "reacondicionado-64gb-gris-espacial")
+        self.assertEqual(self.i18n.build_spec_slug('en', '64', 'Space Gray', names), "refurbished-64gb-space-gray")
+
+    def test_email_template_and_subject(self):
+        self.assertEqual(self.i18n.email_template('emails/price_drop', 'es'), 'emails/price_drop.html')
+        self.assertEqual(self.i18n.email_template('emails/price_drop', 'en'), 'emails/price_drop_en.html')
+        self.assertEqual(
+            self.i18n.email_subject('alert_confirmation', 'en', product='iPhone 15'),
+            '🔔 Alert activated: iPhone 15',
+        )
+
+    def test_every_language_has_slug_prefix_and_email_subjects(self):
+        for lang in self.i18n.LANGUAGES:
+            self.assertIn(lang, self.i18n.SPEC_SLUG_PREFIX)
+            for key, subjects in self.i18n.EMAIL_SUBJECTS.items():
+                self.assertIn(lang, subjects, f"Falta el asunto '{key}' en '{lang}'")
+
+    def test_every_language_has_email_templates(self):
+        from django.template.loader import get_template
+        for lang in self.i18n.LANGUAGES:
+            for base in ('emails/price_drop', 'emails/alert_confirmation', 'emails/password_reset', 'emails/contact_notification'):
+                get_template(self.i18n.email_template(base, lang))  # lanza si falta

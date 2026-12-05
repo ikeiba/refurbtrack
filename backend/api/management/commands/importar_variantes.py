@@ -2,6 +2,8 @@ from django.core.management.base import BaseCommand, CommandError
 from api.models import Product, Spec, Offer, Category, Brand, Market, ProductMarketStats
 from django.utils.text import slugify
 
+from api import i18n
+
 class Command(BaseCommand):
     help = 'Carga inicial de productos, specs y genera la matriz de ofertas vacías con imágenes'
 
@@ -86,6 +88,12 @@ class Command(BaseCommand):
     "Lavender": "Lavanda",
     "Cosmic Orange": "Naranja Cósmico",
     "Deep Blue": "Azul Oscuro",
+    }
+
+    # Nombre del color por idioma para los slugs (los colores en BD ya están en
+    # inglés, ver api.i18n.COLOR_LANGUAGE). Un idioma nuevo añade aquí su mapa.
+    COLOR_NAMES = {
+        'es': COLOR_TO_ES,
     }
 
     def add_arguments(self, parser):
@@ -449,14 +457,12 @@ class Command(BaseCommand):
             color_slug = slugify(color)
             image_path = f"products/{product_slug_str}-{color_slug}.avif"
             
-            # --- Generar el slug del Spec (ES) ---
-            # Ejemplo: "reacondicionado-64gb-black"
-            color_es = self.COLOR_TO_ES.get(color, color.lower())
-            spec_slug = slugify(f"reacondicionado-{storage}gb-{color_es}")
-
-            # --- Generar el slug EN (el color ya está en inglés en BD) ---
-            # Ejemplo: "refurbished-64gb-black"
-            spec_slug_en = slugify(f"refurbished-{storage}gb-{color}") or f"refurbished-{slugify(str(storage))}-unknown-{uuid}"
+            # --- Slugs del Spec, uno por idioma (ver api.i18n) ---
+            # Ej: {'slug': 'reacondicionado-64gb-negro', 'slug_en': 'refurbished-64gb-black'}
+            slug_values = {
+                i18n.SPEC_SLUG_FIELDS[lang]: i18n.build_spec_slug(lang, storage, color, self.COLOR_NAMES, uuid)
+                for lang in i18n.LANGUAGES
+            }
 
             # Si la spec ya existía con un UUID placeholder ("-" o vacío) y ahora
             # tenemos el real, se lo asignamos en vez de intentar crear un duplicado
@@ -473,8 +479,7 @@ class Command(BaseCommand):
                     'product': product,
                     'storage': storage,
                     'color': color,
-                    'slug': spec_slug,       # <--- Slug ES
-                    'slug_en': spec_slug_en, # <--- Slug EN
+                    **slug_values,
                     'image': image_path  
                 }
             )
@@ -484,10 +489,18 @@ class Command(BaseCommand):
                 spec.image = image_path
                 spec.save()
 
-            # Si la spec YA existía (created=False), completamos slug_en si faltaba
-            if not created and spec.slug_en != spec_slug_en:
-                spec.slug_en = spec_slug_en
-                spec.save(update_fields=['slug_en'])
+            # Si la spec YA existía (created=False), completamos los slugs de los
+            # idiomas que no son el por defecto. El slug ES (`slug`) nunca se
+            # reescribe: cambiarlo rompería URLs ya indexadas.
+            if not created:
+                stale = [
+                    field for lang, field in i18n.SPEC_SLUG_FIELDS.items()
+                    if lang != i18n.DEFAULT_LANGUAGE and getattr(spec, field) != slug_values[field]
+                ]
+                for field in stale:
+                    setattr(spec, field, slug_values[field])
+                if stale:
+                    spec.save(update_fields=stale)
             
             # Si la spec YA existía (created=False), actualizamos el color por si acaso cambió
             if not created and spec.color != color:

@@ -38,9 +38,10 @@ This project follows a decoupled architecture using microservices via Docker.
 1. **Frontend UI vs Long Content:**
    - **UI Text:** Short, structural texts (buttons, menus, short labels) MUST use the dictionary at `frontend/lib/translations.ts` via the `t()` function. Never hardcode strings in components.
    - **Long Content:** Legal pages, blog posts, and long SEO paragraphs MUST NOT be added to `translations.ts`. Use the "Component-Splitting" or "Data-Splitting" pattern (e.g., `<PrivacyES />` vs `<PrivacyEN />`, or isolated data arrays in `lib/`).
-2. **Dynamic Routing:** All page routes live under `app/[locale]/`. Use `lib/format.ts` or `lib/blog.ts` to translate URL slugs when switching languages.
-3. **Backend Currency Isolation:** Never fallback to legacy ES-only fields (e.g., `lowest_ever_price` in EUR) when serving data for a non-ES market (e.g., UK in GBP). Cross-currency leakage is strictly prohibited.
-4. **Email Localization:** Django email templates must be market-aware (e.g., `alert_email_en.html`). Base URLs inside emails must include the correct `market.locale` prefix (e.g., `/en-gb/`).
+2. **Adding a language/market:** `frontend/lib/i18n.ts` (`LOCALE_CONFIG`) is the single source of truth for locales; `Locale`, `Language`, `Currency` and `MarketCode` derive from it. Language-dependent content uses `Record<Language, ...>` / `localized({ es, en }, language)` (never `language === "en" ? ... : ...`), so adding a language makes the compiler list everything left to translate. Backend counterpart: `backend/api/i18n.py` (spec slug columns, slug prefixes, email templates and subjects).
+3. **Dynamic Routing:** All page routes live under `app/[locale]/`. Use `lib/format.ts` or `lib/blog.ts` to translate URL slugs when switching languages.
+4. **Backend Currency Isolation:** Never fallback to legacy ES-only fields (e.g., `lowest_ever_price` in EUR) when serving data for a non-ES market (e.g., UK in GBP). Cross-currency leakage is strictly prohibited.
+5. **Email Localization:** Django email templates must be market-aware (e.g., `alert_email_en.html`). Base URLs inside emails must include the correct `market.locale` prefix (e.g., `/en-gb/`).
 
 ## 5. Current Focus / Roadmap
 *   Refactoring existing serializers (like `AlertSerializer`) to use the Service Layer.

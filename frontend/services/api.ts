@@ -47,9 +47,8 @@ function withMarket(url: string, market: MarketCode | string = "ES"): string {
 
 /** Deriva el código de mercado desde un locale (o usa el valor directamente). */
 function resolveMarketCode(localeOrMarket?: string | null): MarketCode {
-  if (!localeOrMarket) return "ES";
-  // Si ya es un código de mercado ('ES' | 'UK'), lo devolvemos tal cual.
-  if (localeOrMarket === "ES" || localeOrMarket === "UK") return localeOrMarket;
+  // getMarket acepta tanto locales ('en-gb') como códigos de mercado ('UK');
+  // sin valor devuelve el mercado del locale por defecto.
   return getMarket(localeOrMarket);
 }
 

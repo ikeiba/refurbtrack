@@ -1,6 +1,7 @@
 // app/[locale]/(footer)/(company)/blog/page.tsx
 import type { Metadata } from "next"
-import { parseLocale, getLanguage } from "@/lib/i18n"
+import { parseLocale, getLanguage, localized } from "@/lib/i18n"
+import { hreflangLanguages } from "@/lib/i18n-seo"
 import { t } from "@/lib/translations"
 import { blogCategoryKeyFromUrl } from "@/lib/blog"
 import { BlogES } from "@/components/content/blog/BlogES"
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     alternates: {
       canonical: `/${locale}/blog`,
-      languages: { "es-es": "/es-es/blog", "en-gb": "/en-gb/blog" },
+      languages: hreflangLanguages(`/${locale}/blog`),
     },
     openGraph: { title, description },
   }
@@ -34,7 +35,6 @@ export default async function BlogPage({ params, searchParams }: Props) {
   const locale = parseLocale(raw)
   const selectedCategory = blogCategoryKeyFromUrl(category, locale)
 
-  return locale === "en-gb"
-    ? <BlogEN locale={locale} selectedCategory={selectedCategory} />
-    : <BlogES locale={locale} selectedCategory={selectedCategory} />
+  const Content = localized({ es: BlogES, en: BlogEN }, locale)
+  return <Content locale={locale} selectedCategory={selectedCategory} />
 }

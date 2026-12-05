@@ -2,9 +2,9 @@
 // Utilidades puras de formateo para las páginas SEO. Sin acceso a React ni a la BD.
 // Fase 4: formateo dinámico de moneda y fecha según mercado/idioma.
 
-import { getIntlLocale, parseLocale, getLanguage } from "./i18n";
+import { getIntlLocale, parseLocale, getLanguage, languages, locales } from "./i18n";
 import type { Currency, Language } from "./i18n";
-import { dictionaries, toEnglish } from "./translations";
+import { DB_KEYS, dictionaries } from "./translations";
 import { blogPostBySlug, blogPostSlug } from "./blog";
 
 /**
@@ -95,24 +95,21 @@ export function formatDateEs(iso: string | null | undefined): string {
 //
 // Las rutas de producto tienen la forma:
 //   /[locale]/[category]/[brand]/[product]/[specSlug]
-// donde `category`, `brand` y `product` son idénticos en ES y EN, pero el slug
-// final de la especificación SÍ cambia:
+// donde `category`, `brand` y `product` son idénticos en todos los idiomas,
+// pero el slug final de la especificación SÍ cambia:
 //   ES: /es-es/smartphone/apple/iphone-11-pro/reacondicionado-64gb-oro
 //   EN: /en-gb/smartphone/apple/iphone-11-pro/refurbished-64gb-gold
 //
-// Formato del slug de spec:
-//   ES: reacondicionado-{storage}gb-{color_es}
-//   EN: refurbished-{storage}gb-{color_en}
+// Formato del slug de spec: {prefijo del idioma}-{storage}gb-{color en ese idioma}
 // El color puede ser de una o varias palabras (ej. "gris-espacial" / "space-gray").
+// Debe coincidir con cómo los genera el backend (importar_variantes.py).
 
-const LOCALE_RE = /^\/(es-es|en-gb)(?=\/|$)/;
-const SPEC_ES_PREFIX = "reacondicionado-";
-const SPEC_EN_PREFIX = "refurbished-";
+const LOCALE_RE = new RegExp(`^/(${locales.join("|")})(?=/|$)`);
 
-// Mapas de color case-insensitive (slugs en minúsculas con guiones y sin
-// acentos, tal y como los genera Django's `slugify` en el backend).
-const ES_COLOR_TO_EN: Record<string, string> = {};
-const EN_COLOR_TO_ES: Record<string, string> = {};
+export const SPEC_SLUG_PREFIX: Record<Language, string> = {
+  es: "reacondicionado",
+  en: "refurbished",
+};
 
 /** Normaliza un nombre de color a la forma de slug (sin acentos, minúsculas, guiones). */
 function slugify(value: string): string {
@@ -124,40 +121,45 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-function buildColorMaps() {
-  if (Object.keys(ES_COLOR_TO_EN).length > 0) return;
+// Por idioma: slug de color → clave canónica (la clave de BD, ej. "Space Gray")
+// y clave canónica → slug de color. Solo claves de datos de BD (colores,
+// estados y batería), nunca claves de UI.
+let colorMaps: { toKey: Record<Language, Record<string, string>>; toSlug: Record<Language, Record<string, string>> } | null = null;
 
-  for (const [enKey, esValue] of Object.entries(dictionaries.es)) {
-    // Solo las claves que son colores de BD hacen round-trip con toEnglish.
-    if (toEnglish(esValue).toLowerCase() !== enKey.toLowerCase()) continue;
-
-    const esSlug = slugify(esValue);
-    const enSlug = slugify(enKey);
-
-    ES_COLOR_TO_EN[esSlug] = enSlug;
-    EN_COLOR_TO_ES[enSlug] = esSlug;
+function getColorMaps() {
+  if (colorMaps) return colorMaps;
+  const toKey = Object.fromEntries(languages.map((l) => [l, {}])) as Record<Language, Record<string, string>>;
+  const toSlug = Object.fromEntries(languages.map((l) => [l, {}])) as Record<Language, Record<string, string>>;
+  // Orden del diccionario ES: ante dos claves con el mismo slug, gana la primera.
+  const keys = Object.keys(dictionaries.es).filter((k) => DB_KEYS.has(k));
+  for (const key of keys) {
+    for (const lang of languages) {
+      const slug = slugify(dictionaries[lang][key] ?? key);
+      if (!(slug in toKey[lang])) toKey[lang][slug] = key;
+      toSlug[lang][key] = slug;
+    }
   }
+  colorMaps = { toKey, toSlug };
+  return colorMaps;
 }
 
-/** Traduce el segmento de color (slug) entre ES y EN. */
-function translateColor(colorSlug: string, targetLang: Language): string {
-  buildColorMaps();
-  if (targetLang === "en") {
-    return ES_COLOR_TO_EN[colorSlug] ?? colorSlug;
-  }
-  return EN_COLOR_TO_ES[colorSlug] ?? colorSlug;
+/** Idioma de un slug de spec según su prefijo, o null si no es un slug de spec. */
+function specSlugLanguage(segment: string): Language | null {
+  return languages.find((l) => segment.startsWith(`${SPEC_SLUG_PREFIX[l]}-`)) ?? null;
 }
 
 /** Reconstruye el slug de una especificación en el idioma de destino. */
-function translateSpecSlug(segment: string, targetLang: Language): string {
+function translateSpecSlug(segment: string, sourceLang: Language, targetLang: Language): string {
   const parts = segment.split("-");
   if (parts.length < 2) return segment;
 
   const storage = parts[1]; // ej. "64gb"
   const colorSlug = parts.slice(2).join("-");
 
-  const targetPrefix = targetLang === "en" ? "refurbished" : "reacondicionado";
-  return `${targetPrefix}-${storage}-${translateColor(colorSlug, targetLang)}`;
+  const { toKey, toSlug } = getColorMaps();
+  const key = toKey[sourceLang][colorSlug];
+  const targetColor = (key && toSlug[targetLang][key]) || colorSlug;
+  return `${SPEC_SLUG_PREFIX[targetLang]}-${storage}-${targetColor}`;
 }
 
 /** Traduce el slug de un artículo de blog al locale de destino (fallback al original). */
@@ -197,8 +199,9 @@ export function translatePathname(pathname: string, targetLocale: string): strin
     if (i >= 2 && segments[i - 1] === "blog") {
       return translateBlogSlug(seg, resolvedTarget);
     }
-    if (seg.startsWith(SPEC_ES_PREFIX) || seg.startsWith(SPEC_EN_PREFIX)) {
-      return translateSpecSlug(seg, targetLang);
+    const specLang = specSlugLanguage(seg);
+    if (specLang) {
+      return translateSpecSlug(seg, specLang, targetLang);
     }
     return seg;
   });

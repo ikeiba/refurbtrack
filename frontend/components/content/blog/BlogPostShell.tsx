@@ -4,7 +4,7 @@
 // bloque de artículos relacionados. El cuerpo del artículo va en `children`.
 import Link from "next/link"
 import { Calendar, User, ArrowLeft, ArrowRight } from "lucide-react"
-import { getIntlLocale, getLanguage } from "@/lib/i18n"
+import { getIntlLocale, getLanguage, localized } from "@/lib/i18n"
 import { t } from "@/lib/translations"
 import { blogPostSlug } from "@/lib/blog"
 import { absoluteUrl, blogIndexPath, blogPostPath } from "@/lib/urls"
@@ -61,8 +61,7 @@ export function BlogPostShell({
   children,
 }: BlogPostShellProps) {
   const language = getLanguage(locale)
-  const isEN = locale === "en-gb"
-  const author = isEN ? "RefurbTrack Team" : "Equipo RefurbTrack"
+  const author = localized({ es: "Equipo RefurbTrack", en: "RefurbTrack Team" }, locale)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,7 +70,7 @@ export function BlogPostShell({
     description,
     datePublished: date,
     dateModified: date,
-    inLanguage: isEN ? "en-GB" : "es-ES",
+    inLanguage: getIntlLocale(locale),
     mainEntityOfPage: absoluteUrl(blogPostPath(locale, blogPostSlug(slugES, locale))),
     author: { "@type": "Organization", name: "RefurbTrack", url: absoluteUrl(`/${locale}`) },
     publisher: { "@type": "Organization", name: "RefurbTrack", url: absoluteUrl(`/${locale}`) },
@@ -128,10 +127,9 @@ export function BlogPostShell({
 
 /** Bloque de enlaces internos a otros artículos (reutilizable en posts antiguos). */
 export function RelatedPosts({ locale, heading, posts }: { locale: string; heading?: string; posts: RelatedPost[] }) {
-  const isEN = locale === "en-gb"
   return (
     <aside className="rounded-xl border bg-muted/40 p-6">
-      <h2 className="text-lg font-bold mb-4">{heading ?? (isEN ? "Keep reading" : "Sigue leyendo")}</h2>
+      <h2 className="text-lg font-bold mb-4">{heading ?? localized({ es: "Sigue leyendo", en: "Keep reading" }, locale)}</h2>
       <ul className="space-y-3">
         {posts.map((p) => (
           <li key={p.slugES}>

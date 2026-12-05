@@ -8,11 +8,12 @@
 //  - Nada de este contenido vive en lib/translations.ts: son párrafos largos
 //    dependientes del backend, no claves de UI corta.
 //  - Los textos se devuelven ya formateados con la moneda del mercado.
-//  - El idioma se recibe como `Language` ('es' | 'en').
+//  - El idioma se recibe como `Language` ('es' | 'en') y cada texto va en un
+//    `localized({ es, en }, language)`: añadir un idioma obliga a traducirlo.
 
 import { formatCurrency, formatShortDate, formatSignedPercent } from "./format";
 import { t } from "./translations";
-import type { Currency, Language } from "./i18n";
+import { localized, type Currency, type Language } from "./i18n";
 
 // ===================== HUB / MODELO =====================
 
@@ -30,39 +31,42 @@ export function getHubSeoParagraphs(
   currency: Currency,
   data: HubSeoData
 ): string[] {
-  const isEn = language === "en"
   const paragraphs: string[] = []
 
   if (data.lowest !== null) {
     paragraphs.push(
-      isEn
-        ? `The lowest price available right now for a refurbished ${data.productName} is ${formatCurrency(data.lowest, currency, language)}. We have analysed its ${data.configCount} configurations across capacities, colours and conditions.`
-        : `El precio más bajo disponible ahora mismo para un ${data.productName} reacondicionado es de ${formatCurrency(data.lowest, currency, language)}. Hemos analizado sus ${data.configCount} configuraciones entre capacidades, colores y estados.`
+      localized({
+        es: `El precio más bajo disponible ahora mismo para un ${data.productName} reacondicionado es de ${formatCurrency(data.lowest, currency, language)}. Hemos analizado sus ${data.configCount} configuraciones entre capacidades, colores y estados.`,
+        en: `The lowest price available right now for a refurbished ${data.productName} is ${formatCurrency(data.lowest, currency, language)}. We have analysed its ${data.configCount} configurations across capacities, colours and conditions.`,
+      }, language)
     )
   } else {
     paragraphs.push(
-      isEn
-        ? `We are tracking the ${data.configCount} configurations of the refurbished ${data.productName} on Back Market. As soon as there are price records, you will be able to see its full evolution here.`
-        : `Estamos rastreando las ${data.configCount} configuraciones del ${data.productName} reacondicionado en Back Market. En cuanto haya registros de precios, podrás ver aquí su evolución completa.`
+      localized({
+        es: `Estamos rastreando las ${data.configCount} configuraciones del ${data.productName} reacondicionado en Back Market. En cuanto haya registros de precios, podrás ver aquí su evolución completa.`,
+        en: `We are tracking the ${data.configCount} configurations of the refurbished ${data.productName} on Back Market. As soon as there are price records, you will be able to see its full evolution here.`,
+      }, language)
     )
   }
 
   if (data.avg !== null && data.lowest !== null && data.lowest !== data.avg) {
     const aboveBelow = data.lowest < data.avg
-      ? (isEn ? "below" : "por debajo")
-      : (isEn ? "above" : "por encima")
+      ? localized({ es: "por debajo", en: "below" }, language)
+      : localized({ es: "por encima", en: "above" }, language)
     paragraphs.push(
-      isEn
-        ? `The current average price of the ${data.productName} is ${formatCurrency(data.avg, currency, language)}, and the cheapest option sits ${aboveBelow} that average.`
-        : `El precio medio actual del ${data.productName} es de ${formatCurrency(data.avg, currency, language)}, y la opción más barata se sitúa ${aboveBelow} de esa media.`
+      localized({
+        es: `El precio medio actual del ${data.productName} es de ${formatCurrency(data.avg, currency, language)}, y la opción más barata se sitúa ${aboveBelow} de esa media.`,
+        en: `The current average price of the ${data.productName} is ${formatCurrency(data.avg, currency, language)}, and the cheapest option sits ${aboveBelow} that average.`,
+      }, language)
     )
   }
 
   if (data.histMin !== null) {
     paragraphs.push(
-      isEn
-        ? `The lowest recorded price for the ${data.productName} has been ${formatCurrency(data.histMin, currency, language)}, although it does not always match the cheapest offer available right now.`
-        : `El mínimo histórico registrado para el ${data.productName} ha sido de ${formatCurrency(data.histMin, currency, language)}, aunque no siempre coincide con el precio más bajo disponible en este momento.`
+      localized({
+        es: `El mínimo histórico registrado para el ${data.productName} ha sido de ${formatCurrency(data.histMin, currency, language)}, aunque no siempre coincide con el precio más bajo disponible en este momento.`,
+        en: `The lowest recorded price for the ${data.productName} has been ${formatCurrency(data.histMin, currency, language)}, although it does not always match the cheapest offer available right now.`,
+      }, language)
     )
   }
 
@@ -74,9 +78,10 @@ export function getHubEvolutionIntro(
   language: Language | string,
   productName: string
 ): string {
-  return language === "en"
-    ? `Each configuration of the ${productName} (capacity, colour and condition) has its own price evolution. To avoid mixing incompatible series, the history is shown per configuration:`
-    : `Cada configuración del ${productName} (capacidad, color y estado) tiene su propia evolución de precios. Para evitar mezclar series incompatibles, el historial se consulta por configuración:`
+  return localized({
+    es: `Cada configuración del ${productName} (capacidad, color y estado) tiene su propia evolución de precios. Para evitar mezclar series incompatibles, el historial se consulta por configuración:`,
+    en: `Each configuration of the ${productName} (capacity, colour and condition) has its own price evolution. To avoid mixing incompatible series, the history is shown per configuration:`,
+  }, language)
 }
 
 export interface HubInsightData {
@@ -94,9 +99,10 @@ export function getHubCheapestInsight(
   data: HubInsightData
 ): string {
   const price = formatCurrency(data.price ?? null, currency, language)
-  return language === "en"
-    ? `The cheapest configuration right now is the ${data.productName} ${data.storage} GB ${data.color} at ${price}.`
-    : `La configuración más barata ahora mismo es el ${data.productName} ${data.storage} GB ${data.color} a ${price}.`
+  return localized({
+    es: `La configuración más barata ahora mismo es el ${data.productName} ${data.storage} GB ${data.color} a ${price}.`,
+    en: `The cheapest configuration right now is the ${data.productName} ${data.storage} GB ${data.color} at ${price}.`,
+  }, language)
 }
 
 /** Texto del insight "configuración más cercana a su mínimo reciente". */
@@ -105,9 +111,10 @@ export function getHubClosestMinInsight(
   data: HubInsightData
 ): string {
   const pct = formatSignedPercent(data.pct)
-  return language === "en"
-    ? `The ${data.productName} ${data.storage} GB ${data.color} is the configuration closest to its recent minimum (it sits ${pct} above it).`
-    : `El ${data.productName} ${data.storage} GB ${data.color} es la configuración más cercana a su mínimo reciente (está un ${pct} por encima de él).`
+  return localized({
+    es: `El ${data.productName} ${data.storage} GB ${data.color} es la configuración más cercana a su mínimo reciente (está un ${pct} por encima de él).`,
+    en: `The ${data.productName} ${data.storage} GB ${data.color} is the configuration closest to its recent minimum (it sits ${pct} above it).`,
+  }, language)
 }
 
 /** Texto del insight "configuración con mayor caída reciente". */
@@ -116,9 +123,10 @@ export function getHubBiggestDropInsight(
   data: HubInsightData
 ): string {
   const pct = formatSignedPercent(data.pct)
-  return language === "en"
-    ? `The ${data.productName} ${data.storage} GB ${data.color} is the configuration with the biggest recent drop, ${pct} compared with its 30-day maximum.`
-    : `El ${data.productName} ${data.storage} GB ${data.color} es la configuración con mayor caída reciente, un ${pct} respecto a su máximo de los últimos 30 días.`
+  return localized({
+    es: `El ${data.productName} ${data.storage} GB ${data.color} es la configuración con mayor caída reciente, un ${pct} respecto a su máximo de los últimos 30 días.`,
+    en: `The ${data.productName} ${data.storage} GB ${data.color} is the configuration with the biggest recent drop, ${pct} compared with its 30-day maximum.`,
+  }, language)
 }
 
 /** Texto del insight cuando aún no hay datos de precios. */
@@ -126,36 +134,38 @@ export function getHubNoDataInsight(
   language: Language | string,
   productName: string
 ): string {
-  return language === "en"
-    ? `There is not enough price data yet to work out which configuration of the ${productName} is the cheapest.`
-    : `Aún no hay suficientes datos de precios para calcular qué configuración del ${productName} es la más barata.`
+  return localized({
+    es: `Aún no hay suficientes datos de precios para calcular qué configuración del ${productName} es la más barata.`,
+    en: `There is not enough price data yet to work out which configuration of the ${productName} is the cheapest.`,
+  }, language)
 }
 
 // ===================== LANDING (historial de precios) =====================
 
 /** Párrafo hero de la landing "historial de precios de Back Market". */
 export function getLandingHeroParagraph(language: Language | string): string {
-  return language === "en"
-    ? "See how refurbished phone prices evolve on Back Market, follow the changes with our price tracker and find out whether the current price is really a good deal."
-    : "Consulta cómo evolucionan los precios de móviles reacondicionados en Back Market, sigue sus cambios con nuestro rastreador de precios y descubre si el precio actual es realmente una buena oferta."
+  return localized({
+    es: "Consulta cómo evolucionan los precios de móviles reacondicionados en Back Market, sigue sus cambios con nuestro rastreador de precios y descubre si el precio actual es realmente una buena oferta.",
+    en: "See how refurbished phone prices evolve on Back Market, follow the changes with our price tracker and find out whether the current price is really a good deal.",
+  }, language)
 }
 
 /** Pasos de la sección "Cómo funciona el rastreador de precios". */
 export function getTrackerSteps(language: Language | string): string[] {
-  if (language === "en") {
-    return [
+  return localized({
+    es: [
+      "RefurbTrack registra los precios de las configuraciones disponibles en Back Market.",
+      "Guarda la evolución histórica de cada configuración a lo largo del tiempo.",
+      "Calcula estadísticas (mínimo, media y máximo) a partir de los registros disponibles.",
+      "Puedes consultar el historial para valorar si el precio actual es una buena oferta.",
+    ],
+    en: [
       "RefurbTrack records the prices of the configurations available on Back Market.",
       "It stores the historical evolution of each configuration over time.",
       "It calculates statistics (minimum, average and maximum) from the available records.",
       "You can check the history to decide whether the current price is a good deal.",
-    ]
-  }
-  return [
-    "RefurbTrack registra los precios de las configuraciones disponibles en Back Market.",
-    "Guarda la evolución histórica de cada configuración a lo largo del tiempo.",
-    "Calcula estadísticas (mínimo, media y máximo) a partir de los registros disponibles.",
-    "Puedes consultar el historial para valorar si el precio actual es una buena oferta.",
-  ]
+    ],
+  }, language)
 }
 
 export interface LandingVsAverageData {
@@ -174,20 +184,23 @@ export function getLandingVsAverage(
   currency: Currency,
   data: LandingVsAverageData
 ): { before: string; after: string } {
-  const before = language === "en"
-    ? `The current price of the ${data.productName} (${data.storage} GB · ${data.color}) is `
-    : `El precio actual del ${data.productName} (${data.storage} GB · ${data.color}) está un `
-  const after = language === "en"
-    ? ` compared to the 30-day average (${formatCurrency(data.avg, currency, language)}).`
-    : ` respecto a la media de los últimos 30 días (${formatCurrency(data.avg, currency, language)}).`
+  const before = localized({
+    es: `El precio actual del ${data.productName} (${data.storage} GB · ${data.color}) está un `,
+    en: `The current price of the ${data.productName} (${data.storage} GB · ${data.color}) is `,
+  }, language)
+  const after = localized({
+    es: ` respecto a la media de los últimos 30 días (${formatCurrency(data.avg, currency, language)}).`,
+    en: ` compared to the 30-day average (${formatCurrency(data.avg, currency, language)}).`,
+  }, language)
   return { before, after }
 }
 
 /** Fallback de la sección de datos cuando no hay registros suficientes. */
 export function getLandingNoRecordsText(language: Language | string): string {
-  return language === "en"
-    ? "There are not enough price records yet to show a real evolution. As soon as our tracker records data, it will appear here automatically."
-    : "Todavía no hay registros de precios suficientes para mostrar una evolución real. En cuanto nuestro rastreador registre datos, aparecerán aquí automáticamente."
+  return localized({
+    es: "Todavía no hay registros de precios suficientes para mostrar una evolución real. En cuanto nuestro rastreador registre datos, aparecerán aquí automáticamente.",
+    en: "There are not enough price records yet to show a real evolution. As soon as our tracker records data, it will appear here automatically.",
+  }, language)
 }
 
 export type GoodTimeToBuy =
@@ -205,26 +218,30 @@ export function getLandingGoodTimeBuy(
   positionLabel: string | null | undefined
 ): GoodTimeToBuy {
   if (positionLabel) {
-    const before = language === "en"
-      ? `According to the latest records, the current price of the ${productName} is `
-      : `Según los últimos registros, el precio actual del ${productName} se encuentra `
-    const after = language === "en"
-      ? `. This assessment is based solely on its position within the available history; it is not a prediction of the future.`
-      : `. Esta valoración se basa únicamente en su posición respecto al histórico disponible, no es una predicción de futuro.`
+    const before = localized({
+      es: `Según los últimos registros, el precio actual del ${productName} se encuentra `,
+      en: `According to the latest records, the current price of the ${productName} is `,
+    }, language)
+    const after = localized({
+      es: `. Esta valoración se basa únicamente en su posición respecto al histórico disponible, no es una predicción de futuro.`,
+      en: `. This assessment is based solely on its position within the available history; it is not a prediction of the future.`,
+    }, language)
     return { before, strong: positionLabel, after }
   }
   return {
-    message: language === "en"
-      ? "There is not enough data to determine whether now is a good time to buy. Check the history of each model to make an informed decision."
-      : "No hay suficientes datos para determinar si ahora es un buen momento de compra. Consulta el historial de cada modelo para tomar una decisión informada.",
+    message: localized({
+      es: "No hay suficientes datos para determinar si ahora es un buen momento de compra. Consulta el historial de cada modelo para tomar una decisión informada.",
+      en: "There is not enough data to determine whether now is a good time to buy. Check the history of each model to make an informed decision.",
+    }, language),
   }
 }
 
 /** Intro de la sección "Historial de precios por modelo". */
 export function getLandingHistoryIntro(language: Language | string): string {
-  return language === "en"
-    ? "Check the price of each refurbished iPhone, compare its configurations and review its evolution on Back Market before you buy."
-    : "Consulta el precio de cada iPhone reacondicionado, compara sus configuraciones y revisa su evolución en Back Market antes de comprar."
+  return localized({
+    es: "Consulta el precio de cada iPhone reacondicionado, compara sus configuraciones y revisa su evolución en Back Market antes de comprar.",
+    en: "Check the price of each refurbished iPhone, compare its configurations and review its evolution on Back Market before you buy.",
+  }, language)
 }
 
 // ===================== PÁGINA DE SPEC (ProductViewClient) =====================
@@ -253,40 +270,31 @@ export function getProductSeoParagraphs(
   currency: Currency,
   data: ProductSeoData
 ): SeoParagraph[] {
-  const isEn = language === "en"
   const paragraphs: SeoParagraph[] = []
 
   const name = `${data.productName} ${data.storage}GB ${data.color}`
 
   paragraphs.push(
-    isEn
-      ? [
-          { text: "Buying a refurbished " },
-          { text: name, strong: true },
-          { text: " is one of the smartest decisions to save money and reduce e-waste. This model has proven to hold excellent value on the second-hand market." },
-        ]
-      : [
+    localized({
+      es: [
           { text: "Comprar un " },
           { text: name, strong: true },
           { text: " reacondicionado es una de las decisiones más inteligentes para ahorrar dinero y reducir la basura electrónica. Este modelo ha demostrado mantener un excelente valor en el mercado de segunda mano." },
-        ]
+        ],
+      en: [
+          { text: "Buying a refurbished " },
+          { text: name, strong: true },
+          { text: " is one of the smartest decisions to save money and reduce e-waste. This model has proven to hold excellent value on the second-hand market." },
+        ],
+    }, language)
   )
 
   if (data.min !== null && data.min > 0) {
     const min = formatCurrency(data.min, currency, language)
     const avg = formatCurrency(data.avg, currency, language)
     paragraphs.push(
-      isEn
-        ? [
-            { text: "According to our price history, the " },
-            { text: "lowest recorded price", strong: true },
-            { text: " for this specific configuration has been " },
-            { text: min, strong: true },
-            { text: ". We analyse multiple stores like Back Market daily to make sure you don't overpay. If the current price is around the " },
-            { text: avg, strong: true },
-            { text: " average, it is still an excellent opportunity compared with the price of a new device." },
-          ]
-        : [
+      localized({
+        es: [
             { text: "Según nuestro historial de precios, el " },
             { text: "precio más bajo registrado", strong: true },
             { text: " para esta configuración específica ha sido de " },
@@ -294,7 +302,17 @@ export function getProductSeoParagraphs(
             { text: ". Analizamos diariamente múltiples tiendas como Back Market para asegurarnos de que no pagues de más. Si su precio actual ronda la media de " },
             { text: avg, strong: true },
             { text: ", sigue siendo una excelente oportunidad frente al precio de un dispositivo nuevo." },
-          ]
+          ],
+        en: [
+            { text: "According to our price history, the " },
+            { text: "lowest recorded price", strong: true },
+            { text: " for this specific configuration has been " },
+            { text: min, strong: true },
+            { text: ". We analyse multiple stores like Back Market daily to make sure you don't overpay. If the current price is around the " },
+            { text: avg, strong: true },
+            { text: " average, it is still an excellent opportunity compared with the price of a new device." },
+          ],
+      }, language)
     )
   }
 
@@ -315,13 +333,15 @@ export interface ConditionPriceRow {
   max30: number | null
 }
 
-function conditionLabel(condition: string, isEn: boolean): string {
-  return t(condition, isEn ? "en" : "es")
+function conditionLabel(condition: string, language: Language): string {
+  return t(condition, language)
 }
 
-function batteryLabel(batteryNew: boolean, isEn: boolean): string {
-  if (isEn) return batteryNew ? "a new battery" : "a standard battery"
-  return batteryNew ? "batería nueva" : "batería estándar"
+function batteryLabel(batteryNew: boolean, language: Language): string {
+  return localized({
+    es: batteryNew ? "batería nueva" : "batería estándar",
+    en: batteryNew ? "a new battery" : "a standard battery",
+  }, language)
 }
 
 /**
@@ -335,15 +355,15 @@ export function getConditionTableParagraphs(
   productLabel: string,
   rows: ConditionPriceRow[]
 ): string[] {
-  const isEn = language === "en"
   const money = (v: number) => formatCurrency(v, currency, language)
   const inStock = rows.filter((r) => r.current !== null)
 
   if (inStock.length === 0) {
     return [
-      isEn
-        ? `There is currently no stock of the refurbished ${productLabel} in any condition. Create an alert and we will let you know when it is back and at what price.`
-        : `Ahora mismo no hay stock del ${productLabel} reacondicionado en ningún estado. Crea una alerta y te avisaremos cuando vuelva y a qué precio.`,
+      localized({
+        es: `Ahora mismo no hay stock del ${productLabel} reacondicionado en ningún estado. Crea una alerta y te avisaremos cuando vuelva y a qué precio.`,
+        en: `There is currently no stock of the refurbished ${productLabel} in any condition. Create an alert and we will let you know when it is back and at what price.`,
+      }, language),
     ]
   }
 
@@ -352,21 +372,24 @@ export function getConditionTableParagraphs(
   const cheapestPrice = cheapest.current as number
 
   // 1. Opción más barata y su posición frente al mínimo de 30 días.
-  let first = isEn
-    ? `Right now the cheapest way to get a refurbished ${productLabel} is the ${conditionLabel(cheapest.condition, true)} condition with ${batteryLabel(cheapest.batteryNew, true)}, for ${money(cheapestPrice)}.`
-    : `Ahora mismo, la opción más barata del ${productLabel} reacondicionado es el estado ${conditionLabel(cheapest.condition, false)} con ${batteryLabel(cheapest.batteryNew, false)}, por ${money(cheapestPrice)}.`
+  let first = localized({
+    es: `Ahora mismo, la opción más barata del ${productLabel} reacondicionado es el estado ${conditionLabel(cheapest.condition, "es")} con ${batteryLabel(cheapest.batteryNew, "es")}, por ${money(cheapestPrice)}.`,
+    en: `Right now the cheapest way to get a refurbished ${productLabel} is the ${conditionLabel(cheapest.condition, "en")} condition with ${batteryLabel(cheapest.batteryNew, "en")}, for ${money(cheapestPrice)}.`,
+  }, language)
 
   if (cheapest.min30 !== null && cheapest.min30 > 0) {
     const pct = Math.round(((cheapestPrice - cheapest.min30) / cheapest.min30) * 100)
     const date = formatShortDate(cheapest.min30Date, language)
     if (pct >= 1) {
-      first += isEn
-        ? ` That is ${pct}% above its lowest price of the last 30 days (${money(cheapest.min30)}${date ? `, on ${date}` : ""}).`
-        : ` Está un ${pct} % por encima de su mínimo de los últimos 30 días (${money(cheapest.min30)}${date ? `, el ${date}` : ""}).`
+      first += localized({
+        es: ` Está un ${pct} % por encima de su mínimo de los últimos 30 días (${money(cheapest.min30)}${date ? `, el ${date}` : ""}).`,
+        en: ` That is ${pct}% above its lowest price of the last 30 days (${money(cheapest.min30)}${date ? `, on ${date}` : ""}).`,
+      }, language)
     } else {
-      first += isEn
-        ? " It is the lowest price for this option in the last 30 days."
-        : " Es el precio más bajo de esta opción en los últimos 30 días."
+      first += localized({
+        es: " Es el precio más bajo de esta opción en los últimos 30 días.",
+        en: " It is the lowest price for this option in the last 30 days.",
+      }, language)
     }
   }
   paragraphs.push(first)
@@ -386,15 +409,17 @@ export function getConditionTableParagraphs(
     const avgPct = Math.round(diffs.reduce((a, d) => a + d.pct, 0) / diffs.length)
     if (Math.round(avgAbs) > 0) {
       paragraphs.push(
-        isEn
-          ? `Choosing a new battery adds ${money(avgAbs)} on average (${avgPct}%) compared with the same condition with a standard battery.`
-          : `Elegir batería nueva cuesta de media ${money(avgAbs)} más (un ${avgPct} %) que el mismo estado con batería estándar.`
+        localized({
+          es: `Elegir batería nueva cuesta de media ${money(avgAbs)} más (un ${avgPct} %) que el mismo estado con batería estándar.`,
+          en: `Choosing a new battery adds ${money(avgAbs)} on average (${avgPct}%) compared with the same condition with a standard battery.`,
+        }, language)
       )
     } else {
       paragraphs.push(
-        isEn
-          ? "Right now a new battery does not cost more than a standard one in the same condition, so it is worth choosing it."
-          : "Ahora mismo la batería nueva no cuesta más que la estándar en el mismo estado, así que merece la pena elegirla."
+        localized({
+          es: "Ahora mismo la batería nueva no cuesta más que la estándar en el mismo estado, así que merece la pena elegirla.",
+          en: "Right now a new battery does not cost more than a standard one in the same condition, so it is worth choosing it.",
+        }, language)
       )
     }
   }
@@ -411,9 +436,10 @@ export function getConditionTableParagraphs(
     const gap = high.price - low.price
     if (Math.round(gap) > 0) {
       paragraphs.push(
-        isEn
-          ? `Going from ${conditionLabel(low.condition, true)} to ${conditionLabel(high.condition, true)} condition costs ${money(gap)} more (from ${money(low.price)} to ${money(high.price)}).`
-          : `Pasar del estado ${conditionLabel(low.condition, false)} al ${conditionLabel(high.condition, false)} cuesta ${money(gap)} más (de ${money(low.price)} a ${money(high.price)}).`
+        localized({
+          es: `Pasar del estado ${conditionLabel(low.condition, "es")} al ${conditionLabel(high.condition, "es")} cuesta ${money(gap)} más (de ${money(low.price)} a ${money(high.price)}).`,
+          en: `Going from ${conditionLabel(low.condition, "en")} to ${conditionLabel(high.condition, "en")} condition costs ${money(gap)} more (from ${money(low.price)} to ${money(high.price)}).`,
+        }, language)
       )
     }
   }

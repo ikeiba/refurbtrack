@@ -1,13 +1,44 @@
 // lib/i18n.ts
-// Configuración central de internacionalización (Fase 4).
-// Fuente de verdad de locales, mercados, monedas y dominios.
+// Configuración central de internacionalización.
+// ÚNICA fuente de verdad de locales, idiomas, mercados, monedas y dominios:
+// los tipos `Locale`, `Language`, `Currency` y `MarketCode` se derivan de
+// `LOCALE_CONFIG`.
+//
+// Para añadir un mercado (ej. Francia) basta con añadir su entrada aquí. Si su
+// idioma es nuevo, TypeScript marcará como error cada `Record<Language, ...>`
+// (diccionario, textos SEO, páginas legales, blog...) que aún no lo traduce:
+// esa lista de errores ES la lista de tareas de traducción.
 
-export type Locale = "es-es" | "en-gb";
-export type Language = "es" | "en";
-export type Currency = "EUR" | "GBP";
-export type MarketCode = "ES" | "UK";
+export const LOCALE_CONFIG = [
+  {
+    locale: "es-es",
+    language: "es",
+    market: "ES",
+    currency: "EUR",
+    domain: "backmarket.es",
+    intl: "es-ES",
+    aliases: ["sp", "españa"],
+  },
+  {
+    locale: "en-gb",
+    language: "en",
+    market: "UK",
+    currency: "GBP",
+    domain: "backmarket.co.uk",
+    intl: "en-GB",
+    aliases: ["gb"],
+  },
+] as const;
 
-export const locales = ["es-es", "en-gb"] as const;
+type LocaleConfig = (typeof LOCALE_CONFIG)[number];
+
+export type Locale = LocaleConfig["locale"];
+export type Language = LocaleConfig["language"];
+export type Currency = LocaleConfig["currency"];
+export type MarketCode = LocaleConfig["market"];
+
+export const locales: readonly Locale[] = LOCALE_CONFIG.map((c) => c.locale);
+export const languages: readonly Language[] = [...new Set(LOCALE_CONFIG.map((c) => c.language))];
 
 export const defaultLocale: Locale = "es-es";
 
@@ -18,26 +49,36 @@ export interface LocaleMeta {
   domain: string;
 }
 
-export const localeMeta: Record<Locale, LocaleMeta> = {
-  "es-es": { language: "es", region: "ES", currency: "EUR", domain: "backmarket.es" },
-  "en-gb": { language: "en", region: "UK", currency: "GBP", domain: "backmarket.co.uk" },
-};
+export const localeMeta = Object.fromEntries(
+  LOCALE_CONFIG.map((c) => [
+    c.locale,
+    { language: c.language, region: c.market, currency: c.currency, domain: c.domain },
+  ])
+) as Record<Locale, LocaleMeta>;
+
+function configFor(locale: Locale): LocaleConfig {
+  return LOCALE_CONFIG.find((c) => c.locale === locale) ?? LOCALE_CONFIG[0];
+}
 
 /**
- * Normaliza cualquier cadena a un Locale válido ('es-es' | 'en-gb').
- * Acepta locales completos ('es-es'), códigos de idioma ('es', 'en'),
- * o códigos de mercado ('ES', 'UK'). Fallback a `defaultLocale`.
+ * Normaliza cualquier cadena a un Locale válido.
+ * Acepta, por este orden: el locale completo ('es-es'), el código de mercado
+ * ('ES', 'UK'), un alias ('gb', 'españa'), el código de idioma ('en') o algo
+ * que empiece por un idioma que tengamos ('en-US' → 'en-gb'). Fallback a
+ * `defaultLocale`.
  */
 export function parseLocale(value: string | undefined | null): Locale {
   if (!value) return defaultLocale;
   const v = value.toLowerCase();
 
-  if (v === "en-gb" || v === "en" || v === "gb" || v === "uk") return "en-gb";
-  if (v === "es-es" || v === "es" || v === "sp" || v === "españa") return "es-es";
+  const match =
+    LOCALE_CONFIG.find((c) => c.locale === v) ??
+    LOCALE_CONFIG.find((c) => c.market.toLowerCase() === v) ??
+    LOCALE_CONFIG.find((c) => (c.aliases as readonly string[]).includes(v)) ??
+    LOCALE_CONFIG.find((c) => c.language === v) ??
+    LOCALE_CONFIG.find((c) => v.startsWith(c.language));
 
-  // Último recurso: si empieza por 'en' → en-gb, si no → es-es
-  if (v.startsWith("en")) return "en-gb";
-  return defaultLocale;
+  return match?.locale ?? defaultLocale;
 }
 
 /** Devuelve el código de mercado ('ES' | 'UK') que espera el backend (`?market=`). */
@@ -45,7 +86,10 @@ export function getMarket(locale: string | undefined | null): MarketCode {
   return localeMeta[parseLocale(locale)].region;
 }
 
-/** Devuelve el idioma ('es' | 'en') a partir de un locale. */
+/**
+ * Devuelve el idioma a partir de un locale ('en-gb' → 'en'). Acepta también un
+ * idioma ('en' → 'en'), así que sirve para normalizar cualquiera de los dos.
+ */
 export function getLanguage(locale: string | undefined | null): Language {
   return localeMeta[parseLocale(locale)].language;
 }
@@ -67,20 +111,35 @@ export function getLocaleMeta(locale: string | undefined | null): LocaleMeta {
 
 /** Devuelve el tag de idioma para Intl ('es-ES' | 'en-GB'). */
 export function getIntlLocale(locale: string | undefined | null): string {
-  return localeMeta[parseLocale(locale)].language === "en" ? "en-GB" : "es-ES";
+  return configFor(parseLocale(locale)).intl;
 }
 
 /**
- * Devuelve el slug de una Spec correcto para el idioma indicado:
- * `slug_en` en inglés ('en') y `slug` en español. Con fallback al slug ES si
- * no existe variante EN (por seguridad durante la transición).
+ * Elige la variante del idioma indicado (acepta idioma o locale).
+ *   localized({ es: "Hola", en: "Hello" }, "en-gb") → "Hello"
+ * Al ser un `Record<Language, T>`, añadir un idioma obliga a traducir cada uso.
  */
-export function getSpecSlug(
-  spec: { slug?: string | null; slug_en?: string | null } | null | undefined,
-  locale: string | undefined | null
-): string {
+export function localized<T>(values: Record<Language, T>, language: string | undefined | null): T {
+  return values[getLanguage(language)];
+}
+
+// --- Slugs de Spec por idioma -------------------------------------------------
+// La API expone un campo de slug por idioma (`slug` para ES, `slug_en` para EN),
+// igual que las columnas del modelo `Spec` en Django.
+
+export const SPEC_SLUG_FIELD = {
+  es: "slug",
+  en: "slug_en",
+} as const satisfies Record<Language, string>;
+
+export type SpecSlugs = { [F in (typeof SPEC_SLUG_FIELD)[Language]]?: string | null };
+
+/**
+ * Devuelve el slug de una Spec para el idioma del locale indicado, con
+ * fallback al slug del idioma por defecto si falta la variante.
+ */
+export function getSpecSlug(spec: SpecSlugs | null | undefined, locale: string | undefined | null): string {
   if (!spec) return "";
-  const language = getLanguage(locale);
-  if (language === "en" && spec.slug_en) return spec.slug_en;
-  return spec.slug || "";
+  const own = spec[SPEC_SLUG_FIELD[getLanguage(locale)]];
+  return own || spec[SPEC_SLUG_FIELD[getLanguage(defaultLocale)]] || "";
 }

@@ -6,6 +6,7 @@
 import { ExternalLink, ShoppingBag } from "lucide-react"
 import { track } from "@/lib/analytics"
 import { backMarketAffiliateUrl, backMarketSearchPath } from "@/lib/affiliate"
+import { localized } from "@/lib/i18n"
 
 interface BaseProps {
   locale: string
@@ -51,12 +52,21 @@ interface CtaProps extends BaseProps {
 /** Caja de afiliado; sin textos propios usa un mensaje genérico de compra. */
 export function BackMarketCta({ title, text, button, ...props }: CtaProps) {
   const { href, onClick } = affiliateLinkProps(props)
-  const isEN = props.locale === "en-gb"
-  title ??= isEN ? "Ready to buy refurbished?" : "¿Listo para comprar reacondicionado?"
-  text ??= isEN
-    ? "See today's prices for refurbished phones on Back Market, with 30 days to return and a 12-month warranty."
-    : "Mira los precios de hoy en móviles reacondicionados en Back Market, con 30 días para devolver y 24 meses de garantía."
-  button ??= isEN ? "See deals on Back Market" : "Ver ofertas en Back Market"
+  const copy = localized({
+    es: {
+      title: "¿Listo para comprar reacondicionado?",
+      text: "Mira los precios de hoy en móviles reacondicionados en Back Market, con 30 días para devolver y 24 meses de garantía.",
+      button: "Ver ofertas en Back Market",
+    },
+    en: {
+      title: "Ready to buy refurbished?",
+      text: "See today's prices for refurbished phones on Back Market, with 30 days to return and a 12-month warranty.",
+      button: "See deals on Back Market",
+    },
+  }, props.locale)
+  title ??= copy.title
+  text ??= copy.text
+  button ??= copy.button
   return (
     <aside className="not-prose my-8 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/20 p-6 flex flex-col sm:flex-row sm:items-center gap-4">
       <ShoppingBag className="hidden sm:block h-8 w-8 shrink-0 text-emerald-600" />

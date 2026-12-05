@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
 } from "recharts"
 import { format } from "date-fns"
-import { es, enGB } from "date-fns/locale"
+import { dateFnsLocale } from "@/lib/date-locale"
 import { X, MousePointerClick } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { parseLocale, getLanguage, getCurrency } from "@/lib/i18n"
@@ -53,7 +53,7 @@ export default function PriceHistoryChart({ series, onRemoveSeries, locale, onPl
   const plotClick = hasMouse ? onPlotClick : undefined
   const language = getLanguage(locale)
   const currency = getCurrency(locale)
-  const dateLocale = language === "en" ? enGB : es
+  const dateLocale = dateFnsLocale(language)
   
   // 1. PROCESADO DE DATOS (Igual que antes, con agrupación por hora)
   const processedData = useMemo(() => {
