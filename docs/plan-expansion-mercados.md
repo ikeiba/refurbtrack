@@ -6,7 +6,7 @@ en la sesión del 2026-12-05 y lo que queda pendiente.
 **Estado:** Francia está en producción desde el 2026-12-05 (paso 3).
 **Alemania (`de-de`)** está hecha y probada en dev en la rama
 `feat/de-market` (2026-12-05), pendiente del OK del usuario para fusionar y
-desplegar, y de sus decisiones sobre Impressum y autoridad de control. Lo
+desplegar, y de su revisión de la autoridad de control y de `TermsDE.tsx`. Lo
 siguiente es **Italia (`it-it`)**: ver el paso 4 al final del documento.
 
 ## Contexto y objetivo
@@ -303,8 +303,10 @@ cambian alguna regla.
 >   comentarios de `lib/affiliate.ts` ("hoy FR y DE").
 > - Registro: "du", como Back Market DE. Término: "erneuert"
 >   ("generalüberholt"/"refurbished" solo en SEO).
-> - **Pendiente del usuario:** Impressum (decisión suya; ver abajo),
->   autoridad de control en `PrivacyDE.tsx` (texto provisional: la del Land
+> - **Impressum:** no se publica. Decisión del usuario (2026-12-05): DE
+>   sigue a ES/EN/FR, que no tienen aviso legal; el "Verantwortlicher" de
+>   `PrivacyDE.tsx` remite al formulario de contacto, igual que en ES.
+> - **Pendiente del usuario:** autoridad de control en `PrivacyDE.tsx` (texto provisional: la del Land
 >   + lista de la BfDI) y revisión de `TermsDE.tsx`.
 > - **Pendiente menor:** la etiqueta literal del selector de estados y de la
 >   batería nueva en la ficha de backmarket.de (403 al navegador
