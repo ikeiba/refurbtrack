@@ -1307,3 +1307,69 @@ class ItalianMarketTests(TestCase):
             '🔔 Avviso attivato: iPhone 15',
         )
         self.assertEqual(i18n.email_template('emails/price_drop', 'it'), 'emails/price_drop_it.html')
+
+
+class ProMaxCatalogTests(TestCase):
+    """Los iPhone 14-17 Pro Max se importan en los cinco mercados con slugs y MSRP."""
+
+    PRO_MAX = {
+        # nombre: (nº de specs, MSRP por mercado)
+        "iPhone 14 Pro Max": (16, {'ES': '1469.00', 'UK': '1199.00', 'FR': '1469.00', 'DE': '1449.00', 'IT': '1489.00'}),
+        "iPhone 15 Pro Max": (12, {'ES': '1469.00', 'UK': '1199.00', 'FR': '1469.00', 'DE': '1449.00', 'IT': '1489.00'}),
+        "iPhone 16 Pro Max": (12, {'ES': '1469.00', 'UK': '1199.00', 'FR': '1469.00', 'DE': '1449.00', 'IT': '1489.00'}),
+        "iPhone 17 Pro Max": (10, {'ES': '1469.00', 'UK': '1199.00', 'FR': '1469.00', 'DE': '1449.00', 'IT': '1489.00'}),
+    }
+    MARKETS = ('ES', 'UK', 'FR', 'DE', 'IT')
+
+    @classmethod
+    def setUpTestData(cls):
+        for code in cls.MARKETS:
+            call_command('importar_variantes', market=code, stdout=StringIO())
+
+    def test_products_and_specs_are_created(self):
+        for name, (n_specs, _) in self.PRO_MAX.items():
+            product = Product.objects.get(name=name)
+            self.assertEqual(product.slug, name.lower().replace(' ', '-'))
+            self.assertEqual(product.image, f"products/{product.slug}-" + {
+                "iPhone 14 Pro Max": "deep-purple", "iPhone 15 Pro Max": "natural-titanium",
+                "iPhone 16 Pro Max": "desert-titanium", "iPhone 17 Pro Max": "cosmic-orange",
+            }[name] + ".avif")
+            self.assertEqual(product.specs.count(), n_specs, name)
+
+    def test_every_spec_has_a_distinct_slug_in_each_language(self):
+        from . import i18n
+        for name in self.PRO_MAX:
+            specs = Spec.objects.filter(product__name=name)
+            for lang, field in i18n.SPEC_SLUG_FIELDS.items():
+                slugs = [getattr(spec, field) for spec in specs]
+                self.assertTrue(all(slugs), f"{name} sin slug {lang}")
+                self.assertEqual(len(set(slugs)), len(slugs), f"{name}: slugs {lang} repetidos")
+                self.assertTrue(all('unknown' not in s for s in slugs), f"{name}: color sin traducir en {lang}")
+
+    def test_slugs_use_apple_colour_names(self):
+        spec = Spec.objects.get(back_market_uuid="c0aed513-03f6-4fe8-b148-7f2b11eb0b0e")
+        self.assertEqual((spec.product.name, spec.storage, spec.color), ("iPhone 14 Pro Max", "512", "Deep Purple"))
+        self.assertEqual(spec.slug, "reacondicionado-512gb-morado-oscuro")
+        self.assertEqual(spec.slug_en, "refurbished-512gb-deep-purple")
+        self.assertEqual(spec.slug_fr, "reconditionne-512gb-violet-intense")
+        self.assertEqual(spec.slug_de, "generalueberholt-512gb-dunkellila")
+        self.assertEqual(spec.slug_it, "ricondizionato-512gb-viola-scuro")
+        self.assertEqual(spec.image, "products/iphone-14-pro-max-deep-purple.avif")
+
+    def test_msrp_in_every_market(self):
+        for name, (_, msrp) in self.PRO_MAX.items():
+            product = Product.objects.get(name=name)
+            self.assertEqual(product.market_price, Decimal(msrp['ES']))
+            for code in self.MARKETS:
+                stats = ProductMarketStats.objects.get(product=product, market__code=code)
+                self.assertEqual(stats.market_price, Decimal(msrp[code]), f"{name} {code}")
+
+    def test_offers_exist_in_every_market(self):
+        for name, (n_specs, _) in self.PRO_MAX.items():
+            for code in self.MARKETS:
+                offers = Offer.objects.filter(spec__product__name=name, market__code=code)
+                self.assertEqual(offers.count(), n_specs * 7, f"{name} {code}")
+
+    def test_default_scrape_interval(self):
+        for name in self.PRO_MAX:
+            self.assertEqual(Product.objects.get(name=name).scrape_interval_hours, 12)
