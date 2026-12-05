@@ -108,6 +108,7 @@ class SpecSerializer(serializers.ModelSerializer):
             'offers', # Anidamos las ofertas disponibles
             'slug',
             'slug_en',
+            'slug_fr',
             'market',
             'currency'
         ]
@@ -487,6 +488,7 @@ class HistoricalLowOfferSerializer(serializers.ModelSerializer):
     product_slug = serializers.CharField(source='spec.product.slug', read_only=True)
     spec_slug = serializers.CharField(source='spec.slug', read_only=True)
     spec_slug_en = serializers.CharField(source='spec.slug_en', read_only=True)
+    spec_slug_fr = serializers.CharField(source='spec.slug_fr', read_only=True)
 
     market = serializers.SerializerMethodField()
     currency = serializers.SerializerMethodField()
@@ -498,7 +500,7 @@ class HistoricalLowOfferSerializer(serializers.ModelSerializer):
             'condition', 'battery_new', 'current_price', 'old_price', 'image',
             # Añadimos los campos a la lista:
             'category_slug', 'brand_slug', 'product_slug', 'spec_slug', 'spec_slug_en',
-            'market', 'currency'
+            'spec_slug_fr', 'market', 'currency'
         ]
 
     def get_market(self, obj):

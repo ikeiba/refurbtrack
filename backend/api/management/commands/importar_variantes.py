@@ -55,6 +55,10 @@ class Command(BaseCommand):
         # Añade más según necesites
     }
 
+    # MSRP para FR (EUR). Por ahora se reutiliza el de ES: Apple vende en Francia
+    # a precios muy parecidos (±10 €). Pendiente de verificar modelo a modelo.
+    OFFICIAL_MSRP_FR = OFFICIAL_MSRP
+
     COLOR_TO_ES = {
     "Black": "Negro",
     "White": "Blanco",
@@ -90,10 +94,47 @@ class Command(BaseCommand):
     "Deep Blue": "Azul Oscuro",
     }
 
+    # Nombres oficiales de Apple en Francia (ver también COLOR_FR_MAP en el frontend).
+    COLOR_TO_FR = {
+    "Black": "Noir",
+    "White": "Blanc",
+    "Red": "Rouge",
+    "Blue": "Bleu",
+    "Green": "Vert",
+    "Yellow": "Jaune",
+    "Purple": "Mauve",
+    "Pink": "Rose",
+    "Gold": "Or",
+    "Silver": "Argent",
+    "Space Gray": "Gris Sidéral",
+    "Midnight": "Minuit",
+    "Midnight Green": "Vert Nuit",
+    "Pacific Blue": "Bleu Pacifique",
+    "Graphite": "Graphite",
+    "Alpine Green": "Vert Alpin",
+    "Sierra Blue": "Bleu Alpin",
+    "Starlight": "Lumière Stellaire",
+    "Deep Purple": "Violet Intense",
+    "Space Black": "Noir Sidéral",
+    "Black Titanium": "Titane Noir",
+    "Blue Titanium": "Titane Bleu",
+    "Natural Titanium": "Titane Naturel",
+    "White Titanium": "Titane Blanc",
+    "Desert Titanium": "Titane Sable",
+    "Teal": "Sarcelle",
+    "Ultramarine": "Outremer",
+    "Mist Blue": "Bleu Brume",
+    "Sage": "Sauge",
+    "Lavender": "Lavande",
+    "Cosmic Orange": "Orange Cosmique",
+    "Deep Blue": "Bleu Intense",
+    }
+
     # Nombre del color por idioma para los slugs (los colores en BD ya están en
     # inglés, ver api.i18n.COLOR_LANGUAGE). Un idioma nuevo añade aquí su mapa.
     COLOR_NAMES = {
         'es': COLOR_TO_ES,
+        'fr': COLOR_TO_FR,
     }
 
     def add_arguments(self, parser):
@@ -107,7 +148,7 @@ class Command(BaseCommand):
         markets = Market.seed()
         self.market = markets.get(market_code)
         if self.market is None:
-            raise CommandError(f"Market '{market_code}' no es canónico. Usa 'ES' o 'UK'.")
+            raise CommandError(f"Market '{market_code}' no es canónico. Usa uno de: {', '.join(markets)}.")
 
         self.stdout.write(
             f"Iniciando importación para mercado {self.market.code} "
@@ -421,8 +462,8 @@ class Command(BaseCommand):
         self.stdout.write(f"Producto procesado: {name}")
 
     def sync_market_msrp(self, product, name):
-        """Upsert del market_price por mercado en ProductMarketStats (ES y UK)."""
-        msrp_by_code = {'ES': self.OFFICIAL_MSRP, 'UK': self.OFFICIAL_MSRP_UK}
+        """Upsert del market_price por mercado en ProductMarketStats (ES, UK y FR)."""
+        msrp_by_code = {'ES': self.OFFICIAL_MSRP, 'UK': self.OFFICIAL_MSRP_UK, 'FR': self.OFFICIAL_MSRP_FR}
         for code, msrp_dict in msrp_by_code.items():
             market = Market.objects.filter(code=code).first()
             if market is None:

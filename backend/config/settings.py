@@ -141,7 +141,8 @@ CELERY_TIMEZONE = "Europe/Madrid"
 # Mercados que el orquestador Celery (run_spiders_manager) itera de forma
 # SECUENCIAL. El orden importa: ES siempre antes que UK para no duplicar la tasa
 # de peticiones simultáneas contra el firewall global de Back Market.
-ACTIVE_MARKETS = ['ES', 'UK']
+# FR va al final: sin afiliación, su Market tiene un suelo de 24h.
+ACTIVE_MARKETS = ['ES', 'UK', 'FR']
 
 # Máximo de parejas (producto, mercado) que scrapea cada tick horario del
 # orquestador. Reparte el trabajo acumulado (p.ej. tras un despliegue) entre
